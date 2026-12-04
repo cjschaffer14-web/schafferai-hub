@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Offline Counter</title>
+<link rel="manifest" href="/mobileapp/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/mobileapp/icon-192.png">
+<meta name="theme-color" content="#101a2b">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -36,6 +39,10 @@
   button:hover { filter: brightness(.94); }
   button:focus-visible { outline: 3px solid #246bce; outline-offset: 4px; }
   button:active { transform: translateY(1px); }
+  .delivery { margin-top: 1.5rem; font-size: .85rem; color: #526176; }
+  .delivery p { margin-top: .6rem; }
+  .delivery a { color: #086b57; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -46,6 +53,13 @@
   <div class="controls">
     <button id="increment" type="button">Increment</button>
     <button id="reset" type="button">Reset</button>
+  </div>
+  <div class="delivery">
+    <p id="offline-status" role="status">Preparing offline copy…</p>
+    <p><a id="saved-copy" href="/mobileapp/offline-check" hidden>Open saved copy</a></p>
+    <button id="install" type="button" hidden>Install counter</button>
+    <p>Add to Home Screen from your browser’s Share or menu.</p>
+    <p>The count starts at 0 each time you reopen.</p>
   </div>
 </main>
 <script>
@@ -62,6 +76,51 @@
     render();
   });
   render();
+})();
+
+(() => {
+  const status = document.getElementById('offline-status');
+  const savedCopy = document.getElementById('saved-copy');
+  const install = document.getElementById('install');
+  let installPrompt;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    install.hidden = false;
+  });
+  install.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    const prompt = installPrompt;
+    installPrompt = null;
+    install.hidden = true;
+    await prompt.prompt();
+  });
+  window.addEventListener('appinstalled', () => { install.hidden = true; });
+  if (!('serviceWorker' in navigator)) {
+    status.textContent = 'Offline saving is unavailable in this browser.';
+    return;
+  }
+  navigator.serviceWorker.register('/mobileapp/sw.js', {scope: '/mobileapp/'})
+    .then(() => navigator.serviceWorker.ready)
+    .then(registration => {
+      if (!registration.active) throw new Error('No active offline worker');
+      return new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timeout = setTimeout(() => reject(new Error('Offline check timed out')), 5000);
+        channel.port1.onmessage = event => {
+          clearTimeout(timeout);
+          channel.port1.close();
+          event.data?.ready === true ? resolve() : reject(new Error('Offline copy missing'));
+        };
+        registration.active.postMessage({type: 'COUNTER_OFFLINE_READY'}, [channel.port2]);
+      });
+    })
+    .then(() => {
+      status.textContent = location.pathname === '/mobileapp/offline-check'
+        ? 'Saved copy opened. Ready to use offline.' : 'Saved on this device. Ready to use offline.';
+      savedCopy.hidden = false;
+    })
+    .catch(() => { status.textContent = 'Offline copy not ready. Reopen while online to try again.'; });
 })();
 </script>
 </body>

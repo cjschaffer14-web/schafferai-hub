@@ -1,0 +1,16 @@
+{
+  "id": "/mobileapp/",
+  "name": "Offline Counter",
+  "short_name": "Counter",
+  "description": "A simple counter with Increment and Reset. No account or data collection.",
+  "start_url": "/mobileapp/",
+  "scope": "/mobileapp/",
+  "display": "standalone",
+  "background_color": "#101a2b",
+  "theme_color": "#101a2b",
+  "prefer_related_applications": false,
+  "icons": [
+    {"src": "/mobileapp/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/mobileapp/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
