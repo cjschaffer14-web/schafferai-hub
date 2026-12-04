@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Offline Counter</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100svh; display: grid; place-items: center;
+    padding: 1.5rem; background: #101a2b; color: #162338;
+    font: 1rem/1.5 system-ui, sans-serif;
+  }
+  main {
+    width: min(100%, 27rem); padding: clamp(1.5rem, 6vw, 3rem);
+    border-radius: 1.5rem; background: #f7faff;
+    box-shadow: 0 1.5rem 5rem #0005; text-align: center;
+  }
+  h1 { margin: 0; font-size: 1.4rem; letter-spacing: -.03em; }
+  p { margin: .4rem 0 0; color: #526176; }
+  output {
+    display: block; margin: 1.4rem 0 1.8rem;
+    font-size: clamp(4rem, 22vw, 7rem); font-weight: 700;
+    line-height: 1.2; font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .controls { display: flex; gap: .75rem; flex-wrap: wrap; }
+  button {
+    flex: 1 1 8rem; min-height: 3.25rem; padding: .8rem 1rem;
+    border: 2px solid transparent; border-radius: .8rem;
+    font: inherit; font-weight: 650; cursor: pointer;
+  }
+  #increment { background: #086b57; color: white; }
+  #reset { background: #e4eaf2; color: #24364e; }
+  button:hover { filter: brightness(.94); }
+  button:focus-visible { outline: 3px solid #246bce; outline-offset: 4px; }
+  button:active { transform: translateY(1px); }
+</style>
+</head>
+<body>
+<main aria-labelledby="title">
+  <h1 id="title">Offline counter</h1>
+  <p>One tap at a time.</p>
+  <output id="count" aria-label="Count" aria-live="polite" aria-atomic="true">0</output>
+  <div class="controls">
+    <button id="increment" type="button">Increment</button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+</main>
+<script>
+(() => {
+  let count = 0;
+  const readout = document.getElementById("count");
+  const render = () => { readout.textContent = String(count); };
+  document.getElementById("increment").addEventListener("click", () => {
+    if (count < Number.MAX_SAFE_INTEGER) count += 1;
+    render();
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    count = 0;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
