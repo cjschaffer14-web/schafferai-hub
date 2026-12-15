@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repair-Workshop Triage Calculator &amp; Staffing Guide — SchafferAI</title>
+  <meta name="description" content="Interactive zero-backend calculator comparing repair-workshop throughput, queue clearance minutes, SLA compliance, and supervised volunteer training tradeoffs." />
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962"
+       crossorigin="anonymous"></script>
+  <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+  <link rel="stylesheet" href="../site.css" />
+  <style>
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+    }
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .field input[type="number"],
+    .field input[type="range"] {
+      width: 100%;
+    }
+    .field input[type="number"] {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .workflow-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .recommendation-box {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+    }
+    .recommendation-box strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../../">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SchafferAI</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../">Tools</a>
+        <a href="./" aria-current="page">Repair Triage</a>
+        <a href="../grant-checklist/">Grant Checklist</a>
+        <a href="../../about/">About</a>
+        <a href="../../contact/">Contact</a>
+        <a href="../../privacy/">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../">Home</a> / <a href="../">Tools</a> / <span>Repair-Workshop Triage Calculator</span>
+    </nav>
+
+    <section class="hero">
+      <span class="eyebrow">Operations &amp; Capacity Microsite</span>
+      <h1>Repair-Workshop Triage Calculator</h1>
+      <p class="lead">
+        Model inspection throughput, queue clearance minutes, SLA compliance, and supervised volunteer coaching tradeoffs for community repair events and mobile diagnostic shops. Everything runs locally in your browser with transparent formulas.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="calcHeading">
+      <h2 id="calcHeading">Interactive Staffing &amp; Queue Comparison</h2>
+      <p>
+        Load one of the pre-built operational benchmarks or enter your own queue size, team counts, hourly inspection rates, and utilization factor to compare <strong>Option A (Experienced Team)</strong> against <strong>Option B (Coached / Training Team)</strong>.
+      </p>
+
+      <div class="preset-bar" role="group" aria-label="Workshop scenarios">
+        <button class="btn active" type="button" data-preset="lamp">Preset 1: Community Lamp Workshop (24 lamps)</button>
+        <button class="btn" type="button" data-preset="mobile">Preset 2: Mobile Repair Baseline (45 units)</button>
+        <button class="btn" type="button" data-preset="peak">Preset 3: Weekend Peak Intake (60 units)</button>
+      </div>
+
+      <div class="calc-grid">
+        <div class="panel">
+          <h3>Shared Intake Parameters</h3>
+          <div class="field">
+            <label for="queueSize"><span>Pending Queue Size (items)</span></label>
+            <input id="queueSize" type="number" min="1" max="500" step="1" value="24" />
+            <div class="field-hint">Total donated items or repair tickets awaiting triage inspection.</div>
+          </div>
+          <div class="field">
+            <label for="targetSla"><span>Target SLA Window (hours)</span></label>
+            <input id="targetSla" type="number" min="0.5" max="24" step="0.25" value="2" />
+            <div class="field-hint">Maximum acceptable time to clear the intake queue.</div>
+          </div>
+          <div class="field">
+            <label for="efficiencyPct"><span>Effective Inspection Factor</span><span id="efficiencyLabel">100%</span></label>
+            <input id="efficiencyPct" type="range" min="60" max="100" step="5" value="100" />
+            <div class="field-hint">100% = steady-state benchmark; lower to account for breaks, setup, or re-checks.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Option A — Experienced Team <span class="badge info">Speed Focus</span></h3>
+          <div class="field">
+            <label for="volA"><span>Active Inspectors (count)</span></label>
+            <input id="volA" type="number" min="1" max="50" step="1" value="2" />
+          </div>
+          <div class="field">
+            <label for="rateA"><span>Inspections per Hour (each)</span></label>
+            <input id="rateA" type="number" min="0.5" max="30" step="0.5" value="8" />
+          </div>
+          <div class="field-hint">Baseline: 2 trained volunteers × 8 inspections/hr = 16/hr.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Option B — Coached Team <span class="badge ok">Training Focus</span></h3>
+          <div class="field">
+            <label for="volB"><span>Newly Trained Inspectors (count)</span></label>
+            <input id="volB" type="number" min="1" max="50" step="1" value="3" />
+          </div>
+          <div class="field">
+            <label for="rateB"><span>Inspections per Hour (each)</span></label>
+            <input id="rateB" type="number" min="0.5" max="30" step="0.5" value="5" />
+          </div>
+          <label class="check-row">
+            <input id="supervisorNonInspecting" type="checkbox" checked />
+            <span>Dedicated supervisor coaches full-time (does not add direct inspection throughput)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="results-grid" aria-live="polite">
+        <div class="metric-tile">
+          <div class="metric-label">Option A Throughput</div>
+          <div class="metric-value" id="outRateA">16.0 / hr</div>
+          <div class="metric-sub" id="outTimeA">1.50 hrs (90 min)</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Option B Throughput</div>
+          <div class="metric-value" id="outRateB">15.0 / hr</div>
+          <div class="metric-sub" id="outTimeB">1.60 hrs (96 min)</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Clearance Difference</div>
+          <div class="metric-value" id="outDiff">A faster by 6 min</div>
+          <div class="metric-sub" id="outPctDiff">6.3% shorter queue time</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">SLA Status</div>
+          <div class="metric-value" id="outSla">Both Meet SLA</div>
+          <div class="metric-sub" id="outSlaDetail">Target: 2.00 hrs (120 min)</div>
+        </div>
+      </div>
+
+      <div class="recommendation-box" id="recommendationBox" role="status" aria-live="polite">
+        <strong>Provisional Recommendation:</strong> Choose Option A when minimizing queue clearance time is the priority (90 min vs. 96 min). Choose Option B when building long-term volunteer capacity through supervised coaching outweighs a 6-minute queue difference.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Live Queue-Size Sensitivity Table</h2>
+      <p>
+        See how clearance times diverge as intake volume grows under your current Option A and Option B settings. Even a small per-hour throughput gap compounds over larger queues.
+      </p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Queue Size</th>
+              <th>Option A Clearance</th>
+              <th>Option B Clearance</th>
+              <th>Time Gap</th>
+              <th>SLA Check</th>
+            </tr>
+          </thead>
+          <tbody id="sensitivityBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="ad-section" aria-label="Sponsored content">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-slot">
+        <ins class="adsbygoogle"
+             style="display:block;width:100%;min-height:100px;"
+             data-ad-client="ca-pub-3186388156350962"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+      </div>
+    </aside>
+
+    <section class="card">
+      <h2>Four-Stage Repair Workshop Process</h2>
+      <p>
+        Consistent triage keeps repair benches unblocked. Separating rapid safety inspection from hands-on bench repair prevents complex faults from stalling simple fixes.
+      </p>
+      <div class="workflow-steps">
+        <div class="workflow-step">
+          <div class="step-num">STAGE 01</div>
+          <h3>Intake &amp; Parts Check</h3>
+          <p>Log donated or customer items, record visible faults, and verify basic parts availability before routing to an inspector.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">STAGE 02</div>
+          <h3>Safety Inspection</h3>
+          <p>Run structured diagnostic triage. Route quick diagnostics (under 15 minutes) through a fast lane when feasible.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">STAGE 03</div>
+          <h3>Bench Repair</h3>
+          <p>Execute approved mechanical or electrical repairs on units that pass initial triage and have required parts on hand.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">STAGE 04</div>
+          <h3>Final Review</h3>
+          <p>Confirm functional operation, document completed steps, and record remaining defects or return-to-donor notes.</p>
+        </div>
+      </div>
+      <div class="callout amber">
+        <strong>Important Scope &amp; Safety Notice:</strong> This tool models operational capacity for illustrative and planning exercises only. Inspection is a prerequisite for repair, not proof of electrical or product safety, and final review does not imply legal or regulatory certification.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Worked Operational Scenarios</h2>
+
+      <h3>Scenario 1: Community Lamp Repair Workshop (24 Donated Lamps)</h3>
+      <p>
+        A weekend community workshop receives 24 donated household lamps and must decide between two inspection teams before opening the repair benches:
+      </p>
+      <ul>
+        <li><strong>Option A (Experienced Pair):</strong> 2 trained volunteers × 8 inspections/hour = <strong>16 inspections/hour</strong>. Clearing 24 lamps takes <strong>1.50 hours (90 minutes)</strong>.</li>
+        <li><strong>Option B (Coached Cohort):</strong> 3 newly trained volunteers × 5 inspections/hour = <strong>15 inspections/hour</strong>, supported by 1 supervisor focused solely on coaching (not an extra inspector). Clearing 24 lamps takes <strong>1.60 hours (96 minutes)</strong>.</li>
+        <li><strong>Operational Takeaway:</strong> Option A clears the backlog 6 minutes faster. However, if the event runs inside a 2-hour triage window, Option B still finishes 24 minutes ahead of SLA while leaving the organization with three coached volunteers for future workshops.</li>
+      </ul>
+
+      <h3>Scenario 2: Mobile Repair Shop Baseline (45 Units Pending Triage)</h3>
+      <p>
+        A small mobile repair service opens the day with 45 queued diagnostic units, 3 full-time equivalent (FTE) technicians, a mean inspection rate of 4.5 units per technician-hour, and a 4-hour SLA:
+      </p>
+      <ul>
+        <li><strong>Effective Throughput:</strong> 3 FTE × 4.5 units/hr = <strong>13.5 units/hour</strong>.</li>
+        <li><strong>Projected Clearance Time:</strong> 45 ÷ 13.5 = <strong>3.33 hours (200 minutes)</strong> — inside the 4.0-hour SLA with a 40-minute buffer.</li>
+        <li><strong>Risk Stress Test:</strong> If breaks, tool handoffs, and intake friction reduce effective utilization to 80% (10.8 units/hr), clearance time rises to <strong>4.17 hours (250 minutes)</strong>, breaching the 4-hour SLA unless quick-diagnostic items bypass the main queue.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Methodology, Formulas &amp; Modeling Limits</h2>
+      <p>
+        The calculator uses deterministic linear throughput formulas so every output can be audited directly against a spreadsheet:
+      </p>
+      <ul>
+        <li><code>Effective Throughput (units/hr) = Active Inspectors × Inspections per Hour × (Effective Inspection Factor ÷ 100)</code></li>
+        <li><code>Clearance Hours = Queue Size ÷ Effective Throughput</code></li>
+        <li><code>Clearance Minutes = Clearance Hours × 60</code></li>
+        <li><code>Supervisor Rule:</code> When "Dedicated supervisor coaches full-time" is checked, the supervisor improves quality and onboarding without adding a fourth inspection stream.</li>
+      </ul>
+      <p>
+        <strong>Assumptions &amp; Unknowns:</strong> Steady-state models assume uniform item complexity, no mid-shift equipment downtime, and zero failed inspections requiring rework. In live workshops, volunteer fatigue, complex wiring faults, missing replacement parts, and coaching interruptions can narrow or reverse small time margins. Use the Effective Inspection Factor slider (e.g., 80%–85%) when planning real shifts.
+      </p>
+    </section>
+
+    <aside class="ad-section" aria-label="Sponsored content">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-slot tall">
+        <ins class="adsbygoogle"
+             style="display:block;width:100%;min-height:250px;"
+             data-ad-client="ca-pub-3186388156350962"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+      </div>
+    </aside>
+
+    <section class="card">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>Why doesn't the coaching supervisor add direct inspection throughput?</h3>
+        <p>In community workshops, a dedicated coach spends time checking new volunteers' diagnostic steps, answering safety questions, and verifying edge cases. Treating the supervisor as an independent full-speed inspector typically overestimates capacity and leads to missed shift deadlines.</p>
+      </div>
+      <div class="faq-item">
+        <h3>When should a workshop pick a slightly slower training team?</h3>
+        <p>When both staffing options finish comfortably inside the target SLA window (for example, 96 minutes vs. 90 minutes inside a 120-minute intake slot), investing 6 extra minutes to train three new volunteers expands future throughput and reduces single-person bottlenecks.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How should we account for breaks, setup time, and failed inspections?</h3>
+        <p>Lower the Effective Inspection Factor slider from 100% to 80% or 85%. That single adjustment models 9–12 minutes of non-inspection overhead per hour across breaks, bench handoffs, and re-inspections.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does this calculator send our operational numbers to a server?</h3>
+        <p>No. All calculations run strictly in your browser using client-side JavaScript. No inputs are uploaded, logged, or shared with SchafferAI servers.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How does tiered routing improve clearance time?</h3>
+        <p>Separating quick diagnostics (items taking under 15 minutes, such as blown fuses or loose power cords) from multi-stage electrical teardowns reduces average waiting time for visitors and keeps the main queue moving predictably.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer-bar">
+    <div class="footer-inner">
+      <span>© 2026 SchafferAI · <a href="mailto:c@schafferai.com">c@schafferai.com</a></span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="../../">Home</a>
+        <a href="../">Tools</a>
+        <a href="./">Repair Triage</a>
+        <a href="../grant-checklist/">Grant Checklist</a>
+        <a href="../../about/">About</a>
+        <a href="../../contact/">Contact</a>
+        <a href="../../privacy/">Privacy Policy</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const PRESETS = {
+        lamp: { queueSize: 24, targetSla: 2, efficiencyPct: 100, volA: 2, rateA: 8, volB: 3, rateB: 5, supervisorNonInspecting: true },
+        mobile: { queueSize: 45, targetSla: 4, efficiencyPct: 100, volA: 3, rateA: 4.5, volB: 4, rateB: 3.25, supervisorNonInspecting: true },
+        peak: { queueSize: 60, targetSla: 4, efficiencyPct: 85, volA: 3, rateA: 6, volB: 5, rateB: 4, supervisorNonInspecting: true }
+      };
+
+      function computeRepairTriage(params) {
+        const queue = Math.max(1, Number(params.queueSize) || 1);
+        const slaHours = Math.max(0.25, Number(params.targetSla) || 1);
+        const eff = Math.min(100, Math.max(10, Number(params.efficiencyPct) || 100)) / 100;
+        const volA = Math.max(1, Number(params.volA) || 1);
+        const rateA = Math.max(0.25, Number(params.rateA) || 0.25);
+        const volB = Math.max(1, Number(params.volB) || 1);
+        const rateB = Math.max(0.25, Number(params.rateB) || 0.25);
+        const supExtra = params.supervisorNonInspecting ? 0 : rateA * 0.5;
+
+        const throughputA = volA * rateA * eff;
+        const throughputB = (volB * rateB + supExtra) * eff;
+        const hoursA = queue / throughputA;
+        const hoursB = queue / throughputB;
+        const minsA = hoursA * 60;
+        const minsB = hoursB * 60;
+        const diffMins = minsB - minsA; // positive means A is faster
+        const slaA = hoursA <= slaHours;
+        const slaB = hoursB <= slaHours;
+        return { queue, slaHours, eff, throughputA, throughputB, hoursA, hoursB, minsA, minsB, diffMins, slaA, slaB };
+      }
+
+      if (typeof window !== "undefined") {
+        window.computeRepairTriage = computeRepairTriage;
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const inputs = ["queueSize", "targetSla", "efficiencyPct", "volA", "rateA", "volB", "rateB", "supervisorNonInspecting"];
+      if (!$("queueSize")) return;
+
+      function readInputs() {
+        return {
+          queueSize: Number($("queueSize").value),
+          targetSla: Number($("targetSla").value),
+          efficiencyPct: Number($("efficiencyPct").value),
+          volA: Number($("volA").value),
+          rateA: Number($("rateA").value),
+          volB: Number($("volB").value),
+          rateB: Number($("rateB").value),
+          supervisorNonInspecting: $("supervisorNonInspecting").checked
+        };
+      }
+
+      function formatHrsMins(hours) {
+        const mins = Math.round(hours * 60);
+        return `${hours.toFixed(2)} hrs (${mins} min)`;
+      }
+
+      function render() {
+        const p = readInputs();
+        $("efficiencyLabel").textContent = `${p.efficiencyPct}%`;
+        const r = computeRepairTriage(p);
+
+        $("outRateA").textContent = `${r.throughputA.toFixed(1)} / hr`;
+        $("outTimeA").textContent = formatHrsMins(r.hoursA);
+        $("outRateB").textContent = `${r.throughputB.toFixed(1)} / hr`;
+        $("outTimeB").textContent = formatHrsMins(r.hoursB);
+
+        const absMins = Math.abs(Math.round(r.diffMins));
+        if (absMins === 0) {
+          $("outDiff").textContent = "Tied (0 min)";
+          $("outPctDiff").textContent = "Equal clearance time";
+        } else if (r.diffMins > 0) {
+          const pct = ((r.minsB - r.minsA) / r.minsB) * 100;
+          $("outDiff").textContent = `A faster by ${absMins} min`;
+          $("outPctDiff").textContent = `${pct.toFixed(1)}% shorter queue time`;
+        } else {
+          const pct = ((r.minsA - r.minsB) / r.minsA) * 100;
+          $("outDiff").textContent = `B faster by ${absMins} min`;
+          $("outPctDiff").textContent = `${pct.toFixed(1)}% shorter queue time`;
+        }
+
+        const slaMins = Math.round(r.slaHours * 60);
+        $("outSlaDetail").textContent = `Target: ${r.slaHours.toFixed(2)} hrs (${slaMins} min)`;
+        if (r.slaA && r.slaB) {
+          $("outSla").textContent = "Both Meet SLA";
+        } else if (r.slaA && !r.slaB) {
+          $("outSla").textContent = "Only A Meets SLA";
+        } else if (!r.slaA && r.slaB) {
+          $("outSla").textContent = "Only B Meets SLA";
+        } else {
+          $("outSla").textContent = "Both Exceed SLA";
+        }
+
+        let rec = "";
+        if (!r.slaA && !r.slaB) {
+          rec = `<strong>Capacity Alert:</strong> Both options exceed the ${r.slaHours.toFixed(2)}-hour SLA (${Math.round(r.minsA)} min vs. ${Math.round(r.minsB)} min). Add inspectors, split quick-diagnostic items (<15 min) into a fast lane, or extend the intake window.`;
+        } else if (r.diffMins > 0 && r.slaA && r.slaB) {
+          rec = `<strong>Provisional Recommendation:</strong> Choose <strong>Option A</strong> when fastest queue clearance is the priority (${Math.round(r.minsA)} min vs. ${Math.round(r.minsB)} min). Choose <strong>Option B</strong> when supervised volunteer training is the priority — both plans finish within your ${r.slaHours.toFixed(2)}-hour SLA and Option B adds only ${absMins} minutes.`;
+        } else if (r.diffMins > 0 && r.slaA && !r.slaB) {
+          rec = `<strong>Provisional Recommendation:</strong> Choose <strong>Option A</strong> (${Math.round(r.minsA)} min) to stay within your ${r.slaHours.toFixed(2)}-hour SLA. Option B (${Math.round(r.minsB)} min) would exceed the target window by ${Math.round(r.minsB - slaMins)} minutes.`;
+        } else {
+          rec = `<strong>Provisional Recommendation:</strong> <strong>Option B</strong> matches or beats Option A on clearance time (${Math.round(r.minsB)} min vs. ${Math.round(r.minsA)} min) while also delivering supervised team training.`;
+        }
+        $("recommendationBox").innerHTML = rec;
+
+        const baseQ = r.queue;
+        const testQueues = [...new Set([
+          Math.max(6, Math.round(baseQ * 0.5)),
+          Math.max(10, Math.round(baseQ * 0.75)),
+          baseQ,
+          Math.round(baseQ * 1.25),
+          Math.round(baseQ * 1.5),
+          Math.round(baseQ * 2)
+        ])].sort((a, b) => a - b);
+
+        $("sensitivityBody").innerHTML = testQueues.map((q) => {
+          const row = computeRepairTriage({ ...p, queueSize: q });
+          const gap = Math.round(row.diffMins);
+          const gapLabel = gap === 0 ? "Tied" : (gap > 0 ? `A by ${gap} min` : `B by ${Math.abs(gap)} min`);
+          const slaBadge = (row.slaA && row.slaB)
+            ? '<span class="badge ok">Both pass</span>'
+            : (row.slaA ? '<span class="badge warn">Only A</span>' : (row.slaB ? '<span class="badge warn">Only B</span>' : '<span class="badge err">Over SLA</span>'));
+          const highlight = q === baseQ ? ' style="background:#f0f9ff;font-weight:600;"' : "";
+          return `<tr${highlight}><td>${q} items${q === baseQ ? " (Current)" : ""}</td><td>${formatHrsMins(row.hoursA)}</td><td>${formatHrsMins(row.hoursB)}</td><td>${gapLabel}</td><td>${slaBadge}</td></tr>`;
+        }).join("");
+      }
+
+      inputs.forEach((id) => {
+        const el = $(id);
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = PRESETS[btn.dataset.preset];
+          if (!preset) return;
+          document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          $("queueSize").value = preset.queueSize;
+          $("targetSla").value = preset.targetSla;
+          $("efficiencyPct").value = preset.efficiencyPct;
+          $("volA").value = preset.volA;
+          $("rateA").value = preset.rateA;
+          $("volB").value = preset.volB;
+          $("rateB").value = preset.rateB;
+          $("supervisorNonInspecting").checked = preset.supervisorNonInspecting;
+          render();
+        });
+      });
+
+      render();
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
