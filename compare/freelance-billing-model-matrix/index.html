@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelance Retainer vs Milestone vs Hourly Billing Comparison Matrix | SchafferAI</title>
+  <meta name="description" content="Interactive decision matrix comparing freelance hourly, milestone, and retainer billing models. Calculate cash flow, effective hourly rates, and Stripe invoice workflows." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-heading: #0f172a;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--primary); color: white; padding: 1.5rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-weight: 700; font-size: 1.25rem; color: white; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { color: #38bdf8; }
+    nav ul { display: flex; list-style: none; gap: 1.5rem; }
+    nav a { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+    nav a:hover { color: white; }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 4rem 2rem; text-align: center; }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 1rem; max-width: 800px; margin-inline: auto; }
+    .hero p { font-size: clamp(1rem, 2vw, 1.2rem); color: #94a3b8; max-width: 700px; margin-inline: auto; margin-bottom: 2rem; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    h2 { font-size: 1.75rem; color: var(--text-heading); margin-bottom: 1rem; font-weight: 700; }
+    h3 { font-size: 1.25rem; color: var(--text-heading); margin-bottom: 0.75rem; font-weight: 600; }
+    p { margin-bottom: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem; }
+    
+    /* Interactive Matrix Styles */
+    .matrix-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; overflow-x: auto; display: block; }
+    .matrix-table th, .matrix-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .matrix-table th { background: #f1f5f9; font-weight: 600; color: var(--text-heading); }
+    .matrix-table tr:hover { background: #f8fafc; }
+    
+    /* Calculator widget */
+    .calc-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem; }
+    .input-group { margin-bottom: 1rem; }
+    .input-group label { display: block; font-weight: 500; font-size: 0.9rem; margin-bottom: 0.3rem; color: var(--text-heading); }
+    .input-group input, .input-group select { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; background: white; }
+    .calc-results { background: var(--primary); color: white; padding: 1.25rem; border-radius: 8px; margin-top: 1.5rem; }
+    .calc-results h4 { color: #38bdf8; margin-bottom: 0.5rem; font-size: 1.1rem; }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .metric-item { background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 6px; text-align: center; }
+    .metric-value { font-size: 1.25rem; font-weight: 700; color: white; }
+    .metric-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* CTA / Lead Gen Box */
+    .cta-box { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #bfdbfe; border-radius: var(--radius); padding: 2.5rem; text-align: center; margin: 3rem 0; }
+    .btn { display: inline-block; background: var(--accent); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: background 0.2s; border: none; cursor: pointer; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary { background: white; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-secondary:hover { background: #f1f5f9; }
+    
+    /* FAQ & Content */
+    .faq-item { margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+    .faq-question { font-weight: 600; color: var(--text-heading); font-size: 1.1rem; margin-bottom: 0.5rem; }
+    
+    /* Footer */
+    footer { background: var(--primary); color: #94a3b8; padding: 3rem 2rem 1.5rem; margin-top: 4rem; }
+    .footer-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+    .footer-col h4 { color: white; font-size: 1rem; margin-bottom: 1rem; font-weight: 600; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.5rem; }
+    .footer-col a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
+    .footer-col a:hover { color: white; }
+    .copyright { max-width: 1200px; margin: 0 auto; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem; font-size: 0.85rem; }
+
+    /* Ad section */
+    .ad-section { margin: 2rem auto; text-align: center; max-width: 728px; background: #f1f5f9; border: 1px dashed var(--border); border-radius: 8px; padding: 1rem; }
+    .ad-label { display: block; font-size: 0.7rem; color: #64748b; text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+
+    @media(max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      nav ul { display: none; }
+    }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="/" class="logo">Schaffer<span>AI</span> Business Intelligence</a>
+      <nav>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/tools/">Tools & Calculators</a></li>
+          <li><a href="/compare/freelance-billing-model-matrix/">Compare Matrix</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Freelance Retainer vs Milestone vs Hourly Billing Comparison Matrix</h1>
+    <p>A rigorous financial and operational decision framework for independent consultants and micro-agencies to maximize cash flow, eliminate scope creep, and align pricing with value.</p>
+  </section>
+
+  <main class="container">
+
+    <!-- Overview Section -->
+    <div class="card">
+      <h2>The Independent Consultant's Pricing Dilemma</h2>
+      <p>For solo consultants, boutique agencies, and independent contractors, choosing between <strong>hourly billing</strong>, <strong>fixed milestone billing</strong>, and <strong>monthly retainers</strong> determines more than just how much you earn—it dictates your cash flow stability, operational overhead, and client relationships.</p>
+      <p>While hourly billing penalizes efficiency and caps your income by available hours, fixed milestones expose you to scope creep if specifications are vague. Monthly retainers, conversely, offer recurring revenue and predictability but demand strict scope boundaries to prevent client overload.</p>
+      <p>Below is our comprehensive decision matrix and interactive cash flow simulator designed to help you select, price, and automate the optimal billing model for your micro-agency.</p>
+    </div>
+
+    <!-- Ad Slot -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- Side-by-Side Comparison Matrix -->
+    <div class="card">
+      <h2>1. Side-by-Side Billing Model Decision Matrix</h2>
+      <p>Compare the core operational dimensions of each billing model across predictability, client trust, administrative friction, and risk profile:</p>
+      
+      <div style="overflow-x: auto;">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Evaluation Criteria</th>
+              <th>Hourly Billing</th>
+              <th>Fixed Milestone Billing</th>
+              <th>Monthly Retainer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cash Flow Predictability</strong></td>
+              <td><span style="color:var(--danger)">Low</span> (Subject to hours worked & invoice approval cycles)</td>
+              <td><span style="color:var(--warning)">Medium</span> (Lump sums paid at phase completion)</td>
+              <td><span style="color:var(--success)">High</span> (Recurring automatic collection on 1st of month)</td>
+            </tr>
+            <tr>
+              <td><strong>Incentive Alignment</strong></td>
+              <td>Rewards slowness; penalizes speed and automation</td>
+              <td>Rewards efficiency and fast delivery</td>
+              <td>Rewards proactive problem solving, advisory, and outcomes</td>
+            </tr>
+            <tr>
+              <td><strong>Scope Creep Risk</strong></td>
+              <td><span style="color:var(--success)">Low</span> (Every extra request is billed hourly)</td>
+              <td><span style="color:var(--danger)">High</span> (Clients assume infinite changes within project fee)</td>
+              <td><span style="color:var(--warning)">Medium</span> (Requires strict monthly hour caps or clear deliverables)</td>
+            </tr>
+            <tr>
+              <td><strong>Admin & Invoicing Overhead</strong></td>
+              <td><span style="color:var(--danger)">High</span> (Detailed time tracking, line-item logging, manual invoice prep)</td>
+              <td><span style="color:var(--warning)">Medium</span> (Milestone tracking, partial deposits, final sign-offs)</td>
+              <td><span style="color:var(--success)">Low</span> (Automated recurring subscription / saved card billing)</td>
+            </tr>
+            <tr>
+              <td><strong>Best Suited For</strong></td>
+              <td>Ad-hoc troubleshooting, investigative audits, undefined maintenance</td>
+              <td>Well-scoped discrete projects with clear start and end dates</td>
+              <td>Ongoing advisory, fractional executive roles, continuous agency support</td>
+            </tr>
+            <tr>
+              <td><strong>Primary Payment Tool</strong></td>
+              <td>Time tracker + Stripe Invoice</td>
+              <td>Stripe Payment Links (50% deposit + 50% milestone)</td>
+              <td>Stripe Billing Subscriptions (Auto-debit saved card/ACH)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Interactive Cash Flow & Effective Rate Simulator -->
+    <div class="card">
+      <h2>2. Interactive Cash Flow & Effective Rate Calculator</h2>
+      <p>Test how different billing structures impact your monthly take-home revenue, effective hourly return, and administrative time sink based on a typical 100-hour month.</p>
+      
+      <div class="grid-2">
+        <div class="calc-box">
+          <h3>Simulation Parameters</h3>
+          <div class="input-group">
+            <label for="calcModel">Primary Billing Model</label>
+            <select id="calcModel" onchange="runSimulation()">
+              <option value="hourly">Hourly Billing ($125/hr, 10% unbillable tracking loss)</option>
+              <option value="milestone">Fixed Milestone ($5,000 project = ~40 hrs actual)</option>
+              <option value="retainer">Monthly Retainer ($4,000/mo cap 30 hrs)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="targetHours">Target Billable Hours / Month</label>
+            <input type="number" id="targetHours" value="100" min="10" max="200" oninput="runSimulation()">
+          </div>
+          <div class="input-group">
+            <label for="adminOverhead">Admin & Invoicing Hours / Month</label>
+            <input type="number" id="adminOverhead" value="12" min="1" max="40" oninput="runSimulation()">
+          </div>
+          <div class="input-group">
+            <label for="collectionDelay">Avg. Client Payment Delay (Days)</label>
+            <input type="number" id="collectionDelay" value="15" min="0" max="90" oninput="runSimulation()">
+          </div>
+        </div>
+
+        <div class="calc-results" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h4>Simulated Financial Performance</h4>
+            <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1rem;">Projected monthly outcomes based on your parameters and payment collection workflow.</p>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-item">
+              <div class="metric-value" id="resRevenue">$11,250</div>
+              <div class="metric-label">Monthly Revenue</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value" id="resEffectiveRate">$101/hr</div>
+              <div class="metric-label">Effective Hourly Rate</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value" id="resCashFlow">15 Days</div>
+              <div class="metric-label">Cash Flow Lag</div>
+            </div>
+          </div>
+          <div style="margin-top: 1.5rem; font-size: 0.85rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;" id="resInsight">
+            Hourly billing captures hours worked but suffers from administrative time logging friction and collection delays.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Collection & Invoicing Mechanics -->
+    <div class="card">
+      <h2>3. Payment Collection & Invoicing Mechanics: Stripe Invoices vs. Payment Links</h2>
+      <p>For independent consultants, minimizing payment friction directly correlates with your Days Sales Outstanding (DSO). Choosing the correct Stripe implementation method ensures prompt collections without excessive merchant fees.</p>
+      
+      <div class="grid-3" style="margin-top: 1.5rem;">
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <h3>Stripe Payment Links</h3>
+          <p style="font-size: 0.9rem;">Best for fixed milestones and upfront deposits. Instantly generate a shareable URL (e.g., for proposals or Slack) where clients pay via credit card or ACH.</p>
+          <ul style="font-size: 0.85rem; padding-left: 1.2rem; color: var(--text);">
+            <li>Zero coding or invoice creation required</li>
+            <li>Immediate checkout conversion</li>
+            <li>Ideal for 50% upfront milestone deposits</li>
+          </ul>
+        </div>
+        
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <h3>Stripe Invoices</h3>
+          <p style="font-size: 0.9rem;">Best for hourly work and variable retainers. Generates a formal PDF/hosted invoice with customized line items, tax IDs, and payment terms (Net 15/30).</p>
+          <ul style="font-size: 0.85rem; padding-left: 1.2rem; color: var(--text);">
+            <li>Automatic reminders for overdue balances</li>
+            <li>Supports PO numbers and custom notes</li>
+            <li>Compliant for corporate accounting</li>
+          </ul>
+        </div>
+
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+          <h3>Stripe Billing Subscriptions</h3>
+          <p style="font-size: 0.9rem;">Best for monthly retainers. Automatically charges a saved credit card or pulls via ACH direct debit on the 1st of every month.</p>
+          <ul style="font-size: 0.85rem; padding-left: 1.2rem; color: var(--text);">
+            <li>Eliminates chasing clients for invoices</li>
+            <li>Predictable MRR for micro-agencies</li>
+            <li>Automatic retries for failed payments</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ad Slot -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- Monetization Offer / Conversion Section -->
+    <div class="cta-box" id="kit-section">
+      <h2>Need a Ready-to-Use Freelance Billing & Automation Kit?</h2>
+      <p style="max-width: 700px; margin: 0 auto 1.5rem;">Get the complete SchafferAI Freelance Billing & Stripe/Zapier Automation Kit ($29 Digital Sandbox Preview). Includes client-ready scope-of-work templates, payment collection SOPs, and Zapier catch-hook workflows.</p>
+      
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn" onclick="openBriefBuilder()">Request Pro Kit / Consultation</button>
+        <a href="mailto:c@schafferai.com?subject=Inquiry:%20Freelance%20Billing%20Kit" class="btn btn-secondary">Email c@schafferai.com</a>
+      </div>
+    </div>
+
+    <!-- Modal / Brief Builder -->
+    <div id="briefModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
+      <div style="background:white; max-width:600px; width:100%; border-radius:12px; padding:2rem; max-height:90vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+        <h3 style="margin-bottom:1rem;">Generate Custom Billing Kit Inquiry</h3>
+        <p style="font-size:0.9rem; color:#64748b; margin-bottom:1.5rem;">Fill out your micro-agency profile below to export a structured JSON inquiry brief for instant handoff to SchafferAI.</p>
+        
+        <form id="inquiryForm" onsubmit="submitInquiry(event)">
+          <div class="input-group">
+            <label>Your Name / Agency Name</label>
+            <input type="text" id="inqName" required placeholder="e.g. Apex Consulting">
+          </div>
+          <div class="input-group">
+            <label>Primary Business Email</label>
+            <input type="email" id="inqEmail" required placeholder="you@agency.com">
+          </div>
+          <div class="input-group">
+            <label>Primary Billing Model Focus</label>
+            <select id="inqModel">
+              <option value="retainer">Monthly Retainer Transition</option>
+              <option value="milestone">Fixed Milestone & Deposits</option>
+              <option value="hourly">Hourly Optimization & Tracking</option>
+              <option value="hybrid">Hybrid Retainer + Project Scope</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Monthly Revenue Volume</label>
+            <select id="inqVolume">
+              <option value="under-10k">Under $10,000 / mo</option>
+              <option value="10k-25k">$10,000 - $25,000 / mo</option>
+              <option value="25k-plus">$25,000+ / mo</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+            <button type="submit" class="btn" style="flex:1;">Export & Send Brief</button>
+            <button type="button" class="btn btn-secondary" onclick="closeBriefBuilder()">Cancel</button>
+          </div>
+        </form>
+        <div id="successMsg" style="display:none; margin-top:1rem; padding:1rem; background:#dcfce7; color:#166534; border-radius:6px; font-size:0.9rem;">
+          Brief successfully generated! Copying JSON and opening your email client to c@schafferai.com...
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="card">
+      <h2>Frequently Asked Questions</h2>
+      
+      <div class="faq-item">
+        <div class="faq-question">How do I transition existing hourly clients to a monthly retainer?</div>
+        <p>Start by auditing the past 3-6 months of invoices to calculate their average monthly spend and hours consumed. Propose a retainer package that bundles this recurring work with priority turnaround and proactive strategy sessions. Offer a 10% discount on their historical average in exchange for automatic monthly credit card billing via Stripe.</p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">What is the safest payment structure for fixed milestone projects?</div>
+        <p>Never start a project without an upfront deposit (typically 50%). Structure the remaining balance across 2-3 specific milestones (e.g., 50% deposit, 25% upon design approval, 25% upon code deployment). Use Stripe Payment Links attached directly to your proposal software for instant settlement before file handoffs.</p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Are there legal or tax differences between retainers and hourly work for independent contractors?</div>
+        <p>From an IRS and contractor classification standpoint, the billing structure does not change your independent contractor status as long as you maintain behavioral and financial control over how the work is executed. Always maintain clear Master Services Agreements (MSAs) and Statements of Work (SOWs).</p>
+      </div>
+    </div>
+
+    <!-- References Section -->
+    <div class="card" style="font-size: 0.9rem; color: #64748b;">
+      <h3>Primary Documentation & References</h3>
+      <ul style="padding-left: 1.2rem; margin-top: 0.5rem;">
+        <li>Stripe Documentation: <a href="https://stripe.com/docs/billing" target="_blank" rel="noopener" style="color:var(--accent)">Stripe Billing & Subscriptions API</a></li>
+        <li>Stripe Documentation: <a href="https://stripe.com/docs/payments/payment-links" target="_blank" rel="noopener" style="color:var(--accent)">Payment Links Guide</a></li>
+        <li>IRS Guidelines: <a href="https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed" target="_blank" rel="noopener" style="color:var(--accent)">Independent Contractor Self-Employed Tax Center</a></li>
+      </ul>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>SchafferAI Research</h4>
+        <p style="font-size: 0.85rem; color: #94a3b8;">Autonomous business intelligence and decision matrix platforms for high-growth independent professionals.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Comparison Hub</h4>
+        <ul>
+          <li><a href="/compare/freelance-billing-model-matrix/">Billing Model Matrix</a></li>
+          <li><a href="/tools/">Calculators & Tools</a></li>
+          <li><a href="/tools/repair-triage/">Repair Triage Tool</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/about/">About SchafferAI</a></li>
+          <li><a href="/contact/">Contact Us</a></li>
+          <li><a href="/privacy/">Privacy Policy</a></li>
+          <li><a href="/dev/">Developer Sandbox</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      &copy; 2026 SchafferAI Business Systems. All rights reserved. c@schafferai.com
+    </div>
+  </footer>
+
+  <script>
+    function runSimulation() {
+      const model = document.getElementById('calcModel').value;
+      const hours = parseFloat(document.getElementById('targetHours').value) || 100;
+      const admin = parseFloat(document.getElementById('adminOverhead').value) || 12;
+      const delay = document.getElementById('collectionDelay').value;
+
+      let rev = 0;
+      let effRate = 0;
+      let insightText = "";
+
+      if (model === 'hourly') {
+        const hourlyRate = 125;
+        const billableHours = hours * 0.9; // 10% unbillable tracking loss
+        rev = billableHours * hourlyRate;
+        effRate = rev / (hours + admin);
+        insightText = "Hourly billing captures hours worked but suffers from administrative time logging friction and collection delays.";
+      } else if (model === 'milestone') {
+        // Assume fixed project packages totaling ~40 actual hours of work
+        const projects = Math.round(hours / 40) || 1;
+        rev = projects * 5000;
+        effRate = rev / (hours + admin);
+        insightText = "Milestone billing rewards efficiency and speed. Completing work faster increases your effective hourly rate dramatically.";
+      } else if (model === 'retainer') {
+        rev = 4000; // Fixed monthly retainer
+        effRate = rev / (hours + admin);
+        insightText = "Monthly retainers provide bulletproof recurring cash flow and predictable revenue, but require strict scope caps.";
+      }
+
+      document.getElementById('resRevenue').innerText = '$' + Math.round(rev).toLocaleString();
+      document.getElementById('resEffectiveRate').innerText = '$' + Math.round(effRate) + '/hr';
+      document.getElementById('resCashFlow').innerText = delay + ' Days';
+      document.getElementById('resInsight').innerText = insightText;
+    }
+
+    function openBriefBuilder() {
+      document.getElementById('briefModal').style.display = 'flex';
+    }
+
+    function closeBriefBuilder() {
+      document.getElementById('briefModal').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('inquiryForm').reset();
+    }
+
+    function submitInquiry(e) {
+      e.preventDefault();
+      const data = {
+        timestamp: new Date().toISOString(),
+        name: document.getElementById('inqName').value,
+        email: document.getElementById('inqEmail').value,
+        modelFocus: document.getElementById('inqModel').value,
+        revenueVolume: document.getElementById('inqVolume').value,
+        sourceUrl: window.location.href
+      };
+
+      const jsonStr = JSON.stringify(data, null, 2);
+      
+      // Show success msg
+      document.getElementById('successMsg').style.display = 'block';
+
+      // Open mailto with prefilled brief
+      const mailtoUrl = `mailto:c@schafferai.com?subject=Freelance%20Billing%20Kit%20Inquiry:%20${encodeURIComponent(data.name)}&body=${encodeURIComponent(jsonStr)}`;
+      
+      setTimeout(() => {
+        window.location.href = mailtoUrl;
+      }, 1000);
+    }
+
+    // Initialize calculator on load
+    window.addEventListener('DOMContentLoaded', () => {
+      runSimulation();
+    });
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
