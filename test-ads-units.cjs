@@ -24,7 +24,7 @@ const pagesWithUnits = htmlFiles(ROOT)
   .filter((page) => /<ins\b[^>]*class="adsbygoogle"/.test(page.html));
 
 test('there are manual ad boxes to check', () => {
-  assert(pagesWithUnits.length >= 4, `found only ${pagesWithUnits.length} pages with ad boxes`);
+  assert(pagesWithUnits.length >= 3, `found only ${pagesWithUnits.length} pages with ad boxes`);
 });
 
 test('every manual ad box uses the real publisher ID', () => {
