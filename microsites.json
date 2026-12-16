@@ -1,0 +1,22 @@
+{
+  "updated_at": "2026-12-16T02:05:03.010Z",
+  "publisher": "ca-pub-3186388156350962",
+  "microsites": [
+    {
+      "url": "https://schafferai.com/calculators/local-service-dispatch-roi/",
+      "section": "calculators",
+      "slug": "local-service-dispatch-roi",
+      "title": "Local Service Dispatch & Capacity ROI Calculator | SchafferAI",
+      "summary": "Interactive capacity utilization, staffing sensitivity, and revenue expansion model for local trade and home service operations.",
+      "archetype": "calculator",
+      "domain": "local-service-ops",
+      "experiment_id": "exp-20261216-7329",
+      "sources": [
+        "https://schafferai.com/",
+        "https://schafferai.com/tools/"
+      ],
+      "published_at": "2026-12-16T02:05:02.815Z",
+      "commit": "069092614aecc9ac022122caaac4bebb380f643d"
+    }
+  ]
+}
