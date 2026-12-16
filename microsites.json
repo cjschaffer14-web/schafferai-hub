@@ -1,7 +1,35 @@
 {
-  "updated_at": "2026-12-16T02:05:03.010Z",
+  "updated_at": "2026-12-16T12:10:09.875Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/compare/freelance-billing-model-matrix/",
+      "section": "compare",
+      "slug": "freelance-billing-model-matrix",
+      "title": "Freelance Retainer vs Milestone vs Hourly Billing Comparison Matrix",
+      "summary": "Compare hourly, milestone, and monthly retainer billing models for solo consultants and micro-agencies with an interactive weighted decision matrix, cash flow calculator, and Stripe payment mechanics guide.",
+      "archetype": "decision_matrix",
+      "domain": "solo-freelance",
+      "experiment_id": "exp-20261216-5709",
+      "sources": [
+        "https://stripe.com/docs/billing",
+        "https://stripe.com/docs/payments/payment-links",
+        "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed"
+      ],
+      "published_at": "2026-12-16T12:10:09.642Z",
+      "commit": "fe001bb8647fa9031634de7dc9a5fd7f2d00610d",
+      "demand_brief": {
+        "brief_id": "brief-20261216-semrush-01",
+        "semrush_project_id": "32393500",
+        "primary_keyword": "freelance retainer vs milestone vs hourly billing comparison",
+        "semrush_source": "semrush_not_configured"
+      },
+      "monetization": {
+        "offer_title": "SchafferAI Freelance Billing & Stripe/Zapier Automation Kit",
+        "stripe_mode": "sandbox_cta_ready",
+        "zapier_configured": false
+      }
+    },
     {
       "url": "https://schafferai.com/calculators/local-service-dispatch-roi/",
       "section": "calculators",
