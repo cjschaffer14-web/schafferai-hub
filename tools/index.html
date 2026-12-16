@@ -58,6 +58,23 @@
         </div>
       </article>
 
+      <article class="card">
+        <span class="badge ok">Field Service &amp; Dispatch</span>
+        <h2 style="margin-top:10px;">Local Service Dispatch &amp; Capacity ROI Calculator</h2>
+        <p>
+          Interactive capacity utilization, technician staffing sensitivity, and gross margin expansion model for HVAC, plumbing, electrical, and mobile trade operations. Published autonomously by the SchafferAI work account.
+        </p>
+        <div class="btn-row">
+          <a class="btn primary" href="../calculators/local-service-dispatch-roi/">Open Dispatch ROI Calculator →</a>
+        </div>
+      </article>
+
+    </section>
+
+    <section id="autonomous-catalog-section" aria-labelledby="autonomous-catalog-heading" style="margin-top:2rem;">
+      <h2 id="autonomous-catalog-heading" style="margin-bottom:0.5rem;">All Published Microsites</h2>
+      <p style="margin-bottom:1rem;color:#475569;">Live catalog synced automatically from <code>/microsites.json</code> as <code>c@schafferai.com</code> researches, builds, and verifies new public utilities.</p>
+      <div id="autonomous-catalog-grid" class="grid-2" aria-live="polite"></div>
     </section>
 
     <aside class="ad-section" aria-label="Sponsored content">
@@ -110,7 +127,50 @@
     </div>
   </footer>
   <script>
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+    (function () {
+      var grid = document.getElementById('autonomous-catalog-grid');
+      if (!grid || typeof fetch !== 'function') return;
+      function safeSiteUrl(raw) {
+        try {
+          var u = new URL(String(raw || ''), 'https://schafferai.com');
+          return u.origin === 'https://schafferai.com' ? u.pathname : '';
+        } catch (_) { return ''; }
+      }
+      fetch('/microsites.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          var items = data && Array.isArray(data.microsites) ? data.microsites : [];
+          if (!items.length) return;
+          grid.textContent = '';
+          items.forEach(function (item) {
+            var href = safeSiteUrl(item && item.url);
+            if (!href) return;
+            var card = document.createElement('article');
+            card.className = 'card';
+            var badge = document.createElement('span');
+            badge.className = 'badge info';
+            badge.textContent = String((item.section || 'tools')).toUpperCase() + (item.archetype ? ' · ' + String(item.archetype).replace(/_/g, ' ') : '');
+            var h3 = document.createElement('h3');
+            h3.style.marginTop = '10px';
+            h3.textContent = String(item.title || item.slug || 'SchafferAI Utility').replace(/\s*\|\s*SchafferAI\s*$/i, '');
+            var p = document.createElement('p');
+            p.textContent = String(item.summary || 'Interactive browser utility and operational guide.');
+            var actions = document.createElement('div');
+            actions.className = 'btn-row';
+            var link = document.createElement('a');
+            link.className = 'btn primary';
+            link.href = href;
+            link.textContent = 'Open Utility →';
+            actions.appendChild(link);
+            card.appendChild(badge);
+            card.appendChild(h3);
+            card.appendChild(p);
+            card.appendChild(actions);
+            grid.appendChild(card);
+          });
+        })
+        .catch(function () {});
+    })();
   </script>
 <script defer src="/ads.js"></script>
 </body>
