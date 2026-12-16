@@ -13,7 +13,6 @@ const PUBLIC_PAGES = [
   'index.html',
   'tools/index.html',
   'tools/repair-triage/index.html',
-  'tools/grant-checklist/index.html',
   'about/index.html',
   'contact/index.html',
   'privacy/index.html'
@@ -47,7 +46,6 @@ test('sitemap.xml lists root, tools hub, both pilot microsites, and trust pages'
     'https://schafferai.com/',
     'https://schafferai.com/tools/',
     'https://schafferai.com/tools/repair-triage/',
-    'https://schafferai.com/tools/grant-checklist/',
     'https://schafferai.com/about/',
     'https://schafferai.com/contact/',
     'https://schafferai.com/privacy/'
@@ -66,8 +64,8 @@ test('every public page includes AdSense head script and account meta tag', () =
   }
 });
 
-test('both pilot microsites meet content-plus-tool, ad container hygiene, and policy-link standards', () => {
-  for (const rel of ['tools/repair-triage/index.html', 'tools/grant-checklist/index.html']) {
+test('pilot microsite meets content-plus-tool, ad container hygiene, and policy-link standards', () => {
+  for (const rel of ['tools/repair-triage/index.html']) {
     const html = read(rel);
     assert(wordCount(html) >= 500, `${rel} should have substantive original content (>= 500 words)`);
     assert(html.includes('class="ad-section"'), `${rel} missing reserved ad container`);
@@ -75,13 +73,6 @@ test('both pilot microsites meet content-plus-tool, ad container hygiene, and po
     assert(html.includes('href="../../contact/"'), `${rel} missing Contact link`);
     assert(html.includes('href="../../privacy/"'), `${rel} missing Privacy Policy link`);
     assert(html.includes('Frequently Asked Questions') || html.includes('FAQ'), `${rel} missing FAQ section`);
-  }
-});
-
-test('grant-checklist cites all three verified Google Docs Editors Help articles', () => {
-  const html = read('tools/grant-checklist/index.html');
-  for (const id of ['65129', '6033474', '190843']) {
-    assert(html.includes(`https://support.google.com/docs/answer/${id}`), `missing answer/${id}`);
   }
 });
 
@@ -121,25 +112,3 @@ test('repair-triage calculator math matches both benchmark models accurately', (
   assert.equal(mobile.slaA, true);
 });
 
-test('grant-checklist tool selector enforces documented Google Docs access levels', () => {
-  const html = read('tools/grant-checklist/index.html');
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const ctx = { window: {}, document: { getElementById: () => null }, localStorage: { getItem: () => null, setItem: () => {} } };
-  vm.createContext(ctx);
-  vm.runInContext(script, ctx);
-
-  const viewer = ctx.window.recommendGrantTool('viewer', 'structural', 'workspace');
-  assert.equal(viewer.blocked, true);
-
-  const commenterHist = ctx.window.recommendGrantTool('commenter', 'milestone', 'workspace');
-  assert.equal(commenterHist.blocked, true);
-  assert(commenterHist.source.url.includes('answer/190843'));
-
-  const commenterSuggest = ctx.window.recommendGrantTool('commenter', 'line_edit', 'workspace');
-  assert.equal(commenterSuggest.blocked, false);
-  assert(commenterSuggest.source.url.includes('answer/6033474'));
-
-  const editorHist = ctx.window.recommendGrantTool('editor', 'milestone', 'workspace');
-  assert.equal(editorHist.blocked, false);
-  assert(editorHist.source.url.includes('answer/190843'));
-});
