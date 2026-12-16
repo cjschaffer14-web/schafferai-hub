@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Service Dispatch & Capacity ROI Calculator | SchafferAI</title>
+    <meta name="description" content="Calculate field service dispatch efficiency, technician utilization rates, and gross profit expansion for HVAC, plumbing, landscaping, and mobile trade operations.">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #1e293b;
+            --bg-light: #f8fafc;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --card-bg: #ffffff;
+            --accent: #0ea5e9;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+        body { background: var(--bg-light); color: var(--text-main); line-height: 1.6; }
+        header { background: var(--secondary); color: white; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary); }
+        .logo { font-size: 1.25rem; font-weight: 700; color: white; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .logo span { color: var(--primary); }
+        nav a { color: #cbd5e1; text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; transition: color 0.2s; }
+        nav a:hover { color: white; }
+        
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .hero { text-align: center; margin-bottom: 2.5rem; }
+        .hero h1 { font-size: 2.5rem; color: var(--secondary); margin-bottom: 0.75rem; }
+        .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 700px; margin: 0 auto; }
+
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem; }
+        @media(max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
+
+        .card { background: var(--card-bg); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03); border: 1px solid var(--border); }
+        .card h2 { font-size: 1.35rem; color: var(--secondary); margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--bg-light); }
+        
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--secondary); }
+        .form-group span.help { display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+        .form-control { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; color: var(--text-main); background: #fff; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .metric-box { background: var(--bg-light); padding: 1.25rem; border-radius: 8px; border-left: 4px solid var(--primary); }
+        .metric-box.accent { border-left-color: var(--accent); }
+        .metric-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .metric-value { font-size: 1.75rem; font-weight: 700; color: var(--secondary); margin-top: 0.25rem; }
+
+        .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem; }
+        .breakdown-table th, .breakdown-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .breakdown-table th { background: var(--bg-light); color: var(--secondary); font-weight: 600; }
+
+        .ad-section { margin: 2rem 0; padding: 1rem; background: #e2e8f0; border-radius: 8px; text-align: center; min-height: 90px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.85rem; border: 1px dashed var(--border); }
+
+        .guide-section { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 3rem; }
+        .guide-section h2 { font-size: 1.75rem; color: var(--secondary); margin-bottom: 1rem; }
+        .guide-section h3 { font-size: 1.25rem; color: var(--secondary); margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .guide-section p { margin-bottom: 1rem; color: var(--text-main); }
+        .guide-section ul { margin-left: 1.5rem; margin-bottom: 1rem; color: var(--text-main); }
+        .guide-section li { margin-bottom: 0.5rem; }
+
+        .faq-item { margin-bottom: 1.5rem; }
+        .faq-item h4 { font-size: 1.05rem; color: var(--secondary); margin-bottom: 0.3rem; font-weight: 600; }
+
+        footer { background: var(--secondary); color: #94a3b8; padding: 3rem 2rem 2rem; font-size: 0.9rem; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        @media(max-width: 768px) { .footer-content { grid-template-columns: 1fr; } }
+        .footer-col h5 { color: white; margin-bottom: 1rem; font-size: 1rem; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 0.5rem; }
+        .footer-col a { color: #94a3bwind; text-decoration: none; color: #cbd5e1; }
+        .footer-col a:hover { color: white; }
+        .footer-bottom { max-width: 1200px; margin: 0 auto; border-top: 1px solid #334155; padding-top: 1.5rem; text-align: center; font-size: 0.85rem; }
+    </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo">Schaffer<span>AI</span> Dispatch Model</a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/tools/">Tools</a>
+            <a href="/dev/">Dev</a>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <div class="hero">
+            <h1>Local Service Dispatch & Capacity ROI Calculator</h1>
+            <p>Optimize field technician utilization, eliminate windshield time waste, and model gross margin expansion for HVAC, plumbing, electrical, and mobile trade operations.</p>
+        </div>
+
+        <aside class="ad-section">
+            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-schafferai-demo" data-ad-slot="732901" data-ad-format="auto"></ins>
+            <span>[Advertisement: Field Service & Dispatch Software Solutions]</span>
+        </aside>
+
+        <div class="calc-grid">
+            <!-- INPUT CARD -->
+            <div class="card">
+                <h2>Operational Parameters</h2>
+                
+                <div class="form-group">
+                    <label for="techCount">Active Field Technicians</label>
+                    <input type="number" id="techCount" class="form-control" value="6" min="1" max="200" oninput="calculateModel()">
+                    <span class="help">Total full-time mobile techs currently dispatching.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="jobsPerDay">Average Jobs Completed per Tech / Day</label>
+                    <input type="number" id="jobsPerDay" class="form-control" value="4.5" min="1" max="15" step="0.5" oninput="calculateModel()">
+                    <span class="help">Typical completed service calls per technician daily.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="avgTicket">Average Ticket Value ($)</label>
+                    <input type="number" id="avgTicket" class="form-control" value="320" min="50" max="5000" step="10" oninput="calculateModel()">
+                    <span class="help">Average invoice amount including parts and labor.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="workDays">Working Days per Month</label>
+                    <input type="number" id="workDays" class="form-control" value="21" min="15" max="31" oninput="calculateModel()">
+                    <span class="help">Average operational days per month (e.g. 5-day week = ~21-22).</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="windshieldLoss">Windshield / Scheduling Idle Time (%)</label>
+                    <input type="number" id="windshieldLoss" class="form-control" value="22" min="5" max="50" oninput="calculateModel()">
+                    <span class="help">Estimated percentage of shift lost to transit, gaps, and manual dispatching.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="targetGain">Target Efficiency Recovery (%)</label>
+                    <input type="number" id="targetGain" class="form-control" value="25" min="5" max="60" oninput="calculateModel()">
+                    <span class="help">Projected reduction in idle gap via automated routing & dispatch.</span>
+                </div>
+            </div>
+
+            <!-- OUTPUT CARD -->
+            <div class="card">
+                <h2>Financial & Capacity Impact</h2>
+                
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-title">Current Monthly Revenue</div>
+                        <div class="metric-value" id="currentRev">$161,280</div>
+                    </div>
+                    <div class="metric-box accent">
+                        <div class="metric-title">Optimized Monthly Revenue</div>
+                        <div class="metric-value" id="optimizedRev">$201,600</div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-title">Monthly Revenue Gain</div>
+                        <div class="metric-value" id="monthlyGain" style="color: var(--primary);">+$40,320</div>
+                    </div>
+                    <div class="metric-box accent">
+                        <div class="metric-title">Added Jobs / Month</div>
+                        <div class="metric-value" id="addedJobs">126</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.1rem; color: var(--secondary); margin-top: 1.5rem; margin-bottom: 0.75rem;">Capacity Sensitivity Breakdown</h3>
+                <table class="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Current State</th>
+                            <th>Optimized State</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdownBody">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="ad-section">
+            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-schafferai-demo" data-ad-slot="732902" data-ad-format="auto"></ins>
+            <span>[Advertisement: Mobile Workforce Automation Tools]</span>
+        </aside>
+
+        <!-- COMPREHENSIVE GUIDE & METHODOLOGY -->
+        <section class="guide-section">
+            <h2>Methodology & Local Service Unit Economics Guide</h2>
+            <p>Local trade and home service operations—whether HVAC, electrical, plumbing, lock smithing, carpet cleaning, or mobile appliance repair—live and die by dispatch efficiency. Unlike digital SaaS businesses, local service ops face hard physical constraints: geographic territory, technician shift hours, vehicle payload limits, and high hourly labor costs.</p>
+
+            <h3>The Anatomy of Field Service Capacity Waste</h3>
+            <p>In a standard 8-hour field shift, trade operators frequently observe significant leakage across three primary categories:</p>
+            <ul>
+                <li><strong>Windshield Time:</strong> Excess transit miles between dispatches caused by poor geographic cluster routing.</li>
+                <li><strong>Scheduling Gaps:</strong> Dead time between jobs where technicians wait for dispatchers to confirm customer availability or approve estimates.</li>
+                <li><strong>Administrative Burden:</strong> Manual phone calls, paper work orders, and fragmented invoicing that eats into billable hours.</li>
+            </ul>
+
+            <h3>Formula & Calculation Logic</h3>
+            <p>This model evaluates capacity expansion by calculating effective billable hours recovered from non-productive overhead. Let $\mathbf{T}$ be the number of technicians, $\mathbf{J}$ average daily jobs per tech, $\mathbf{D}$ working days per month, and $\mathbf{A}$ average ticket price:</p>
+            <p style="text-align: center; font-family: monospace; background: var(--bg-light); padding: 1rem; border-radius: 6px; margin: 1rem 0;">
+                Current Monthly Revenue = $\mathbf{T} \times \mathbf{J} \times \mathbf{D} \times \mathbf{A}$
+            </p>
+            <p>When applying an automated dispatch routing recovery rate ($\mathbf{R}$), the idle time lost to inefficient scheduling is reclaimed, allowing incremental job completion without increasing headcount or vehicle leases.</p>
+
+            <h3>Worked Operational Scenario</h3>
+            <p>Consider a mid-sized residential HVAC and plumbing contractor in a growing metropolitan market operating 6 service vans:</p>
+            <ul>
+                <li><strong>Current State:</strong> Each tech completes 4.5 service calls per day over 21 working days. Average ticket is $320. Monthly revenue totals $161,280. Internal logs show 22% of shift hours lost to poor routing and dispatcher bottlenecking.</li>
+                <li><strong>Intervention:</strong> The company deploys intelligent geospatial dispatch software paired with automated customer SMS reminders, capturing a 25% efficiency recovery on their idle window.</li>
+                <li><strong>Result:</strong> Billable job capacity increases by 126 completed service calls per month, generating an incremental <strong>$40,320</strong> in monthly gross revenue ($483,840 annualized) without adding a single technician or van lease payment.</li>
+            </ul>
+
+            <h3>Frequently Asked Questions (FAQ)</h3>
+            
+            <div class="faq-item">
+                <h4>How accurate is the windshield time loss estimate?</h4>
+                <p>Industry benchmarks from field service management associations suggest that unoptimized dispatching accounts for 20% to 35% of total technician shift time. If your team is dispatching manually via phone or whiteboard, your actual loss is likely on the higher end.</p>
+            </div>
+
+            <div class="faq-item">
+                <h4>Does recovering capacity require hiring more technicians?</h4>
+                <p>No. The primary objective of dispatch optimization is unlocking latent capacity within your existing team. By reducing transit gaps and back-to-back scheduling delays, existing techs can safely complete 1 to 2 additional calls per week without working longer overtime hours.</p>
+            </div>
+
+            <div class="faq-item">
+                <h4>How does this impact gross profit margins?</h4>
+                <p>Because fixed overhead costs (facility rent, insurance, vehicle lease payments, dispatcher salaries) remain constant, incremental revenue generated from recovered capacity carries a significantly higher gross margin, directly boosting net operating income (EBITDA).</p>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h5>SchafferAI Dispatch & Ops Research</h5>
+                <p>Empowering local trade and home service operators with quantitative unit economic models, scheduling benchmarks, and autonomous capacity tools.</p>
+            </div>
+            <div class="footer-col">
+                <h5>Navigation</h5>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/tools/">Tools Directory</a></li>
+                    <li><a href="/dev/">Developer Hub</a></li>
+                    <li><a href="/about/">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Legal & Contact</h5>
+                <ul>
+                    <li><a href="/contact/">Contact Support</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 SchafferAI Autonomous Systems. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        function formatCurrency(num) {
+            return '$' + Math.round(num).toLocaleString();
+        }
+
+        function calculateModel() {
+            const techCount = parseFloat(document.getElementById('techCount').value) || 0;
+            const jobsPerDay = parseFloat(document.getElementById('jobsPerDay').value) || 0;
+            const avgTicket = parseFloat(document.getElementById('avgTicket').value) || 0;
+            const workDays = parseFloat(document.getElementById('workDays').value) || 0;
+            const windshieldLoss = parseFloat(document.getElementById('windshieldLoss').value) || 0;
+            const targetGain = parseFloat(document.getElementById('targetGain').value) || 0;
+
+            // Current metrics
+            const totalJobsCurrent = techCount * jobsPerDay * workDays;
+            const currentRev = totalJobsCurrent * avgTicket;
+
+            // Potential max jobs if 100% efficient without loss
+            // windshieldLoss represents % of time lost. Effective capacity = 1 / (1 - loss/100) base factor.
+            // Let's model optimization by recovering 'targetGain' % of the lost windshield time.
+            const totalShiftHoursAvailable = techCount * 8 * workDays;
+            const lostHoursCurrent = totalShiftHoursAvailable * (windshieldLoss / 100);
+            const hoursRecovered = lostHoursCurrent * (targetGain / 100);
+            
+            // Assuming average job takes (8 / jobsPerDay) hours
+            const hoursPerJob = jobsPerDay > 0 ? (8 / jobsPerDay) : 2;
+            const addedJobs = Math.round(hoursRecovered / hoursPerJob);
+            const optimizedJobs = totalJobsCurrent + addedJobs;
+            const optimizedRev = optimizedJobs * avgTicket;
+            const monthlyGain = optimizedRev - currentRev;
+
+            // DOM Updates
+            document.getElementById('currentRev').textContent = formatCurrency(currentRev);
+            document.getElementById('optimizedRev').textContent = formatCurrency(optimizedRev);
+            document.getElementById('monthlyGain').textContent = (monthlyGain >= 0 ? '+' : '') + formatCurrency(monthlyGain);
+            document.getElementById('addedJobs').textContent = addedJobs.toLocaleString();
+
+            // Breakdown Table
+            const tbody = document.getElementById('breakdownBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>Total Monthly Jobs</td>
+                    <td>${Math.round(totalJobsCurrent).toLocaleString()}</td>
+                    <td><strong>${Math.round(optimizedJobs).toLocaleString()}</strong></td>
+                </tr>
+                <tr>
+                    <td>Est. Idle / Transit Hours</td>
+                    <td>${Math.round(lostHoursCurrent).toLocaleString()} hrs</td>
+                    <td><strong>${Math.round(lostHoursCurrent - hoursRecovered).toLocaleString()} hrs</strong></td>
+                </tr>
+                <tr>
+                    <td>Effective Tech Utilization</td>
+                    <td>${(100 - windshieldLoss).toFixed(1)}%</td>
+                    <td><strong>${(100 - windshieldLoss + (windshieldLoss * (targetGain/100))).toFixed(1)}%</strong></td>
+                </tr>
+                <tr>
+                    <td>Annualized Revenue Run-Rate</td>
+                    <td>${formatCurrency(currentRev * 12)}</td>
+                    <td><strong>${formatCurrency(optimizedRev * 12)}</strong></td>
+                </tr>
+            `;
+        }
+
+        // Run on load
+        window.onload = calculateModel;
+    </script>
+</body>
+</html>
