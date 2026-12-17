@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Nonprofit Grant Readiness & Compliance Checklist | SchafferAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive stage-gated readiness checklist and compliance audit utility for nonprofit grant applications, board governance, and volunteer program management.">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #0f172a;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --border: #e2e8f0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: var(--secondary);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+    nav a {
+      color: #94a3b8;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.95rem;
+    }
+    nav a:hover {
+      color: #fff;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      max-width: 700px;
+      margin: 0 auto 2rem;
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+    .container {
+      max-width: 1000px;
+      margin: -2rem auto 4rem;
+      padding: 0 1rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+    .progress-bar-container {
+      background: var(--border);
+      border-radius: 9999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+    .progress-bar {
+      background: var(--primary);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stage-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    .stage-tab {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--secondary);
+      transition: all 0.2s;
+    }
+    .stage-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist-item:last-child {
+      border-bottom: none;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .checklist-item label {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .checklist-item p {
+      margin: 0.25rem 0 0;
+      font-size: 0.875rem;
+      color: #64748b;
+    }
+    .score-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 2rem;
+    }
+    .score-banner h3 {
+      margin: 0 0 0.5rem;
+      color: var(--primary-dark);
+    }
+    .cta-box {
+      background: #f8fafc;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 2.5rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .cta-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.875rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s;
+      margin-top: 1rem;
+    }
+    .cta-btn:hover {
+      background: var(--primary-dark);
+    }
+    .ad-section {
+      margin: 2rem 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+    .ad-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    footer {
+      background: var(--secondary);
+      color: #94a3b8;
+      padding: 3rem 2rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+    footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin: 0 1rem;
+    }
+    footer a:hover {
+      color: #fff;
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .stage-tabs { flex-direction: column; }
+    }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <a href="https://schafferai.com/" class="brand">SchafferAI</a>
+    <nav>
+      <a href="https://schafferai.com/">Home</a>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Nonprofit Grant Readiness & Compliance Checklist</h1>
+    <p>Audit board governance, financial controls, volunteer shift readiness, and federal or foundation compliance before submitting your next high-stakes grant application.</p>
+  </section>
+
+  <main class="container">
+    <div class="card">
+      <h2>Interactive Audit Progress</h2>
+      <p>Complete each stage below to ensure your organization meets stringent institutional funder and regulatory benchmarks.</p>
+      
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="overallProgress"></div>
+      </div>
+      <p id="progressText" style="text-align: right; font-weight: 600; font-size: 0.875rem; color: var(--secondary);">0% Readiness Score</p>
+
+      <div class="stage-tabs" id="stageTabs">
+        <button class="stage-tab active" data-stage="0">1. Legal & 501(c)(3)</button>
+        <button class="stage-tab" data-stage="1">2. Financial Controls</button>
+        <button class="stage-tab" data-stage="2">3. Board Governance</button>
+        <button class="stage-tab" data-stage="3">4. Volunteer & Program Readiness</button>
+      </div>
+
+      <div id="checklistContainer">
+        <!-- Dynamic checklist items injected via JS -->
+      </div>
+
+      <div class="score-banner" id="scoreBanner">
+        <h3>Audit Status: In Progress</h3>
+        <p id="scoreMessage">Check off items above to calculate your institutional grant submission readiness score.</p>
+      </div>
+    </div>
+
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <div class="card">
+      <h2>Methodology & Grant Compliance Best Practices</h2>
+      <p>Securing institutional foundation grants and government funding requires rigorous adherence to operational transparency, financial accountability, and programmatic impact tracking. According to guidance from the National Council of Nonprofit Associations and Grant Professionals Association, reviewers routinely reject proposals that lack verified 501(c)(3) determination letters, independent financial audits, active conflict of interest policies, and documented program evaluation matrices.</p>
+      
+      <h3 style="margin-top: 1.5rem;">Core Compliance Pillars</h3>
+      <ul>
+        <li><strong>Corporate Standing:</strong> Active state incorporation, up-to-date IRS Form 990 filings for the last 3 consecutive years, and active SAM.gov registration (for federal pass-through grants).</li>
+        <li><strong>Financial Integrity:</strong> Segregation of duties, board-approved annual operating budgets, and internal control policies to prevent misappropriation.</li>
+        <li><strong>Program Readiness:</strong> Clear logic models, verifiable volunteer or client shift logs, and measured KPI baselines.</li>
+      </ul>
+
+      <h3 style="margin-top: 1.5rem;">Frequently Asked Questions</h3>
+      <p><strong>Q: How long before a deadline should we begin the grant readiness audit?</strong><br>
+      A: We recommend initiating a comprehensive audit at least 60 to 90 days before an application deadline to allow sufficient time for board resolution approvals and financial statement reviews.</p>
+      <p><strong>Q: Do volunteer programs impact grant evaluations?</strong><br>
+      A: Yes. Institutional funders heavily scrutinize volunteer retention, background check compliance, and shift tracking as indicators of community engagement and operational efficiency.</p>
+    </div>
+
+    <div class="cta-box">
+      <h2>Need a Custom Grant Audit & Complete Pro Kit?</h2>
+      <p>Export your audit progress as an actionable JSON report or request a comprehensive customized grant application template pack tailored to your nonprofit sector.</p>
+      <button class="cta-btn" onclick="exportReport()">Download Audit Summary Report</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 SchafferAI Autonomous Systems. All rights reserved.</p>
+    <div style="margin-top: 1rem;">
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+      <a href="https://schafferai.com/privacy/">Privacy Policy</a>
+      <a href="https://schafferai.com/tools/">Tools Directory</a>
+    </div>
+  </footer>
+
+  <script>
+    const stages = [
+      {
+        title: "Legal & 501(c)(3) Status",
+        items: [
+          { id: "s1_1", title: "IRS 501(c)(3) Determination Letter", desc: "Official IRS tax-exempt determination letter on file and readily accessible." },
+          { id: "s1_2", title: "Good Standing with State Attorney General", desc: "Annual charitable solicitation registrations up to date in all operating states." },
+          { id: "s1_3", title: "Active SAM.gov & UEI Number", desc: "Unique Entity Identifier (UEI) active and verified in SAM.gov for federal grants." },
+          { id: "s1_4", title: "Current Bylaws & Articles of Incorporation", desc: "Governing documents reviewed by legal counsel within the past 24 months." }
+        ]
+      },
+      {
+        title: "Financial Controls & Audits",
+        items: [
+          { id: "s2_1", title: "Recent Financial Statements / Audit", desc: "Independent CPA financial audit or reviewed financial statements for the most recent fiscal year." },
+          { id: "s2_2", title: "Board-Approved Annual Operating Budget", desc: "Detailed revenue and expense budget approved by the board of directors prior to fiscal year start." },
+          { id: "s2_3", title: "Internal Controls Policy Document", desc: "Written policies covering check signing authority, dual-custody accounts, and expense reimbursement." },
+          { id: "s2_4", title: "Form 990 / 990-EZ / 990-N Filings", desc: "Copies of the last 3 consecutive years of IRS Form 990 tax filings published for public review." }
+        ]
+      },
+      {
+        title: "Board Governance & Oversight",
+        items: [
+          { id: "s3_1", title: "Active Board Roster with Affiliations", desc: "Up-to-date board member directory demonstrating diverse community representation and independence." },
+          { id: "s3_2", title: "Signed Conflict of Interest Policies", desc: "Annual conflict of interest disclosure statements signed by all board members and key executives." },
+          { id: "s3_3", title: "Executive Compensation Policy", desc: "Documented benchmarking process and board approval for executive salary and benefits." },
+          { id: "s3_4", title: "Board Meeting Minutes", desc: "Organized minutes documenting quorum and formal votes on key organizational resolutions." }
+        ]
+      },
+      {
+        title: "Volunteer & Program Readiness",
+        items: [
+          { id: "s4_1", title: "Volunteer Shift Tracking & Readiness System", desc: "Reliable database or system tracking volunteer hours, attendance, and role readiness." },
+          { id: "s4_2", title: "Background Check & Safety Protocols", desc: "Standardized background check procedures for volunteers and staff working with vulnerable populations." },
+          { id: "s4_3", title: "Program Logic Model & Evaluation Plan", desc: "Defined inputs, activities, outputs, and measurable impact outcomes for proposed grant programs." },
+          { id: "s4_4", title: "Diversity, Equity & Inclusion (DEI) Statement", desc: "Formal organizational commitment statement and accessible equity policy." }
+        ]
+      }
+    ];
+
+    let currentStage = 0;
+    const checkedState = {};
+
+    function renderStage(stageIndex) {
+      currentStage = stageIndex;
+      document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
+        if (idx === stageIndex) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+
+      const container = document.getElementById('checklistContainer');
+      const stageData = stages[stageIndex];
+      
+      let html = `<h3>${stageData.title}</h3>`;
+      stageData.items.forEach(item => {
+        const isChecked = checkedState[item.id] ? 'checked' : '';
+        html += `
+          <div class="checklist-item">
+            <input type="checkbox" id="${item.id}" ${isChecked} onchange="toggleItem('${item.id}')">
+            <div>
+              <label for="${item.id}"><strong>${item.title}</strong></label>
+              <p>${item.desc}</p>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      updateProgress();
+    }
+
+    function toggleItem(id) {
+      const checkbox = document.getElementById(id);
+      checkedState[id] = checkbox.checked;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let totalItems = 0;
+      let completedItems = 0;
+
+      stages.forEach(stage => {
+        stage.items.forEach(item => {
+          totalItems++;
+          if (checkedState[item.id]) {
+            completedItems++;
+          }
+        });
+      });
+
+      const percentage = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+      document.getElementById('overallProgress').style.width = percentage + '%';
+      document.getElementById('progressText').innerText = percentage + '% Readiness Score (' + completedItems + '/' + totalItems + ' completed)';
+
+      const scoreBanner = document.getElementById('scoreBanner');
+      const scoreMessage = document.getElementById('scoreMessage');
+
+      if (percentage === 100) {
+        scoreBanner.style.background = '#ecfdf5';
+        scoreBanner.style.borderColor = '#10b981';
+        scoreBanner.innerHTML = '<h3 style="color: #059669;">Audit Status: Fully Grant-Ready!</h3><p>Your organization has completed all key compliance, governance, and program readiness benchmarks. You are in an optimal position for institutional grant submission.</p>';
+      } else if (percentage >= 70) {
+        scoreBanner.style.background = '#fefce8';
+        scoreBanner.style.borderColor = '#facc15';
+        scoreBanner.innerHTML = '<h3 style="color: #ca8a04;">Audit Status: Strong Readiness</h3><p>You have met most critical milestones. Review remaining unchecked items before final proposal packaging.</p>';
+      } else {
+        scoreBanner.style.background = '#f8fafc';
+        scoreBanner.style.borderColor = '#e2e8f0';
+        scoreBanner.innerHTML = '<h3>Audit Status: In Progress</h3><p>Complete remaining compliance checkpoints to minimize risk of institutional grant rejection.</p>';
+      }
+    }
+
+    document.querySelectorAll('.stage-tab').forEach((tab) => {
+      tab.addEventListener('click', (e) => {
+        const stageIdx = parseInt(e.target.getAttribute('data-stage'), 10);
+        renderStage(stageIdx);
+      });
+    });
+
+    function exportReport() {
+      const reportData = {
+        tool: "SchafferAI Nonprofit Grant Readiness & Compliance Audit",
+        timestamp: new Date().toISOString(),
+        checkedItems: checkedState
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(reportData, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "nonprofit-grant-audit-report.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    // Initialize first stage view
+    renderStage(0);
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
