@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-16T12:10:09.875Z",
+  "updated_at": "2026-12-17T05:58:34.216Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/checklists/nonprofit-grant-readiness/",
+      "section": "checklists",
+      "slug": "nonprofit-grant-readiness",
+      "title": "Nonprofit Grant Readiness & Compliance Checklist",
+      "summary": "An interactive stage-gated readiness checklist and compliance audit utility for non-profit grant applications, board governance, and volunteer program readiness.",
+      "archetype": "readiness_checklist",
+      "domain": "nonprofit-grants",
+      "experiment_id": "exp-20261217-7974",
+      "sources": [
+        "https://www.councilofnonprofits.org/",
+        "https://www.grantprofessionals.org/"
+      ],
+      "published_at": "2026-12-17T05:58:33.971Z",
+      "commit": "83c948bd609957e031a8df80f44d6187988fbfa0"
+    },
     {
       "url": "https://schafferai.com/compare/freelance-billing-model-matrix/",
       "section": "compare",
