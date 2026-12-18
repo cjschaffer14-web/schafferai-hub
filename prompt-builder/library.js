@@ -343,6 +343,136 @@
     }
   ];
 
+  // ---------- Media generation (images, photo edits, video, music, voice) ----------
+  // These prompts go to a generation tool, not a chat assistant, so they are
+  // built as a description of the result (see buildMediaSections in builder.js).
+  // Each task lists the tools it suits; the first is the default, and the
+  // "Which tool" answer picks where the Copy and open button goes.
+  // Tools picked from what is popular in late 2026 (Nano Banana in Gemini,
+  // ChatGPT images, Midjourney, Veo in Gemini, Runway, Kling, Suno, ElevenLabs).
+  // Links are each tool's main site, not a deep link, so they keep working.
+  var GEMINI_APP = 'https://gemini.google.com/app';
+  var IMAGE_APPS = [
+    { name: 'Gemini', label: 'Nano Banana in Gemini', url: GEMINI_APP },
+    { name: 'ChatGPT', label: 'ChatGPT', url: 'https://chatgpt.com/' },
+    { name: 'Midjourney', label: 'Midjourney', url: 'https://www.midjourney.com/', params: true },
+    { name: 'Firefly', label: 'Adobe Firefly', url: 'https://firefly.adobe.com/' }
+  ];
+  function toolQ(apps) {
+    return Q('tool', 'Tool', 'Which tool will you use?', apps.map(function (a) { return a.label; }), { tool: true });
+  }
+  var ASPECT = Q('aspect', 'Shape', 'What shape?', ['Square 1:1 => a square 1:1 frame', 'Wide 16:9 => a wide 16:9 frame', 'Tall 9:16, for phones and stories => a tall 9:16 frame', 'Portrait 4:5, for feeds => a 4:5 portrait frame', 'Landscape 3:2 => a 3:2 landscape frame']);
+  var IMAGE_STYLE = Q('style', 'Style', 'What style?', ['Photo, true to life => a true-to-life photograph', 'Clean 3D render', 'Flat illustration', 'Watercolor painting', 'Anime or comic', 'Minimal line art']);
+  var LIGHT = Q('light', 'Light', 'What light?', ['Soft daylight', 'Golden hour, warm and low', 'Bright studio light', 'Moody and dark', 'Neon at night', 'Overcast and even']);
+
+  var MEDIA_TASKS = [
+    {
+      id: 'image', media: 'image', title: 'Make an image', short: 'Image',
+      fill: { q: 'What should the image show?', label: 'Subject', hint: 'For example: a golden retriever surfing at sunset', options: ['A product photo => a product photo of [the product] on a clean background', 'A portrait of a person => a portrait of [who, and what they are doing]', 'A logo or icon => a simple logo for [name], [what it does]', 'A scene or landscape => a scene of [the place]', 'A poster or flyer => a poster for [event or message] with the words "[text]"', 'A funny or surreal idea => [the idea]'] },
+      goal: 'Create an image: [the subject].',
+      noWords: ['text', 'watermark', 'blur', 'extra fingers'],
+      apps: IMAGE_APPS,
+      avoid: ['blurry or distorted details', 'extra fingers or limbs', 'watermarks', 'any text I did not ask for'],
+      questions: [
+        toolQ(IMAGE_APPS), IMAGE_STYLE, ASPECT,
+        Q('framing', 'Framing', 'How close?', ['Close-up', 'Head and shoulders', 'Full body or whole object => the whole subject in frame', 'Wide shot with surroundings => a wide shot that shows the surroundings', 'From above => seen from above', 'Low angle, looking up => a low angle looking up']),
+        LIGHT,
+        Q('mood', 'Mood', 'What mood?', ['Calm', 'Joyful', 'Dramatic', 'Mysterious', 'Luxurious', 'Playful']),
+        Q('color', 'Colors', 'What colors?', ['Natural colors', 'Bright and bold', 'Soft pastels', 'Black and white', 'Warm tones', 'Cool blues and greens']),
+        Q('background', 'Background', 'What background?', ['Plain white', 'Softly blurred => a softly blurred background', 'A real setting => a real setting that fits the subject', 'A solid brand color => a solid [color] background', 'Transparent, for a logo => a plain background that is easy to remove']),
+        Q('detail', 'Detail', 'How much detail?', ['Simple and clean', 'Rich and detailed', 'Ultra sharp, every texture => ultra sharp, with fine texture'])
+      ],
+      more: { label: 'More about the image', refine: [
+        Q('m-lens', 'Camera look', 'What camera look?', ['Phone snapshot', 'Professional camera, shallow focus => a professional camera with shallow focus', 'Wide angle', 'Film photo, slight grain => a film photo with slight grain']),
+        Q('m-time', 'Time of day', 'What time of day?', ['Morning', 'Midday', 'Sunset', 'Night']),
+        Q('m-season', 'Season or weather', 'Any season or weather?', ['Summer sun', 'Autumn leaves', 'Snow', 'Rain', 'None in particular']),
+        Q('m-people', 'People', 'Any people in it?', ['No people', 'One person', 'A small group', 'A crowd']),
+        Q('m-text', 'Words in the image', 'Any words in the image?', ['No words at all => no words or letters anywhere', 'A short title => the short title "[text]"', 'A label or price => the label "[text]"']),
+        Q('m-variants', 'Versions', 'How many versions?', ['One', 'Four to pick from => four different versions to pick from'])
+      ], qualities: ['realism', 'simplicity', 'color', 'detail', 'mood', 'originality', 'sharpness', 'clean background'] }
+    },
+    {
+      id: 'photoedit', media: 'edit', title: 'Edit a photo', short: 'Photo edit',
+      fill: { q: 'What should change in your photo?', label: 'The change', hint: 'For example: remove the people in the background', options: ['Remove something => remove [what] from the photo', 'Change the background => replace the background with [new background]', 'Change the style => turn it into [a style, such as a watercolor]', 'Fix the light or color => fix the light and color so it looks natural', 'Add something => add [what] to the photo', 'Restore an old photo => restore it: remove scratches and fading, keep it true to the original'] },
+      goal: 'Edit the photo I have attached: [the change].',
+      apps: [IMAGE_APPS[0], IMAGE_APPS[1], IMAGE_APPS[3]],
+      avoid: ['changing faces or anything I did not ask to change', 'a fake or plastic look', 'watermarks'],
+      questions: [
+        toolQ([IMAGE_APPS[0], IMAGE_APPS[1], IMAGE_APPS[3]]),
+        Q('keep', 'Keep the same', 'What must stay exactly the same?', ['Faces and expressions', 'The people and their clothes', 'The pose and framing', 'The colors', 'Everything else in the photo => everything except the change'], MULTI),
+        Q('look', 'Result', 'How should it look?', ['Natural, as if never edited => natural, as if it was never edited', 'Polished, like a magazine => polished, like a magazine photo', 'Artistic and bold']),
+        ASPECT,
+        Q('quality', 'Quality', 'Anything about quality?', ['Keep full resolution => keep the full resolution and sharpness', 'Make it sharper', 'Remove noise and grain', 'Nothing special'])
+      ],
+      more: { label: 'More about the edit', refine: [
+        Q('m-light', 'Light', 'Change the light?', ['Keep the light as is', 'Brighter', 'Warmer', 'Softer']),
+        Q('m-variants', 'Versions', 'How many versions?', ['One', 'Three to pick from => three different versions to pick from'])
+      ], qualities: ['realism', 'subtlety', 'color', 'sharpness', 'faithfulness to the original'] }
+    },
+    {
+      id: 'video', media: 'video', title: 'Make a short video', short: 'Video',
+      fill: { q: 'What happens in the video?', label: 'The scene', hint: 'For example: a barista pours latte art in slow motion', options: ['A product in action => [the product] in use', 'A person doing something => [who] [doing what]', 'A place or landscape => a slow look across [the place]', 'An animal => [the animal] [doing what]', 'An ad for my business => a short ad for [the business]', 'A dream-like scene => [the idea]'] },
+      goal: 'Create a short video: [the scene].',
+      apps: [
+        { name: 'Gemini', label: 'Veo in Gemini', url: GEMINI_APP },
+        { name: 'Runway', label: 'Runway', url: 'https://runwayml.com/' },
+        { name: 'Kling', label: 'Kling', url: 'https://klingai.com/' }
+      ],
+      avoid: ['flicker or warping', 'extra limbs', 'on-screen text I did not ask for', 'watermarks'],
+      questions: [
+        toolQ([{ label: 'Veo in Gemini' }, { label: 'Runway' }, { label: 'Kling' }]),
+        Q('shot', 'Shot', 'What kind of shot?', ['Close-up', 'Medium shot', 'Wide shot', 'Aerial drone shot', 'Point of view']),
+        Q('camera', 'Camera move', 'How does the camera move?', ['Holds still', 'Slow push in', 'Slow pan across', 'Follows the subject', 'Orbits around the subject']),
+        Q('length', 'Length', 'How long?', ['About 5 seconds', 'About 8 seconds', 'About 10 seconds']),
+        Q('style', 'Style', 'What style?', ['Real, like filmed on a camera => realistic, like it was filmed on a real camera', 'Cinematic, like a movie', 'Animated 3D', 'Hand-drawn animation', 'Slow motion']),
+        ASPECT, LIGHT,
+        Q('sound', 'Sound', 'What sound?', ['Natural sounds only => natural background sound only', 'Calm music', 'Upbeat music', 'A voice saying a line => a voice that says: "[the line]"', 'No sound'])
+      ],
+      more: { label: 'More about the video', refine: [
+        Q('m-pace', 'Pace', 'What pace?', ['Slow and calm', 'Normal', 'Fast and energetic']),
+        Q('m-end', 'Last frame', 'How should it end?', ['On the subject', 'Fade out', 'On a logo or title => on the title "[text]"'])
+      ], qualities: ['realism', 'smooth motion', 'mood', 'color', 'detail', 'simplicity'] }
+    },
+    {
+      id: 'music', media: 'music', title: 'Make a song or music', short: 'Song',
+      fill: { q: 'What is the song for, or about?', label: 'About', hint: 'For example: a birthday song for my sister Maya', options: ['A birthday song => a birthday song for [name]', 'Background music for a video', 'A love song', 'A funny song about a friend => a funny song about [name and one detail]', 'A jingle for a business => a short jingle for [the business]', 'A song about a feeling => a song about [the feeling]'] },
+      goal: 'Make a song: [what it is about].',
+      apps: [{ name: 'Suno', label: 'Suno', url: 'https://suno.com/' }, { name: 'Gemini', label: 'Gemini', url: GEMINI_APP }],
+      avoid: ['the name or voice of a real artist', 'muddy, crowded sound'],
+      questions: [
+        toolQ([{ label: 'Suno' }, { label: 'Gemini' }]),
+        Q('genre', 'Genre', 'What genre?', ['Pop', 'Hip-hop', 'Rock', 'Country', 'Lo-fi chill', 'Acoustic folk', 'Electronic dance']),
+        Q('mood', 'Mood', 'What mood?', ['Happy', 'Romantic', 'Sad', 'Hype', 'Relaxed', 'Funny']),
+        Q('vocals', 'Vocals', 'What vocals?', ['A female voice', 'A male voice', 'A duet', 'A choir', 'No vocals, instrumental => instrumental, no vocals']),
+        Q('tempo', 'Tempo', 'How fast?', ['Slow', 'Medium', 'Fast']),
+        Q('instruments', 'Instruments', 'Which instruments stand out?', ['Piano', 'Acoustic guitar', 'Electric guitar', 'Synths', 'Strings', 'Drums and bass'], MULTI),
+        Q('length', 'Length', 'How long?', ['Under a minute', 'About two minutes', 'A full song, about three minutes => a full song of about three minutes'])
+      ],
+      more: { label: 'More about the song', refine: [
+        Q('m-lyrics', 'Lyrics', 'What should the lyrics do?', ['Tell a short story', 'Repeat a catchy chorus', 'Include a name => include the name [name]', 'Be clean, for all ages']),
+        Q('m-era', 'Era', 'Any era?', ['Modern', '80s', '90s', '70s'])
+      ], qualities: ['catchiness', 'emotion', 'clear vocals', 'energy', 'simplicity'] }
+    },
+    {
+      id: 'voice', media: 'voice', title: 'Make a voiceover', short: 'Voiceover', needsPaste: true,
+      fill: { q: 'What is the voiceover for?', label: 'Use', hint: 'For example: a 30-second ad for my bakery', options: ['An ad', 'A how-to or explainer video', 'An audiobook or story', 'A podcast intro', 'A phone greeting', 'A presentation'] },
+      goal: 'Read my script aloud as a voiceover for [the use].',
+      apps: [{ name: 'ElevenLabs', label: 'ElevenLabs', url: 'https://elevenlabs.io/' }, { name: 'Gemini', label: 'Gemini', url: GEMINI_APP }],
+      avoid: ['robotic pauses', 'mispronounced names'],
+      questions: [
+        toolQ([{ label: 'ElevenLabs' }, { label: 'Gemini' }]),
+        Q('voice', 'Voice', 'What voice?', ['A warm female voice', 'A warm male voice', 'A young, upbeat voice', 'A deep, calm voice', 'An older, wise voice']),
+        Q('accent', 'Accent', 'What accent?', ['American', 'British', 'Australian', 'Neutral', 'Other => a [accent] accent']),
+        Q('tone', 'Tone', 'What tone?', ['Friendly', 'Professional', 'Excited', 'Calm and soothing', 'Serious']),
+        Q('pace', 'Pace', 'What pace?', ['Slow and clear', 'Natural', 'Quick and lively'])
+      ],
+      more: { label: 'More about the voice', refine: [
+        Q('m-pauses', 'Pauses', 'Pauses?', ['Short pauses between sentences', 'A longer pause before the last line', 'No extra pauses'])
+      ], qualities: ['clarity', 'warmth', 'energy', 'natural sound'] }
+    }
+  ];
+  MEDIA_TASKS.forEach(function (t) { t.media = t.media || 'image'; });
+
   // Asked for every task after its own questions (skipped when the task already asked one with the same id).
   var GENERAL = [
     Q('audience', 'Audience', 'Who will see the result?', ['Only me', 'My boss or team', 'Customers or clients', 'The public', 'Experts', 'Beginners or kids']),
@@ -435,7 +565,13 @@
 
   var MORE = { id: 'more', label: 'More details', refine: REFINE, qualities: QUALITIES };
 
+  // Image goes near the top, since it is one of the most common uses; the other media tasks sit just before "Something else".
+  TASKS.splice(3, 0, MEDIA_TASKS[0]);
+  TASKS.splice.apply(TASKS, [TASKS.length - 1, 0].concat(MEDIA_TASKS.slice(1)));
   TASKS.forEach(function (t) { if (t.fill && t.fill.options) t.fill.options = t.fill.options.map(opt); });
+  // Short names for the first screen, so every starting choice fits without scrolling.
+  var CHIPS = { email: 'Email or message', explain: 'Explain', decide: 'Decide', image: 'Make an image', plan: 'Plan', edit: 'Improve writing', trip: 'Trip', resume: 'Resume', meals: 'Meals', social: 'Social post', summarize: 'Summarize', ideas: 'Ideas', website: 'Website', code: 'Code', business: 'Business', photoedit: 'Edit a photo', video: 'Video', music: 'Song', voice: 'Voiceover', other: 'Something else' };
+  TASKS.forEach(function (t) { t.chip = CHIPS[t.id] || t.short || t.title; });
 
   var lib = { tasks: TASKS, general: GENERAL, tradeoffs: TRADEOFFS, details: DETAILS, more: MORE, rules: COMMON_RULES };
   if (typeof module === 'object' && module.exports) module.exports = lib;

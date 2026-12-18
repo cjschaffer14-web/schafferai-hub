@@ -41,6 +41,9 @@
     }
     var seen = {};
     task.questions.forEach(function (q) { seen[q.id] = true; list.push(q); });
+    // A media prompt goes to an image, video, music or voice tool, so the
+    // questions for chat answers (length, tone, format) do not apply.
+    if (task.media) return list;
     lib.general.forEach(function (q) { if (!seen[q.id]) list.push(q); });
     return list.concat(lib.tradeoffs, lib.details);
   }
@@ -61,8 +64,9 @@
 
   // Extra question number k (1-based) after the fixed list. Refining questions first,
   // then "which matters more" over pairs, trios and fours of qualities. Never repeats.
-  function moreAt(lib, k) {
-    var m = lib.more, id = m.id + '-' + k;
+  function moreAt(lib, k, task) {
+    var m = task && task.more ? { id: 'more', label: task.more.label, refine: task.more.refine, qualities: task.more.qualities } : lib.more;
+    var id = m.id + '-' + k;
     var refine = m.refine || [];
     if (k <= refine.length) {
       var r = refine[k - 1], copy = {};
@@ -91,7 +95,7 @@
   function questionAt(task, lib, n) {
     var list = questionsFor(task, lib);
     if (n < list.length) return list[n];
-    return moreAt(lib, n - list.length + 1);
+    return moreAt(lib, n - list.length + 1, task);
   }
 
   // An answer is { pick: [indexes] } or { text: '...' } or { unsure: true }.
@@ -113,8 +117,10 @@
     var total = Math.max(n, list.length);
     for (var i = 0; i < total; i++) qs.push(questionAt(task, lib, i));
     Object.keys(answers).forEach(function (id) {
-      if (/^more-\d+$/.test(id) && !qs.some(function (q) { return q.id === id; })) qs.push(moreAt(lib, parseInt(id.slice(5), 10)));
+      if (/^more-\d+$/.test(id) && !qs.some(function (q) { return q.id === id; })) qs.push(moreAt(lib, parseInt(id.slice(5), 10), task));
     });
+
+    if (task.media) return mediaSections(task, qs, answers);
 
     var goal = task.goal;
     var details = [], unsure = [], priorities = [], notes = [];
@@ -152,11 +158,84 @@
     return s;
   }
 
+  // ---------- Media prompts ----------
+  // The tool the prompt is for: the "Which tool" answer, or the task's first tool.
+  function appFor(task, answers) {
+    var apps = task.apps || [];
+    if (!apps.length) return null;
+    var tq = (task.questions || []).filter(function (q) { return q.tool; })[0];
+    var a = tq && answers ? answers[tq.id] : null;
+    if (a && a.pick && apps[a.pick[0]]) return apps[a.pick[0]];
+    if (a && a.text) {
+      var t = clean(a.text).toLowerCase();
+      var hit = apps.filter(function (x) { return t.indexOf(x.name.toLowerCase()) >= 0 || t.indexOf(x.label.toLowerCase()) >= 0; })[0];
+      if (hit) return hit;
+    }
+    return apps[0];
+  }
+
+  // Image, photo edit, video, song and voice prompts describe the result the
+  // tool should make, in the order those tools read best: what, then how it
+  // looks or sounds, then what to avoid.
+  function mediaSections(task, qs, answers) {
+    var app = appFor(task, answers);
+    var goal = task.goal, details = [], unsure = [], ratio = '';
+    qs.forEach(function (q) {
+      var a = answers[q.id];
+      if (!a || q.tool) return;
+      if (q.fill) {
+        var f = a.text && clean(a.text) ? clean(a.text) : lowerFirst(answerText(q, a)).replace(/[.]$/, '');
+        if (f) goal = goal.replace(/\[[^\]]+\]/, function () { return f; });
+        return;
+      }
+      if (a.unsure) { unsure.push(q.label.toLowerCase()); return; }
+      var t = answerText(q, a);
+      if (!t) return;
+      if (q.id === 'aspect') { var m = t.match(/(\d+)\s*:\s*(\d+)/); if (m) ratio = m[1] + ':' + m[2]; }
+      details.push(q.tradeoff && !a.text ? endStop(upperFirst(t)) : q.label + ': ' + endStop(upperFirst(t)));
+    });
+    var avoid = (task.avoid || []).slice();
+
+    // Midjourney reads one line, with its settings at the end.
+    if (app && app.params) {
+      var line = endStop(goal).replace(/[.]$/, '');
+      var bits = details.map(function (d) { return d.replace(/^[^:]+:\s*/, '').replace(/[.]$/, ''); }).filter(function (d) { return !/\d+:\d+/.test(d); });
+      var mj = [line].concat(bits.map(lowerFirst)).join(', ');
+      if (ratio) mj += ' --ar ' + ratio;
+      var no = task.noWords || avoid;
+      if (no.length) mj += ' --no ' + no.join(', ');
+      return [{ key: 'goal', lines: [mj] }];
+    }
+
+    var s = [{ key: 'goal', lines: [endStop(goal)] }];
+    if (details.length || unsure.length) {
+      var lines = details.map(function (d) { return '- ' + d; });
+      if (unsure.length) lines.push('- Your choice: ' + joinList(unsure) + '.');
+      s.push({ key: 'details', heading: 'Details', lines: lines });
+    }
+    if (avoid.length) s.push({ key: 'avoid', lines: ['Avoid: ' + endStop(joinList(avoid))] });
+    if (task.needsPaste) s.push({ key: 'paste', heading: 'Script', lines: ['[Paste your script here]'] });
+    // Chat apps (Gemini, ChatGPT) sometimes ask first; tell them to just make it.
+    if (app && (app.name === 'Gemini' || app.name === 'ChatGPT')) {
+      s.push({ key: 'finish', lines: ['Make it now. Do not ask me any questions; where something is not stated, choose what works best.'] });
+    }
+    return s;
+  }
+
   function sectionsToText(sections) {
     return sections.map(function (s) { return (s.heading ? s.heading + ':\n' : '') + s.lines.join('\n'); }).join('\n\n');
   }
   function buildPrompt(task, lib, answers, count) { return sectionsToText(buildSections(task, lib, answers, count)); }
   function wordCount(text) { var m = String(text).match(/\S+/g); return m ? m.length : 0; }
+
+  // Where the main button goes for this task and prompt.
+  function openTarget(task, answers, prompt) {
+    if (!task || !task.media) return { name: 'Gemini', url: GEMINI_URL };
+    var app = appFor(task, answers) || { name: 'Gemini', url: GEMINI_URL };
+    var url = app.url;
+    if (app.name === 'ChatGPT') url = aiLinks(prompt).chatgpt;
+    return { name: app.name, url: url };
+  }
 
   function aiLinks(prompt) {
     var enc = encodeURIComponent(prompt);
@@ -196,7 +275,7 @@
 
   function mount(doc, lib, win) {
     var $ = function (id) { return doc.getElementById(id); };
-    var box = $('pb-prompt'), textEl = $('pb-text'), meter = $('pb-meter'), status = $('pb-status');
+    var box = $('pb-prompt'), textEl = $('pb-text'), status = $('pb-status');
     var qCount = $('pb-count'), qTitle = $('pb-q'), qHint = $('pb-hint'), optsEl = $('pb-options'), ownEl = $('pb-own'), navEl = $('pb-nav');
     if (!qTitle || !optsEl) return null;
     var state = { task: null, n: 0, answers: {}, pending: null };
@@ -210,6 +289,7 @@
       var text = sectionsToText(sections);
       textEl.textContent = '';
       var mark = null;
+      if (changedKey && !sections.some(function (s) { return s.key === changedKey; })) changedKey = sections.length > 1 ? sections[1].key : sections[0].key;
       sections.forEach(function (s) {
         var block = el(doc, 'div', { class: 'pb-sec' + (s.key === changedKey ? ' pb-new' : '') });
         if (s.heading) block.appendChild(el(doc, 'strong', { text: s.heading + ':' }));
@@ -221,9 +301,14 @@
         var top = mark.offsetTop - textEl.offsetTop - 12;
         try { textEl.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { textEl.scrollTop = top; }
       }
-      meter.textContent = wordCount(text) + ' words';
       var links = aiLinks(text);
       $('pb-claude').href = links.claude; $('pb-chatgpt').href = links.chatgpt;
+      var target = openTarget(state.task, state.answers, text);
+      var go = $('pb-gemini');
+      go.href = target.url; go.textContent = 'Copy and open ' + target.name;
+      state.target = target;
+      var also = $('pb-also');
+      if (also) also.hidden = !!state.task.media;
       state.text = text;
     }
 
@@ -250,12 +335,12 @@
     function renderTaskPicker() {
       qCount.textContent = 'Free prompt builder';
       qTitle.textContent = 'What do you want AI to do?';
-      qHint.textContent = 'Pick one, or tap a rising bubble for a fresh idea. Each answer makes your prompt more exact.';
+      qHint.textContent = 'Pick one, or tap a bubble for a fresh idea.';
       optsEl.textContent = ''; optsEl.className = 'pb-options pb-tasks';
       ownEl.hidden = true; navEl.textContent = '';
-      lib.tasks.forEach(function (t, i) {
-        optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt', 'data-task': t.id, onclick: function () { pickTask(t); } }, [
-          el(doc, 'span', { class: 'pb-key', text: i < 9 ? String(i + 1) : '' }), el(doc, 'span', { text: t.title })
+      lib.tasks.forEach(function (t) {
+        optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt', 'data-task': t.id, title: t.title, onclick: function () { pickTask(t); } }, [
+          el(doc, 'span', { text: t.chip || t.title })
         ]));
       });
     }
@@ -274,7 +359,7 @@
       var a = state.answers[q.id] || {};
       qCount.textContent = state.task.short + ' · question ' + (state.n + 1);
       qTitle.textContent = q.q;
-      qHint.textContent = q.multi ? 'Pick all that apply, then press Next.' : (q.open ? 'Type it in, or skip.' : 'Tap one, or write your own below.');
+      qHint.textContent = q.multi ? 'Pick all that apply, then Next.' : (q.open ? 'Type it in, or skip.' : '');
       optsEl.textContent = ''; optsEl.className = 'pb-options';
       navEl.textContent = '';
       var input = $('pb-own-input');
@@ -295,9 +380,9 @@
                 renderQuestion(); renderPrompt('details');
               } else { setAnswer(q, { pick: [i] }); advance(q); }
             }
-          }, [el(doc, 'span', { class: 'pb-key', text: i < 9 ? String(i + 1) : '' }), el(doc, 'span', { text: o.l })]));
+          }, [el(doc, 'span', { text: o.l })]));
         });
-        if (!q.tradeoff && !q.fill) optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-quiet' + (a.unsure ? ' is-on' : ''), text: 'Not sure, AI decides', onclick: function () { setAnswer(q, { unsure: true }); advance(q); } }));
+        if (!q.tradeoff && !q.fill) optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-quiet' + (a.unsure ? ' is-on' : ''), text: task_unsureLabel(state.task), onclick: function () { setAnswer(q, { unsure: true }); advance(q); } }));
       }
 
       if (state.n > 0) navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Back', onclick: function () { state.n -= 1; renderQuestion(); renderPrompt(null); qTitle.focus(); } }));
@@ -306,6 +391,8 @@
       navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Start over', onclick: restart }));
       state.pending = q;
     }
+
+    function task_unsureLabel(t) { return t && t.media ? 'Not sure, you choose' : 'Not sure, AI decides'; }
 
     function submitOwn() {
       var q = state.pending; if (!q || !state.task) return;
@@ -325,7 +412,9 @@
 
     $('pb-gemini').addEventListener('click', function () {
       var ok = copyText(doc, win, state.text || '');
-      announce(ok ? 'Copied. In Gemini, paste it (Ctrl+V or Cmd+V) and press Enter.' : 'Gemini is opening. Select the prompt above and copy it, then paste it into Gemini.');
+      var name = state.target ? state.target.name : 'Gemini';
+      var extra = state.task && state.task.id === 'photoedit' ? ' Attach your photo first.' : '';
+      announce(ok ? 'Copied. In ' + name + ', paste it (Ctrl+V or Cmd+V) and press Enter.' + extra : name + ' is opening. Select the prompt above and copy it, then paste it into ' + name + '.');
     });
     $('pb-copy').addEventListener('click', function () {
       announce(copyText(doc, win, state.text || '') ? 'Copied to your clipboard.' : 'Select the prompt above and copy it.');
@@ -341,7 +430,7 @@
       if (!t) return false;
       pickTask(t);
       var q = questionAt(t, lib, 0);
-      if (q.fill && typeof optIndex === 'number' && q.options && q.options[optIndex]) {
+      if (q && q.fill && typeof optIndex === 'number' && q.options && q.options[optIndex]) {
         setAnswer(q, { pick: [optIndex] });
         advance(q);
         announce('Started from the idea: ' + q.options[optIndex].l + '.');
@@ -356,6 +445,7 @@
   return {
     questionsFor: questionsFor, questionAt: questionAt, answerText: answerText,
     buildSections: buildSections, sectionsToText: sectionsToText, buildPrompt: buildPrompt,
-    wordCount: wordCount, aiLinks: aiLinks, moreAt: moreAt, mount: mount, GEMINI_URL: GEMINI_URL
+    wordCount: wordCount, aiLinks: aiLinks, moreAt: moreAt, mount: mount, GEMINI_URL: GEMINI_URL,
+    appFor: appFor, openTarget: openTarget
   };
 });

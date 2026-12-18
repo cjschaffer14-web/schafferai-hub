@@ -28,7 +28,8 @@ test('the first question lists tasks, most common uses first', () => {
 
 test('every task and option builds clean text', () => {
   for (const task of LIB.tasks) {
-    for (const k of ['title', 'role', 'goal', 'deliverable']) assert(task[k], task.id + ' missing ' + k);
+    const need = task.media ? ['title', 'goal', 'apps'] : ['title', 'role', 'goal', 'deliverable'];
+    for (const k of need) assert(task[k], task.id + ' missing ' + k);
     const list = PB.questionsFor(task, LIB);
     const qids = new Set();
     for (const q of list) {
@@ -64,7 +65,7 @@ test('earlier answers stay in the prompt after many more answers', () => {
 });
 
 test('every prompt tells the AI not to ask questions and to deliver now', () => {
-  for (const task of LIB.tasks) {
+  for (const task of LIB.tasks.filter((t) => !t.media)) {
     const text = PB.buildPrompt(task, LIB, {}, 0);
     assert.match(text, /Do not ask me any questions/);
     assert.match(text, /Give me now:/);
@@ -117,7 +118,7 @@ test('a picked or written topic replaces the bracket in the goal', () => {
     assert.match(typed, /ZZTOPIC/);
     task.fill.options.forEach((o, i) => {
       const text = PB.buildPrompt(task, LIB, { fill: { pick: [i] } }, 1);
-      const goal = text.split('\n\n')[1];
+      const goal = text.split('\n\n')[task.media ? 0 : 1];
       const want = (o.t || o.l).replace(/[.]$/, '');
       assert(goal.toLowerCase().includes(want.toLowerCase()), task.id + ' fill ' + i + ' gave goal: ' + goal);
       assert(!BAD.test(goal), task.id + ' fill ' + i + ' gave: ' + goal);
@@ -172,6 +173,19 @@ test('the homepage keeps AdSense, the Login link and the builder elements', () =
   assert(html.indexOf('id="pb-prompt"') < html.indexOf('id="pb-q"'));
   // The ad sits after the question box, not between the buttons.
   assert(html.indexOf('class="ad-section"') > html.indexOf('id="pb-nav"'));
+});
+
+test('the Adsterra ads are labeled, sit below the builder, and never open on their own', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const rail = html.slice(html.indexOf('class="ad-rail"'), html.indexOf('class="info"'));
+  assert(html.indexOf('class="ad-rail"') > html.indexOf('id="pb-nav"'), 'ads come after the question box');
+  assert.match(rail, /class="ad-bubble" href="https:\/\/arwf\.org\/4\/[0-9a-f]{32}" target="_blank" rel="sponsored nofollow noopener"><span class="ad-tag">Ad<\/span>/);
+  assert.match(rail, /<span class="ad-label">Advertisement<\/span>/);
+  assert.match(rail, /'width' : 160/);
+  // Only the banner unit's own script; no pop-under, social bar or redirect code.
+  const scripts = rail.match(/<script[^>]*src="[^"]+"/g) || [];
+  assert.equal(scripts.length, 1);
+  assert.doesNotMatch(html, /window\.location\s*=|location\.href\s*=|window\.open\(/);
 });
 
 test('the builder makes no network calls and stores nothing', () => {
@@ -258,7 +272,7 @@ test('the ocean background is light on battery and respects reduce motion', () =
 
 function fakeOcean(width, height) {
   const noop = () => {};
-  const ctx = new Proxy({ measureText: (t) => ({ width: t.length * 7 }), createLinearGradient: () => ({ addColorStop: noop }) },
+  const ctx = new Proxy({ measureText: (t) => ({ width: t.length * 7 }), createLinearGradient: () => ({ addColorStop: noop }), createRadialGradient: () => ({ addColorStop: noop }) },
     { get: (o, k) => (k in o ? o[k] : noop), set: (o, k, v) => { o[k] = v; return true; } });
   const listeners = {};
   const doc = { documentElement: { style: {} }, hidden: false, addEventListener: (n, f) => { listeners[n] = f; } };
@@ -300,4 +314,54 @@ test('a bubble holds still under the pointer so it is easy to tap', () => {
   for (let f = 61; f <= 150; f++) sea.frame(f * 33, 0.033);
   assert.equal(sea.rects()[i].y, b.y, 'the hovered bubble kept rising');
   assert(sea.hit(px, py) === i, 'the hovered bubble is still under the pointer');
+});
+
+test('media prompts suit their tool and the main button opens that tool', () => {
+  const media = LIB.tasks.filter((t) => t.media);
+  assert.deepEqual(media.map((t) => t.id).sort(), ['image', 'music', 'photoedit', 'video', 'voice']);
+  const ids = LIB.tasks.map((t) => t.id);
+  assert(ids.indexOf('image') < 5, 'image is near the top');
+  for (const task of media) {
+    const tq = task.questions.find((q) => q.tool);
+    assert(tq, task.id + ' asks which tool');
+    assert.equal(tq.options.length, task.apps.length, task.id + ' tool options match its apps');
+    for (const a of task.apps) assert.match(a.url, /^https:\/\/[a-z.]+\/(app)?$/, task.id + ' app url ' + a.url);
+    const list = PB.questionsFor(task, LIB);
+    const chatOnly = new Set(LIB.general.concat(LIB.tradeoffs, LIB.details).map((q) => q.id));
+    assert(!list.some((q) => chatOnly.has(q.id) && !task.questions.includes(q)), task.id + ' skips chat-only questions');
+    tq.options.forEach((o, i) => {
+      const answers = { fill: { pick: [0] }, [tq.id]: { pick: [i] } };
+      const text = PB.buildPrompt(task, LIB, answers, 3);
+      const target = PB.openTarget(task, answers, text);
+      assert.equal(target.name, task.apps[i].name);
+      assert(!/You are |Give me now:|Rules:/.test(text), task.id + ' reads like a chat prompt: ' + text);
+      if (/Gemini|ChatGPT/.test(target.name)) assert.match(text, /Do not ask me any questions/);
+      else assert.doesNotMatch(text, /Do not ask me any questions/);
+    });
+    const more = PB.questionAt(task, LIB, list.length);
+    assert(more.options && more.options.length > 1, task.id + ' keeps asking after its list');
+  }
+});
+
+test('the image prompt for Midjourney is one line with its ratio and exclusions', () => {
+  const task = LIB.tasks.find((t) => t.id === 'image');
+  const mj = task.apps.findIndex((a) => a.name === 'Midjourney');
+  const aspect = task.questions.find((q) => q.id === 'aspect');
+  const wide = aspect.options.findIndex((o) => /16:9/.test(o.l));
+  const text = PB.buildPrompt(task, LIB, { fill: { text: 'a red fox in snow' }, tool: { pick: [mj] }, aspect: { pick: [wide] } }, 4);
+  assert(!/\n/.test(text), 'one line');
+  assert.match(text, /a red fox in snow/);
+  assert.match(text, / --ar 16:9/);
+  assert.match(text, / --no text, watermark/);
+});
+
+test('a media prompt for Nano Banana names the shape and what to avoid', () => {
+  const task = LIB.tasks.find((t) => t.id === 'image');
+  assert.equal(task.apps[0].name, 'Gemini');
+  const text = PB.buildPrompt(task, LIB, { fill: { text: 'a lighthouse at dawn' }, aspect: { pick: [1] }, light: { unsure: true } }, 6);
+  assert.match(text, /^Create an image: a lighthouse at dawn\./);
+  assert.match(text, /Shape: A wide 16:9 frame\./);
+  assert.match(text, /Your choice: light\./);
+  assert.match(text, /Avoid: /);
+  assert.equal(PB.openTarget(task, {}, text).url, 'https://gemini.google.com/app');
 });
