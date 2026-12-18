@@ -2,9 +2,11 @@
  * SchafferAI Prompt Builder: live ocean background.
  *
  * A bright underwater scene drawn on one canvas: light rays from the surface,
- * a shimmering surface band, small plain bubbles, and larger bubbles that each
- * carry a prompt opening taken from the builder's own question library.
- * Tapping a bubble starts the builder from that idea.
+ * a shimmering surface band, and air bubbles at three depths. The nearest
+ * bubbles are round spheres with a small label beside them that carries a
+ * prompt opening taken from the builder's own question library; tapping one
+ * starts the builder from that idea. A few labeled "Ad" bubbles rise among
+ * them and open the page's own sponsored link in a new tab, only on a tap.
  * Nothing is fetched and nothing a visitor types is ever shown here.
  *
  * Kept light on CPU and battery:
@@ -60,16 +62,26 @@
     return out.length ? out : FALLBACK.map(function (x) { return { text: x, task: null, opt: null }; });
   }
 
-  function start(canvas, win, lib) {
+  // The sponsored link the page already shows (the "Ad" bubble in index.html).
+  // Ad bubbles use only that link, so removing it from the page removes them.
+  function pageAdUrl(win) {
+    var d = win && win.document;
+    var a = d && d.querySelector && d.querySelector('a.ad-bubble[href^="https://"]');
+    return (a && a.href) || '';
+  }
+
+  function start(canvas, win, lib, opts) {
+    opts = opts || {};
     var ctx = canvas.getContext && canvas.getContext('2d');
     if (!ctx) return null;
     var reduce = !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var adUrl = opts.adUrl !== undefined ? opts.adUrl : pageAdUrl(win);
     var texts = starters(lib);
     var order = texts.map(function (_, i) { return i; });
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
     var nextText = 0;
     var W = 0, H = 0, dpr = 1, small = false;
-    var bubbles = [], dots = [], raf = 0, last = 0, t0 = 0, pointer = null;
+    var bubbles = [], deep = [], dots = [], raf = 0, last = 0, t0 = 0, pointer = null;
 
     function size() {
       dpr = Math.min(win.devicePixelRatio || 1, 1.5);
@@ -80,24 +92,35 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function font() { return (small ? 12 : 14) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; }
+    function font() { return (small ? 12 : 13) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; }
+    function maxAds() { return adUrl ? (small ? 1 : 2) : 0; }
+    function adsNow() { var n = 0; for (var i = 0; i < bubbles.length; i++) if (bubbles[i].ad) n++; return n; }
 
-    function makeBubble(y) {
-      var idea = texts[order[nextText++ % order.length]];
-      var text = idea.text;
+    // A near bubble: a round air bubble with a label beside it. Its box (w, h)
+    // holds the sphere at its largest and the label, so it never changes size
+    // as the bubble grows on the way up.
+    function makeBubble(y, forceAd) {
+      var ad = !!adUrl && (forceAd || (adsNow() < maxAds() && Math.random() < 0.18));
+      var idea = ad ? null : texts[order[nextText++ % order.length]];
+      var text = ad ? 'Sponsored' : shorten(idea.text, small ? 30 : 36);
       ctx.font = font();
-      var tw = ctx.measureText(text).width;
-      var padX = small ? 12 : 16, h = small ? 30 : 36;
-      var w = tw + padX * 2, sway = 10 + Math.random() * 22, x = spawnX();
-      // Start in clear water: try other spots, then wait further down.
+      var tagW = ad ? (small ? 26 : 28) : 0;
+      var z = Math.random() * 0.6;                       // 0 = nearest, 0.6 = mid water
+      var r0 = (small ? 9 : 11) + (1 - z) * (small ? 5 : 8);
+      var rMax = r0 * 1.18;
+      var lh = small ? 24 : 26, padX = small ? 9 : 11, gap = 6;
+      var lw = ctx.measureText(text).width + padX * 2 + tagW;
+      var w = rMax * 2 + gap + lw, h = Math.max(rMax * 2, lh);
+      var sway = 8 + Math.random() * 16, x = spawnX();
       for (var tries = 0; crowded(x, w, sway, y) && tries < 40; tries++) {
         x = spawnX();
         if (tries % 8 === 7) y += h + 20;
       }
       return {
-        text: text, idea: idea, w: w, h: h,
-        x: x, y: y, speed: (small ? 14 : 18) + Math.random() * 16,
-        sway: sway, phase: Math.random() * 6.28, freq: 0.25 + Math.random() * 0.35
+        text: text, idea: idea, ad: ad, w: w, h: h, z: z, r0: r0, rMax: rMax,
+        lw: lw, lh: lh, padX: padX, gap: gap, tagW: tagW, left: x > W / 2,
+        x: x, y: y, speed: (small ? 12 : 15) + (1 - z) * 12 + Math.random() * 6,
+        sway: sway, phase: Math.random() * 6.28, freq: 0.5 + Math.random() * 0.5
       };
     }
 
@@ -129,16 +152,26 @@
       return false;
     }
 
+    // Far bubbles: small, faint and blue-tinted, rising slowly behind the rest.
+    function makeDeep(y) {
+      return { x: Math.random() * W, y: y, r: 3 + Math.random() * 6, speed: 7 + Math.random() * 7, phase: Math.random() * 6.28, sway: 4 + Math.random() * 8 };
+    }
+
     function makeDot(y) {
       var r = 1 + Math.pow(Math.random(), 2) * 4;
       return { x: Math.random() * W, y: y, r: r, speed: 18 + r * 12 + Math.random() * 20, phase: Math.random() * 6.28 };
     }
 
     function populate() {
-      var nb = small ? 7 : 12, nd = small ? 22 : 40;
-      bubbles = []; dots = [];
-      for (var i = 0; i < nb; i++) bubbles.push(makeBubble(H * (i + Math.random()) / nb + 20));
+      var nb = small ? 10 : 18, nd = small ? 20 : 36, nf = small ? 6 : 12, ads = maxAds();
+      bubbles = []; dots = []; deep = [];
+      for (var i = 0; i < nb; i++) {
+        // Spread the first ad bubbles through the water instead of in a clump.
+        var forceAd = ads > 0 && i % Math.max(1, Math.floor(nb / ads)) === 2 && adsNow() < ads;
+        bubbles.push(makeBubble(H * (i + Math.random()) / nb + 20, forceAd));
+      }
       for (var k = 0; k < nd; k++) dots.push(makeDot(Math.random() * H));
+      for (var f = 0; f < nf; f++) deep.push(makeDeep(Math.random() * H));
     }
 
     function roundRect(x, y, w, h, r) {
@@ -154,14 +187,31 @@
     // slanting rays and drifting caustic light near the top.
     var caustics = [];
     for (var ci = 0; ci < 9; ci++) caustics.push({ x: Math.random(), y: Math.random() * 0.35, r: 0.08 + Math.random() * 0.1, sp: 0.03 + Math.random() * 0.05, ph: Math.random() * 6.28 });
+    function ray(i, t) {
+      return { cx: W * (0.12 + i * 0.26) + Math.sin(t * 0.12 + i * 1.7) * W * 0.03, spread: W * 0.05 + i * 6 };
+    }
+    // How much sunbeam light reaches a point, 0 to 1, so bubbles brighten as
+    // they pass through a ray.
+    function lightAt(x, y, t) {
+      var depth = y / (H * 0.8);
+      if (depth >= 1 || depth < 0) return 0;
+      var best = 0;
+      for (var i = 0; i < 4; i++) {
+        var r = ray(i, t);
+        var c = r.cx + (r.spread * 1.4 + W * 0.07) * depth;
+        var half = r.spread * (0.4 + 0.4 * depth);
+        var v = 1 - Math.abs(x - c) / half;
+        if (v > best) best = v;
+      }
+      return Math.max(0, best) * (1 - depth);
+    }
     function drawWater(t) {
       var g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#d9f4fb'); g.addColorStop(0.3, '#a3dcee'); g.addColorStop(0.7, '#4fa6cf'); g.addColorStop(1, '#25719c');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (var i = 0; i < 4; i++) {
-        var cx = W * (0.12 + i * 0.26) + Math.sin(t * 0.12 + i * 1.7) * W * 0.03;
-        var spread = W * 0.05 + i * 6;
+        var rr = ray(i, t), cx = rr.cx, spread = rr.spread;
         var rg = ctx.createLinearGradient(0, 0, 0, H * 0.8);
         rg.addColorStop(0, 'rgba(255,255,255,0.13)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = rg;
@@ -192,38 +242,87 @@
       if (d.r > 2) { ctx.beginPath(); ctx.arc(d.x - d.r * 0.35, d.y - d.r * 0.35, d.r * 0.22, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); }
     }
 
-    // An idea bubble: a clear air bubble stretched around its words, bright
-    // at the rim, with a curved highlight and a faint rainbow sheen.
+    // A round air bubble seen underwater: almost clear in the middle, a bright
+    // rim where light bends at the edge, darker along the bottom since the
+    // light comes from above, a faint rainbow film, the sun's reflection at
+    // the top left and a small glint at the bottom right. It squashes a little
+    // as it wobbles, and glows when it passes through a sunbeam. Bubbles
+    // further back (z near 1) are fainter and take on the water's blue.
+    function drawSphere(cx, cy, r, squash, light, z) {
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(1 + squash, 1 - squash);
+      if (light > 0.05) {
+        var glow = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 1.9);
+        glow.addColorStop(0, 'rgba(255,255,255,' + (0.22 * light).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, 6.283); ctx.fill();
+      }
+      var body = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.05, 0, 0, r);
+      body.addColorStop(0, 'rgba(255,255,255,' + (0.10 + 0.18 * light).toFixed(3) + ')');
+      body.addColorStop(0.6, 'rgba(255,255,255,0.04)');
+      body.addColorStop(0.86, 'rgba(205,238,255,0.24)');
+      body.addColorStop(1, 'rgba(255,255,255,0.78)');
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fillStyle = body; ctx.fill();
+      var edge = ctx.createLinearGradient(0, -r, 0, r);
+      edge.addColorStop(0, 'rgba(255,255,255,0.95)'); edge.addColorStop(0.55, 'rgba(130,195,228,0.55)'); edge.addColorStop(1, 'rgba(18,78,118,0.5)');
+      ctx.lineWidth = Math.max(0.8, r * 0.06); ctx.strokeStyle = edge; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0.25, 1.65);
+      ctx.strokeStyle = 'rgba(255,190,232,0.32)'; ctx.lineWidth = Math.max(0.6, r * 0.08); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 1.65, 2.6);
+      ctx.strokeStyle = 'rgba(170,240,215,0.25)'; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.42, r * 0.28, r * 0.15, -0.6, 0, 6.283);
+      ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, 0.75 + 0.25 * light).toFixed(3) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.42, r * 0.45, Math.max(0.7, r * 0.07), 0, 6.283);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+      if (z > 0.02) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fillStyle = 'rgba(52,132,182,' + (0.22 * z).toFixed(3) + ')'; ctx.fill(); }
+      ctx.restore();
+    }
+
+    function drawDeep(d, t) {
+      var x = d.x + Math.sin(t * 0.6 + d.phase) * d.sway;
+      ctx.globalAlpha = Math.max(0, Math.min(0.55, (H - d.y) / 200, (d.y - 20) / 200));
+      if (ctx.globalAlpha > 0) drawSphere(x, d.y, d.r, Math.sin(t * 3 + d.phase) * 0.04, 0, 1);
+      ctx.globalAlpha = 1;
+    }
+
+    // A near bubble and its label. The bubble zig-zags gently, wobbles, grows
+    // a little as it rises (less water pressing on it), and catches sunbeams.
     function drawBubble(b, t) {
-      var wob = Math.sin(t * 1.6 + b.phase) * 0.6;
       var x = b.x + Math.sin(t * b.freq + b.phase) * b.sway - b.w / 2;
       var y = b.y;
-      var a = Math.max(0, Math.min(1, (H - y) / 120, (y - 30) / 160));
+      var a = Math.max(0, Math.min(1, (H - y) / 120, (y - 30) / 160)) * (1 - 0.35 * b.z);
       x = Math.max(4, Math.min(W - b.w - 4, x));
       b.rx = x; b.ry = y; b.alpha = a;
       if (a <= 0) return;
       ctx.globalAlpha = a;
-      var r = b.h / 2, cx = x + b.w / 2, cy = y + r;
-      roundRect(x - wob, y + wob * 0.5, b.w + wob * 2, b.h - wob, r);
-      var g = ctx.createRadialGradient(cx - b.w * 0.15, cy - r * 0.4, r * 0.2, cx, cy, Math.max(b.w / 2, r));
-      g.addColorStop(0, 'rgba(255,255,255,0.40)'); g.addColorStop(0.75, 'rgba(255,255,255,0.30)'); g.addColorStop(1, 'rgba(225,245,255,0.55)');
-      ctx.fillStyle = g; ctx.fill();
-      var rim = ctx.createLinearGradient(x, y, x + b.w, y + b.h);
-      rim.addColorStop(0, 'rgba(255,255,255,0.95)'); rim.addColorStop(0.45, 'rgba(190,225,255,0.55)'); rim.addColorStop(0.7, 'rgba(255,205,240,0.45)'); rim.addColorStop(1, 'rgba(255,255,255,0.85)');
-      ctx.strokeStyle = rim; ctx.lineWidth = 1.4; ctx.stroke();
-      // Curved highlight along the top left, and a small glint at the bottom right.
-      ctx.beginPath(); ctx.ellipse(x + r * 1.1, y + r * 0.45, r * 0.55, r * 0.16, -0.25, 0, 6.283);
-      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
-      ctx.beginPath(); ctx.arc(x + b.w - r * 0.7, y + b.h - r * 0.45, r * 0.09, 0, 6.283);
-      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
-      ctx.fillStyle = 'rgba(16,52,82,0.86)';
-      ctx.fillText(b.text, x + (b.w - ctx.measureText(b.text).width) / 2, y + b.h / 2 + 1);
+      var rise = Math.max(0, Math.min(1, 1 - y / H));
+      var r = b.r0 * (1 + 0.18 * rise);
+      var sx = b.left ? x + b.lw + b.gap + b.rMax : x + b.rMax, sy = y + b.h / 2;
+      drawSphere(sx, sy, r, Math.sin(t * 4.2 + b.phase) * 0.05, lightAt(sx, sy, t), b.z);
+      var lx = b.left ? x : x + b.rMax * 2 + b.gap, ly = y + (b.h - b.lh) / 2;
+      roundRect(lx, ly, b.lw, b.lh, b.lh / 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.62 - 0.2 * b.z).toFixed(3) + ')'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1; ctx.stroke();
+      var tx = lx + b.padX;
+      if (b.ad) {
+        roundRect(tx - 3, ly + 5, b.tagW - 6, b.lh - 10, (b.lh - 10) / 2);
+        ctx.fillStyle = 'rgba(255,196,84,0.95)'; ctx.fill();
+        ctx.fillStyle = '#4a2c00'; ctx.fillText('Ad', tx + 1, ly + b.lh / 2 + 1);
+        tx += b.tagW;
+      }
+      ctx.fillStyle = 'rgba(16,52,82,' + (0.9 - 0.3 * b.z).toFixed(3) + ')';
+      ctx.fillText(b.text, tx, ly + b.lh / 2 + 1);
       ctx.globalAlpha = 1;
     }
 
     function frame(now, dt) {
       var t = now / 1000;
       drawWater(t);
+      for (var f = 0; f < deep.length; f++) {
+        var e = deep[f];
+        e.y -= e.speed * dt;
+        if (e.y < -20) { deep[f] = makeDeep(H + 20); continue; }
+        drawDeep(e, t);
+      }
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         d.y -= d.speed * dt; d.x += Math.sin(t * 2 + d.phase) * 0.25;
@@ -274,7 +373,7 @@
     function hit(cx, cy) {
       for (var i = bubbles.length - 1; i >= 0; i--) {
         var b = bubbles[i];
-        if (b.alpha > 0.3 && b.idea && b.idea.task && cx >= b.rx && cx <= b.rx + b.w && cy >= b.ry && cy <= b.ry + b.h) return i;
+        if (b.alpha > 0.3 && (b.ad || (b.idea && b.idea.task)) && cx >= b.rx && cx <= b.rx + b.w && cy >= b.ry && cy <= b.ry + b.h) return i;
       }
       return -1;
     }
@@ -287,6 +386,11 @@
         if (!open(e.target)) return;
         var i = hit(e.clientX, e.clientY);
         if (i < 0) return;
+        // An Ad bubble opens the page's sponsored link in a new tab, only on a tap.
+        if (bubbles[i].ad) {
+          if (win.open) win.open(adUrl, '_blank', 'noopener');
+          return;
+        }
         var idea = bubbles[i].idea;
         var app = win.PromptBuilderApp;
         if (!app || !app.startIdea) return;
@@ -317,7 +421,7 @@
       if (reduce) frame(0, 0);
     });
     if (win.document) win.document.addEventListener('visibilitychange', function () { if (win.document.hidden) pause(); else play(); });
-    return { pause: pause, play: play, hit: hit, frame: frame, count: function () { return bubbles.length; }, rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha }; }); } };
+    return { pause: pause, play: play, hit: hit, frame: frame, count: function () { return bubbles.length; }, rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha, ad: b.ad }; }); } };
   }
 
   return { starters: starters, shorten: shorten, start: start };
