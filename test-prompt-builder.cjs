@@ -255,3 +255,49 @@ test('the ocean background is light on battery and respects reduce motion', () =
   const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
   assert.match(css, /\.screen \{ height: 100vh; height: 100dvh;[^}]*overflow: hidden/);
 });
+
+function fakeOcean(width, height) {
+  const noop = () => {};
+  const ctx = new Proxy({ measureText: (t) => ({ width: t.length * 7 }), createLinearGradient: () => ({ addColorStop: noop }) },
+    { get: (o, k) => (k in o ? o[k] : noop), set: (o, k, v) => { o[k] = v; return true; } });
+  const listeners = {};
+  const doc = { documentElement: { style: {} }, hidden: false, addEventListener: (n, f) => { listeners[n] = f; } };
+  const win = { innerWidth: width, innerHeight: height, devicePixelRatio: 1, document: doc,
+    matchMedia: () => ({ matches: false }), requestAnimationFrame: () => 1, cancelAnimationFrame: noop, addEventListener: noop };
+  const canvas = { style: {}, getContext: () => ctx };
+  return { canvas, win, listeners };
+}
+
+test('rising bubbles never pile on top of each other, on desktop or phone', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  for (const [w, h] of [[1280, 720], [1920, 992], [500, 800], [390, 700]]) {
+    const { canvas, win } = fakeOcean(w, h);
+    const sea = OC.start(canvas, win, LIB);
+    let worst = 0;
+    for (let f = 1; f <= 3000; f++) { // about 100 seconds at 30 fps
+      sea.frame(f * 33, 0.033);
+      const r = sea.rects().filter((b) => b.a > 0.05);
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const ox = Math.min(r[i].x + r[i].w, r[j].x + r[j].w) - Math.max(r[i].x, r[j].x);
+        const oy = Math.min(r[i].y + r[i].h, r[j].y + r[j].h) - Math.max(r[i].y, r[j].y);
+        if (ox > 0 && oy > 0) worst = Math.max(worst, Math.min(ox, oy));
+      }
+    }
+    assert.equal(worst, 0, `bubbles overlapped by ${worst}px at ${w}x${h}`);
+  }
+});
+
+test('a bubble holds still under the pointer so it is easy to tap', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const { canvas, win, listeners } = fakeOcean(1280, 720);
+  const sea = OC.start(canvas, win, LIB);
+  for (let f = 1; f <= 60; f++) sea.frame(f * 33, 0.033);
+  const i = sea.rects().findIndex((b) => b.a > 0.5);
+  assert(i >= 0);
+  const b = sea.rects()[i];
+  const px = b.x + b.w / 2, py = b.y + b.h / 2;
+  listeners.mousemove({ target: { closest: () => null }, clientX: px, clientY: py });
+  for (let f = 61; f <= 150; f++) sea.frame(f * 33, 0.033);
+  assert.equal(sea.rects()[i].y, b.y, 'the hovered bubble kept rising');
+  assert(sea.hit(px, py) === i, 'the hovered bubble is still under the pointer');
+});

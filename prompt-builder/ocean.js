@@ -69,7 +69,7 @@
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
     var nextText = 0;
     var W = 0, H = 0, dpr = 1, small = false;
-    var bubbles = [], dots = [], raf = 0, last = 0, t0 = 0;
+    var bubbles = [], dots = [], raf = 0, last = 0, t0 = 0, pointer = null;
 
     function size() {
       dpr = Math.min(win.devicePixelRatio || 1, 1.5);
@@ -88,10 +88,16 @@
       ctx.font = font();
       var tw = ctx.measureText(text).width;
       var padX = small ? 12 : 16, h = small ? 30 : 36;
+      var w = tw + padX * 2, sway = 10 + Math.random() * 22, x = spawnX();
+      // Start in clear water: try other spots, then wait further down.
+      for (var tries = 0; crowded(x, w, sway, y) && tries < 40; tries++) {
+        x = spawnX();
+        if (tries % 8 === 7) y += h + 20;
+      }
       return {
-        text: text, idea: idea, w: tw + padX * 2, h: h,
-        x: spawnX(), y: y, speed: (small ? 14 : 18) + Math.random() * 16,
-        sway: 10 + Math.random() * 22, phase: Math.random() * 6.28, freq: 0.25 + Math.random() * 0.35
+        text: text, idea: idea, w: w, h: h,
+        x: x, y: y, speed: (small ? 14 : 18) + Math.random() * 16,
+        sway: sway, phase: Math.random() * 6.28, freq: 0.25 + Math.random() * 0.35
       };
     }
 
@@ -104,6 +110,23 @@
         return Math.random() < 0.5 ? x : W - x;
       }
       return Math.random() * W;
+    }
+
+    // The left and right edges a bubble can sway to, as drawn on screen.
+    function reach(x, w, sway) {
+      var lo = Math.max(4, Math.min(W - w - 4, x - w / 2 - sway));
+      var hi = Math.max(4, Math.min(W - w - 4, x - w / 2 + sway)) + w;
+      return [lo - 6, hi + 6];
+    }
+    function crowded(x, w, sway, y) {
+      var s = reach(x, w, sway);
+      for (var i = 0; i < bubbles.length; i++) {
+        var o = bubbles[i];
+        if (Math.abs(o.y - y) > o.h + 50) continue;
+        var so = reach(o.x, o.w, o.sway);
+        if (so[0] < s[1] && so[1] > s[0]) return true;
+      }
+      return false;
     }
 
     function makeDot(y) {
@@ -190,10 +213,28 @@
       ctx.font = font(); ctx.textBaseline = 'middle';
       for (var k = 0; k < bubbles.length; k++) {
         var b = bubbles[k];
-        b.y -= b.speed * dt;
+        b.y -= climb(b, dt);
         if (b.y < -b.h - 10) { bubbles[k] = makeBubble(H + 10 + Math.random() * 60); continue; }
         drawBubble(b, t);
       }
+    }
+
+    // How far a bubble rises this frame. A bubble under the pointer holds
+    // still so it is easy to tap, and a bubble never rises into the one
+    // above it, so ideas never pile on top of each other.
+    function span(b) { return reach(b.x, b.w, b.sway); }
+    function climb(b, dt) {
+      if (pointer && b.rx !== undefined && pointer.x >= b.rx && pointer.x <= b.rx + b.w && pointer.y >= b.ry && pointer.y <= b.ry + b.h) return 0;
+      var step = b.speed * dt, s = span(b);
+      for (var i = 0; i < bubbles.length; i++) {
+        var o = bubbles[i];
+        if (o === b || o.y >= b.y) continue;
+        var so = span(o);
+        if (so[1] < s[0] || so[0] > s[1]) continue;
+        var room = b.y - (o.y + o.h) - 10;
+        if (room < step) step = Math.max(0, room);
+      }
+      return step;
     }
 
     function loop(now) {
@@ -236,9 +277,12 @@
         }
       });
       doc.addEventListener('mousemove', function (e) {
-        var on = open(e.target) && hit(e.clientX, e.clientY) >= 0;
+        var free = open(e.target);
+        pointer = free ? { x: e.clientX, y: e.clientY } : null;
+        var on = free && hit(e.clientX, e.clientY) >= 0;
         doc.documentElement.style.cursor = on ? 'pointer' : '';
       });
+      doc.addEventListener('mouseleave', function () { pointer = null; });
     }
 
     size(); populate();
@@ -253,7 +297,7 @@
       if (reduce) frame(0, 0);
     });
     if (win.document) win.document.addEventListener('visibilitychange', function () { if (win.document.hidden) pause(); else play(); });
-    return { pause: pause, play: play, hit: hit, count: function () { return bubbles.length; } };
+    return { pause: pause, play: play, hit: hit, frame: frame, count: function () { return bubbles.length; }, rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha }; }); } };
   }
 
   return { starters: starters, shorten: shorten, start: start };
