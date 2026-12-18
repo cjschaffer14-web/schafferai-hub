@@ -1,8 +1,9 @@
 /*
  * SchafferAI Prompt Builder v3: a minimal, never-ending question flow.
  * The prompt sits on top and grows with each answer. The questions never run
- * out: task questions, then general ones, then priorities, then open details,
- * then an "anything else" box that can be used again and again.
+ * out: task questions, then general ones, then priorities, then details, then
+ * refining questions, then endless "which matters more" questions.
+ * Every question is multiple choice, with a box to write your own answer.
  * Runs entirely in the browser. Pure functions are exported for node tests.
  */
 (function (root, factory) {
@@ -33,19 +34,64 @@
   // The list of questions for a task, in order, before the endless "more" box.
   function questionsFor(task, lib) {
     var list = [];
-    if (task.fill) list.push({ id: 'fill', label: task.fill.label, q: task.fill.q, hint: task.fill.hint, open: true, fill: true });
+    if (task.fill) {
+      var fq = { id: 'fill', label: task.fill.label, q: task.fill.q, hint: task.fill.hint, fill: true };
+      if (task.fill.options) fq.options = task.fill.options; else fq.open = true;
+      list.push(fq);
+    }
     var seen = {};
     task.questions.forEach(function (q) { seen[q.id] = true; list.push(q); });
     lib.general.forEach(function (q) { if (!seen[q.id]) list.push(q); });
     return list.concat(lib.tradeoffs, lib.details);
   }
 
-  // Question number n (0-based). Never runs out: past the list it is the "more" box.
+  // The k-th combination (0-based) of `size` items out of `count`, in order.
+  function combination(count, size, k) {
+    var out = [], start = 0;
+    for (var pos = 0; pos < size; pos++) {
+      for (var i = start; i < count; i++) {
+        var rest = choose(count - i - 1, size - pos - 1);
+        if (k < rest) { out.push(i); start = i + 1; break; }
+        k -= rest;
+      }
+    }
+    return out;
+  }
+  function choose(n, r) { if (r < 0 || r > n) return 0; var v = 1; for (var i = 1; i <= r; i++) v = v * (n - r + i) / i; return Math.round(v); }
+
+  // Extra question number k (1-based) after the fixed list. Refining questions first,
+  // then "which matters more" over pairs, trios and fours of qualities. Never repeats.
+  function moreAt(lib, k) {
+    var m = lib.more, id = m.id + '-' + k;
+    var refine = m.refine || [];
+    if (k <= refine.length) {
+      var r = refine[k - 1], copy = {};
+      Object.keys(r).forEach(function (key) { copy[key] = r[key]; });
+      copy.id = id; copy.more = true;
+      return copy;
+    }
+    var j = k - refine.length - 1, qs = m.qualities || [];
+    for (var size = 2; size <= 4; size++) {
+      var total = choose(qs.length, size);
+      if (j < total) {
+        var names = combination(qs.length, size, j).map(function (i) { return qs[i]; });
+        var all = joinList(names);
+        var opts = names.map(function (nm) {
+          return { l: upperFirst(nm), t: size === 2 ? nm + ' matters more than ' + names.filter(function (x) { return x !== nm; })[0] : 'of ' + all + ', ' + nm + ' matters most' };
+        });
+        opts.push({ l: size === 2 ? 'Both equally' : 'All equally', t: 'treat ' + all + ' as equally important' });
+        return { id: id, label: 'Priority: ' + all, q: size === 2 ? 'Which matters more: ' + names[0] + ' or ' + names[1] + '?' : 'Which matters most: ' + joinList(names).replace(/ and ([^,]+)$/, ' or $1') + '?', options: opts, tradeoff: true, more: true };
+      }
+      j -= total;
+    }
+    return { id: id, label: m.label, q: 'Anything else the AI should know?', options: [{ l: 'No, that is everything', t: 'that is everything; go ahead' }], more: true };
+  }
+
+  // Question number n (0-based). Never runs out: past the list come the extra questions.
   function questionAt(task, lib, n) {
     var list = questionsFor(task, lib);
     if (n < list.length) return list[n];
-    var m = lib.more;
-    return { id: m.id + '-' + (n - list.length + 1), label: m.label, q: m.q, open: true, more: true };
+    return moreAt(lib, n - list.length + 1);
   }
 
   // An answer is { pick: [indexes] } or { text: '...' } or { unsure: true }.
@@ -67,7 +113,7 @@
     var total = Math.max(n, list.length);
     for (var i = 0; i < total; i++) qs.push(questionAt(task, lib, i));
     Object.keys(answers).forEach(function (id) {
-      if (/^more-\d+$/.test(id) && !qs.some(function (q) { return q.id === id; })) qs.push({ id: id, label: lib.more.label, open: true, more: true });
+      if (/^more-\d+$/.test(id) && !qs.some(function (q) { return q.id === id; })) qs.push(moreAt(lib, parseInt(id.slice(5), 10)));
     });
 
     var goal = task.goal;
@@ -75,12 +121,16 @@
     qs.forEach(function (q) {
       var a = answers[q.id];
       if (!a) return;
-      if (q.fill) { var f = clean(a.text); if (f) goal = goal.replace(/\[[^\]]+\]/, f); return; }
+      if (q.fill) {
+        var f = a.text && clean(a.text) ? clean(a.text) : lowerFirst(answerText(q, a)).replace(/[.]$/, '');
+        if (f) goal = goal.replace(/\[[^\]]+\]/, function () { return f; });
+        return;
+      }
       if (a.unsure) { unsure.push(q.label); return; }
       var t = answerText(q, a);
       if (!t) return;
-      if (q.tradeoff) priorities.push(endStop(upperFirst(t)));
-      else if (q.open) notes.push(q.more ? endStop(upperFirst(t)) : q.label + ': ' + endStop(t));
+      if (q.tradeoff && !a.text) priorities.push(endStop(upperFirst(t)));
+      else if (q.open) notes.push(q.label + ': ' + endStop(t));
       else details.push(q.label + ': ' + endStop(upperFirst(t)));
     });
 
@@ -180,7 +230,7 @@
     function sectionFor(q, a) {
       if (q.fill) return 'goal';
       if (a && a.unsure) return 'unsure';
-      if (q.tradeoff) return 'priorities';
+      if (q.tradeoff && !(a && a.text)) return 'priorities';
       if (q.open) return 'notes';
       return 'details';
     }
@@ -224,13 +274,13 @@
       var a = state.answers[q.id] || {};
       qCount.textContent = state.task.short + ' · question ' + (state.n + 1);
       qTitle.textContent = q.q;
-      qHint.textContent = q.hint || (q.multi ? 'Pick all that apply, then press Next.' : (q.open ? 'Type it in, or skip.' : ''));
+      qHint.textContent = q.multi ? 'Pick all that apply, then press Next.' : (q.open ? 'Type it in, or skip.' : 'Tap one, or write your own below.');
       optsEl.textContent = ''; optsEl.className = 'pb-options';
       navEl.textContent = '';
       var input = $('pb-own-input');
       input.value = a.text || '';
-      input.placeholder = q.open ? (q.hint || 'Type here') : 'Type your own answer';
-      ownEl.hidden = !q.open;
+      input.placeholder = q.hint || 'Or write your own answer';
+      ownEl.hidden = false;
 
       if (!q.open) {
         q.options.forEach(function (o, i) {
@@ -247,8 +297,7 @@
             }
           }, [el(doc, 'span', { class: 'pb-key', text: i < 9 ? String(i + 1) : '' }), el(doc, 'span', { text: o.l })]));
         });
-        optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-quiet' + (a.text ? ' is-on' : ''), text: 'Type my own', onclick: function () { ownEl.hidden = false; input.focus(); } }));
-        if (!q.tradeoff) optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-quiet' + (a.unsure ? ' is-on' : ''), text: 'Not sure, AI decides', onclick: function () { setAnswer(q, { unsure: true }); advance(q); } }));
+        if (!q.tradeoff && !q.fill) optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-quiet' + (a.unsure ? ' is-on' : ''), text: 'Not sure, AI decides', onclick: function () { setAnswer(q, { unsure: true }); advance(q); } }));
       }
 
       if (state.n > 0) navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Back', onclick: function () { state.n -= 1; renderQuestion(); renderPrompt(null); qTitle.focus(); } }));
@@ -291,6 +340,6 @@
   return {
     questionsFor: questionsFor, questionAt: questionAt, answerText: answerText,
     buildSections: buildSections, sectionsToText: sectionsToText, buildPrompt: buildPrompt,
-    wordCount: wordCount, aiLinks: aiLinks, mount: mount, GEMINI_URL: GEMINI_URL
+    wordCount: wordCount, aiLinks: aiLinks, moreAt: moreAt, mount: mount, GEMINI_URL: GEMINI_URL
   };
 });
