@@ -319,12 +319,12 @@ test('a bubble holds still under the pointer so it is easy to tap', () => {
 test('Ad bubbles rise among the ideas, are few, and open the sponsored link only on a tap', () => {
   const OC = require('./prompt-builder/ocean.js');
   const AD = 'https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7';
-  for (const [w, h, most] of [[1440, 900, 3], [390, 700, 1]]) {
+  for (const [w, h, most] of [[1440, 900, 5], [390, 700, 2]]) {
     const { canvas, win, listeners } = fakeOcean(w, h);
     const opened = [];
     win.open = (...a) => { opened.push(a); return null; };
     const sea = OC.start(canvas, win, LIB, { adUrl: AD });
-    assert(sea.count() >= (w > 640 ? 50 : 18), 'expected the screen full of bubbles, got ' + sea.count());
+    assert(sea.count() >= (w > 640 ? 40 : 14), 'expected the screen full of bubbles, got ' + sea.count());
     let seen = 0;
     for (let f = 1; f <= 3000; f++) {
       sea.frame(f * 33, 0.033);
@@ -414,7 +414,7 @@ test('every kind of prompt has its own small picture, drawn here with no outside
 
 test('the bubbles fill the screen and stay apart, with pictures drawn inside them', () => {
   const OC = require('./prompt-builder/ocean.js');
-  for (const [w, h, want] of [[1440, 900, 28], [390, 700, 6]]) {
+  for (const [w, h, want] of [[1440, 900, 18], [390, 700, 4]]) {
     const { canvas, win } = fakeOcean(w, h);
     let drawn = 0;
     win.Image = function () { this.complete = true; this.naturalWidth = 24; };
@@ -429,4 +429,32 @@ test('the bubbles fill the screen and stay apart, with pictures drawn inside the
     assert(least >= want, `only ${least} bubbles on screen at ${w}x${h}`);
     assert(drawn > 0, 'no pictures were drawn in the bubbles');
   }
+});
+
+test('every bubble is solid and writes its idea inside the circle', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  assert.doesNotMatch(src, /bare/, 'no picture-only bubbles');
+  for (const [w, h] of [[1440, 900], [390, 700]]) {
+    const { canvas, win } = fakeOcean(w, h);
+    const ctx = canvas.getContext();
+    const texts = [];
+    let align = 'left';
+    Object.defineProperty(ctx, 'textAlign', { set: (v) => { align = v; }, get: () => align });
+    ctx.fillText = (t, x, y) => { texts.push({ t, x, y, align }); };
+    const sea = OC.start(canvas, win, LIB, { adUrl: 'https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7' });
+    for (let f = 1; f <= 300; f++) { texts.length = 0; sea.frame(f * 33, 0.033); }
+    const rects = sea.rects().filter((b) => b.a > 0);
+    assert(texts.length >= rects.length, 'every bubble has text');
+    for (const tx of texts) {
+      assert.equal(tx.align, 'center', 'text is centred in its bubble');
+      const width = tx.t.length * 7; // the fake measureText
+      const box = rects.find((b) => tx.x >= b.x && tx.x <= b.x + b.w && tx.y >= b.y && tx.y <= b.y + b.h);
+      assert(box, 'text "' + tx.t + '" sits inside a bubble');
+      const r = box.w / 2, dx = width / 2, dy = Math.abs(tx.y - (box.y + box.h / 2)) + 8;
+      assert(dx * dx + dy * dy <= r * r + 1, 'text "' + tx.t + '" fits inside its circle');
+    }
+  }
+  const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
+  assert.doesNotMatch(css, /backdrop-filter/, 'no frosted glass');
 });
