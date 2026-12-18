@@ -154,10 +154,13 @@
 
     function announce(msg) { if (status) { status.textContent = ''; setTimeout(function () { status.textContent = msg; }, 30); } }
 
+    var grid = doc.getElementById('pb-task-grid') || picker;
+    var log = doc.getElementById('pb-log');
+
     function renderPicker() {
-      picker.innerHTML = '';
+      grid.innerHTML = '';
       library.tasks.forEach(function (t) {
-        picker.appendChild(el(doc, 'button', { type: 'button', class: 'pb-task', 'data-task': t.id, onclick: function () { start(t.id); } }, [
+        grid.appendChild(el(doc, 'button', { type: 'button', class: 'pb-task', 'data-task': t.id, onclick: function () { start(t.id); } }, [
           el(doc, 'span', { class: 'pb-task-title', text: t.title }),
           el(doc, 'span', { class: 'pb-task-naive', text: 'Instead of "' + t.naive + '"' }),
           el(doc, 'span', { class: 'pb-task-blurb', text: t.blurb })
@@ -167,7 +170,7 @@
 
     function start(id) {
       state.task = library.tasks.filter(function (t) { return t.id === id; })[0];
-      state.step = 0; state.answers = {}; state.extra = ''; state.lastLen = 0;
+      state.step = 0; state.answers = {}; state.extra = ''; state.lastLen = 0; state.secText = null;
       picker.hidden = true; flow.hidden = false;
       doc.getElementById('pb-task-name').textContent = state.task.title;
       render();
@@ -200,8 +203,37 @@
       }
     }
 
+    function answerLabel(q, v) {
+      if (v === undefined || (Array.isArray(v) && !v.length)) return 'Skipped';
+      var one = function (x) { return x === UNSURE ? "I'm not sure" : (q.options[x] ? q.options[x].l : ''); };
+      return Array.isArray(v) ? v.map(one).join(', ') : one(v);
+    }
+
+    // The chat history: each earlier question and the answer given. Tap an answer to change it.
+    function renderLog(qs) {
+      if (!log) return;
+      log.innerHTML = '';
+      qs.slice(0, Math.min(state.step, qs.length)).forEach(function (q, i) {
+        log.appendChild(el(doc, 'p', { class: 'pb-bubble pb-bot', text: q.q }));
+        log.appendChild(el(doc, 'button', {
+          type: 'button', class: 'pb-bubble pb-you pb-log-edit', title: 'Change this answer',
+          'aria-label': 'Change your answer to: ' + q.q,
+          onclick: function () { state.step = i; render(); var h = qBox.querySelector('h3'); if (h) h.focus(); },
+          text: answerLabel(q, state.answers[q.id])
+        }));
+      });
+      if (state.step > qs.length && state.extra.trim()) {
+        log.appendChild(el(doc, 'p', { class: 'pb-bubble pb-bot', text: 'Anything else the AI should know?' }));
+        log.appendChild(el(doc, 'p', { class: 'pb-bubble pb-you', text: state.extra.trim() }));
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function bot(node) { return el(doc, 'div', { class: 'pb-bubble pb-bot' }, [node]); }
+
     function renderQuestion() {
       var qs = currentQuestions();
+      renderLog(qs);
       var total = qs.length + 1; // + final "anything else" step
       qBox.innerHTML = '';
       var bar = doc.getElementById('pb-progress');
@@ -214,7 +246,7 @@
         var isSel = function (v) { return Array.isArray(selected) ? selected.indexOf(v) >= 0 : selected === v; };
         var opts = q.options.map(function (o, i) { return { label: o.l, value: i }; });
         if (q.id !== library.startQuestion.id) opts.push({ label: "I'm not sure", value: UNSURE, unsure: true });
-        qBox.appendChild(el(doc, 'h3', { tabindex: '-1', text: q.q }));
+        qBox.appendChild(bot(el(doc, 'h3', { tabindex: '-1', text: q.q })));
         if (q.multi) qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Pick all that apply, then press Next.' }));
         var list = el(doc, 'div', { class: 'pb-options', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.q });
         opts.forEach(function (o) {
@@ -232,7 +264,7 @@
         else nav.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn pb-btn-quiet', text: 'Skip', onclick: function () { state.step += 1; render(); } }));
         qBox.appendChild(nav);
       } else if (state.step === qs.length) {
-        qBox.appendChild(el(doc, 'h3', { tabindex: '-1', text: 'Anything else the AI should know?' }));
+        qBox.appendChild(bot(el(doc, 'h3', { tabindex: '-1', text: 'Anything else the AI should know?' })));
         qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Optional. A deadline, a name, an example you like, or anything the choices missed. It stays on your device.' }));
         var ta = el(doc, 'textarea', { id: 'pb-extra', rows: '4', 'aria-label': 'Anything else the AI should know' });
         ta.value = state.extra;
@@ -243,8 +275,8 @@
         nav2.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn', text: 'Finish', onclick: function () { state.step += 1; render(); var b = doc.getElementById('pb-copy'); if (b) b.focus(); } }));
         qBox.appendChild(nav2);
       } else {
-        qBox.appendChild(el(doc, 'h3', { tabindex: '-1', text: 'Your prompt is ready' }));
-        qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Copy it, or open an AI with it. Paste any text in [brackets] before you send.' }));
+        qBox.appendChild(bot(el(doc, 'h3', { tabindex: '-1', text: 'Your prompt is ready' })));
+        qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Copy it from the box above, or open an AI with it. Paste any text in [brackets] before you send.' }));
         var nav3 = el(doc, 'div', { class: 'pb-nav' });
         nav3.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn pb-btn-quiet', text: 'Change answers', onclick: function () { state.step = 0; render(); } }));
         qBox.appendChild(nav3);
@@ -266,6 +298,12 @@
       meter.textContent = words + ' words, ' + sections.length + ' parts. Your first idea was ' + wordCount(state.task.naive) + ' words.';
       if (text.length > state.lastLen && state.lastLen) { preview.classList.remove('pb-grew'); void preview.offsetWidth; preview.classList.add('pb-grew'); }
       state.lastLen = text.length;
+      // Keep the part that just changed in view inside the prompt box.
+      var prev = state.secText || {}, changed = null, now = {};
+      sections.forEach(function (s) { now[s.key] = s.lines.join('\n'); if (!changed && prev[s.key] !== now[s.key] && state.secText) changed = s.key; });
+      state.secText = now;
+      var target = changed && preview.querySelector('.pb-sec-' + changed);
+      if (target) preview.scrollTop = Math.max(0, target.offsetTop - preview.offsetTop + target.offsetHeight - preview.clientHeight + 12);
       var links = aiLinks(text);
       links.forEach(function (l) { var a = doc.getElementById('pb-open-' + l.id); if (a) { a.href = l.url; a.dataset.prefilled = l.prefilled ? '1' : '0'; } });
       return text;

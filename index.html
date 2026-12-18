@@ -10,12 +10,12 @@
        crossorigin="anonymous"></script>
   <link rel="canonical" href="https://schafferai.com/" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./tools/site.css" />
-  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218" />
+  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218b" />
 </head>
 <body>
+  <canvas id="pb-bg" aria-hidden="true"></canvas>
   <header class="site-header">
-    <div class="header-inner">
+    <div class="header-inner glass">
       <a class="brand-link" href="./">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span>SchafferAI</span>
@@ -41,26 +41,23 @@
         Most people ask an AI for help in one short line, and the AI fills every gap with a guess. Pick a task below and answer simple multiple-choice questions. With each answer your prompt grows longer and more precise, and it ends by telling the AI to ask you whatever is still missing before it starts.
       </p>
       <div class="pb-compare" aria-label="Example of a short prompt and a built prompt">
-        <div><strong>What most people type</strong>Build me a website.</div>
-        <div class="pb-after"><strong>What you leave with</strong>A role for the AI, your goal, every choice you made, what you're unsure about, the mistakes to avoid, and how it should work with you.</div>
+        <div class="glass"><strong>What most people type</strong>Build me a website.</div>
+        <div class="glass pb-after"><strong>What you leave with</strong>A role for the AI, your goal, every choice you made, what you're unsure about, the mistakes to avoid, and how it should work with you.</div>
       </div>
     </section>
 
     <div id="pb-app" aria-live="off">
       <noscript><p>The prompt builder needs JavaScript. Everything else on this page works without it.</p></noscript>
-      <div id="pb-picker" class="pb-picker" aria-label="Choose a task"></div>
+      <section id="pb-picker" class="pb-chat glass" aria-label="Choose a task">
+        <div class="pb-chat-head"><span><span class="pb-dot" aria-hidden="true"></span><strong>Prompt Builder</strong></span><span>Free · no account</span></div>
+        <div class="pb-chat-body">
+          <div class="pb-log" aria-hidden="true"><p class="pb-bubble pb-bot">Hi. What would you like an AI to help you with? Pick one and I'll ask a few quick questions.</p></div>
+          <div id="pb-task-grid" class="pb-picker-grid"></div>
+        </div>
+      </section>
 
       <div id="pb-flow" class="pb-flow" hidden>
-        <section class="pb-panel" aria-labelledby="pb-task-name">
-          <div class="pb-panel-top">
-            <span><strong id="pb-task-name"></strong> · <span id="pb-step"></span></span>
-            <button type="button" id="pb-restart" class="pb-linkbtn">Choose another task</button>
-          </div>
-          <div class="pb-track" aria-hidden="true"><div id="pb-progress"></div></div>
-          <div id="pb-question"></div>
-        </section>
-
-        <section class="pb-panel pb-preview-panel" aria-labelledby="pb-preview-title">
+        <section class="pb-preview-panel glass" aria-labelledby="pb-preview-title">
           <div class="pb-preview-head">
             <h2 id="pb-preview-title">Your prompt so far</h2>
             <label class="pb-toggle"><input type="checkbox" id="pb-why-toggle" /> Show why each part is there</label>
@@ -76,10 +73,22 @@
           <p id="pb-status" role="status" aria-live="polite"></p>
           <p class="pb-private">Your answers stay in this browser tab. Nothing is saved or sent to SchafferAI.</p>
         </section>
+
+        <section class="pb-chat glass" aria-labelledby="pb-task-name">
+          <div class="pb-chat-head">
+            <span><span class="pb-dot" aria-hidden="true"></span><strong id="pb-task-name"></strong> · <span id="pb-step"></span></span>
+            <button type="button" id="pb-restart" class="pb-linkbtn">Choose another task</button>
+          </div>
+          <div class="pb-track" aria-hidden="true"><div id="pb-progress"></div></div>
+          <div class="pb-chat-body">
+            <div id="pb-log" class="pb-log" aria-label="Your answers so far"></div>
+            <div id="pb-question"></div>
+          </div>
+        </section>
       </div>
     </div>
 
-    <section class="card">
+    <section class="card glass">
       <h2>Why multiple choice makes better prompts</h2>
       <p>
         A good prompt answers the questions an expert would ask before starting. A web designer wants to know who the site is for and what a visitor should do first. A recruiter wants to know which job you are aiming at. When a prompt leaves those questions open, the AI picks the most average answer and gives you something generic.
@@ -92,7 +101,7 @@
       </p>
     </section>
 
-    <section class="card">
+    <section class="card glass">
       <h2>What every built prompt includes</h2>
       <ol>
         <li><strong>An expert role</strong> that sets the depth and vocabulary of the answer.</li>
@@ -119,7 +128,7 @@
       </div>
     </aside>
 
-    <section class="card">
+    <section class="card glass">
       <h2>Questions people ask</h2>
       <div class="faq-item">
         <h3>Is the prompt builder free?</h3>
@@ -145,7 +154,7 @@
   </main>
 
   <footer class="site-footer-bar">
-    <div class="footer-inner">
+    <div class="footer-inner glass">
       <span>© 2026 SchafferAI · <a href="mailto:c@schafferai.com">c@schafferai.com</a></span>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="./">Prompt Builder</a>
@@ -157,8 +166,9 @@
     </div>
   </footer>
 
-  <script src="./prompt-builder/library.js?v=20261218"></script>
-  <script src="./prompt-builder/builder.js?v=20261218"></script>
+  <script src="./prompt-builder/bg.js?v=20261218b"></script>
+  <script src="./prompt-builder/library.js?v=20261218b"></script>
+  <script src="./prompt-builder/builder.js?v=20261218b"></script>
   <script defer src="/ads.js"></script>
 </body>
 </html>
