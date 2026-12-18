@@ -10,7 +10,7 @@
        crossorigin="anonymous"></script>
   <link rel="canonical" href="https://schafferai.com/" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218j" />
+  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218k" />
 </head>
 <body>
   <canvas id="pb-ocean" class="ocean" aria-hidden="true"></canvas>
@@ -59,8 +59,11 @@
       </div>
     </aside>
 
-    <!-- Adsterra: one labeled "Ad" bubble that stays still (it opens a new tab
-         only when tapped) and one labeled 160x300 banner. On wide screens they
+    <!-- Adsterra: one labeled "Ad" bubble that drifts up the side water (it
+         opens a new tab only when tapped) and one labeled 160x300 banner.
+         prompt-builder/ocean.js reads this Ad link's address and also sends a
+         few labeled "Ad" bubbles up the ocean with it (at most 2 at once on
+         wide screens, 1 on phones); they too open only on a tap. On wide screens they
          sit in the open water beside the builder; on smaller screens they sit
          here, below the first screen. Nothing pops up or redirects. -->
     <aside class="ad-rail" aria-label="Sponsored">
@@ -132,9 +135,9 @@
     <nav aria-label="Footer"><a href="./tools/">Tools</a><a href="./about/">About</a><a href="./contact/">Contact</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a></nav>
   </footer>
 
-  <script src="./prompt-builder/library.js?v=20261218j"></script>
-  <script src="./prompt-builder/builder.js?v=20261218j"></script>
-  <script src="./prompt-builder/ocean.js?v=20261218j"></script>
+  <script src="./prompt-builder/library.js?v=20261218k"></script>
+  <script src="./prompt-builder/builder.js?v=20261218k"></script>
+  <script src="./prompt-builder/ocean.js?v=20261218k"></script>
   <script defer src="/ads.js"></script>
 </body>
 </html>

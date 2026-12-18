@@ -316,6 +316,40 @@ test('a bubble holds still under the pointer so it is easy to tap', () => {
   assert(sea.hit(px, py) === i, 'the hovered bubble is still under the pointer');
 });
 
+test('Ad bubbles rise among the ideas, are few, and open the sponsored link only on a tap', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const AD = 'https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7';
+  for (const [w, h, most] of [[1440, 900, 2], [390, 700, 1]]) {
+    const { canvas, win, listeners } = fakeOcean(w, h);
+    const opened = [];
+    win.open = (...a) => { opened.push(a); return null; };
+    const sea = OC.start(canvas, win, LIB, { adUrl: AD });
+    assert(sea.count() >= (w > 640 ? 18 : 10), 'expected more idea bubbles, got ' + sea.count());
+    let seen = 0;
+    for (let f = 1; f <= 3000; f++) {
+      sea.frame(f * 33, 0.033);
+      const ads = sea.rects().filter((b) => b.ad).length;
+      assert(ads <= most, `${ads} ad bubbles at once at ${w}x${h}`);
+      seen = Math.max(seen, ads);
+    }
+    assert(seen >= 1, 'no ad bubble appeared at ' + w + 'x' + h);
+    assert.equal(opened.length, 0, 'an ad opened without a tap');
+    const r = sea.rects();
+    const i = r.findIndex((b) => b.ad && b.a > 0.5);
+    if (i >= 0) {
+      listeners.click({ target: { closest: () => null }, clientX: r[i].x + r[i].w / 2, clientY: r[i].y + r[i].h / 2 });
+      assert.deepEqual(opened, [[AD, '_blank', 'noopener']]);
+    }
+  }
+  // With no sponsored link on the page there are no ad bubbles at all.
+  const { canvas, win } = fakeOcean(1440, 900);
+  const sea = OC.start(canvas, win, LIB, { adUrl: '' });
+  for (let f = 1; f <= 600; f++) sea.frame(f * 33, 0.033);
+  assert.equal(sea.rects().filter((b) => b.ad).length, 0);
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  assert.doesNotMatch(src, /arwf\.org|bicea\.org/, 'the ad link comes from the page, not the script');
+});
+
 test('media prompts suit their tool and the main button opens that tool', () => {
   const media = LIB.tasks.filter((t) => t.media);
   assert.deepEqual(media.map((t) => t.id).sort(), ['image', 'music', 'photoedit', 'video', 'voice']);
