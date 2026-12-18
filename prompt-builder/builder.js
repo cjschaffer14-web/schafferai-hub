@@ -30,7 +30,7 @@
   'use strict';
 
   var GEMINI_APP_URL = 'https://gemini.google.com/app';
-  var DEFAULT_API_BASE = 'https://prompt-api.schafferai.com';
+  var DEFAULT_API_BASE = '';
   var STORAGE_KEY_CLICKS = 'schafferai_pb_starter_clicks_v1';
   var MAX_RECENT_TURNS = 10;
   var REFINE_TIMEOUT_MS = 12000;
@@ -40,6 +40,12 @@
 
   function cleanText(raw) {
     return String(raw || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function compactClause(raw, maxLen) {
+    var s = cleanText(raw).replace(/[.!?]+$/, '');
+    if (!maxLen || s.length <= maxLen) return s;
+    return s.slice(0, maxLen - 1).replace(/\s+\S*$/, '') + '…';
   }
 
   function formatCopiedPrompt(masterPrompt, directive) {
@@ -91,14 +97,10 @@
 
   function buildStarterInitialPrompt(starter) {
     return [
-      'Act as ' + starter.role + '.',
-      '',
-      'Goal: ' + starter.objective + '.',
-      '',
-      'Requirements & Guardrails: ' + starter.guardrails,
-      '',
-      'Output Format: ' + starter.deliverable
-    ].join('\n');
+      'Act as ' + compactClause(starter.role, 90) + '.',
+      compactClause(starter.objective, 160) + '.',
+      compactClause(starter.deliverable, 140) + '.'
+    ].join(' ');
   }
 
   function buildCustomStarter(customGoal) {
@@ -107,10 +109,10 @@
       id: 'custom-goal',
       title: 'Custom Goal',
       description: goal,
-      role: 'a top-tier domain specialist and clear communicator focused on immediate, practical execution',
+      role: 'a top-tier domain specialist',
       objective: 'Deliver a complete, ready-to-use solution for: ' + goal,
-      deliverable: 'Deliver the complete finished artifact cleanly structured so it can be used immediately with minimal edits.',
-      guardrails: 'Be specific, skip filler, make practical decisions up front, and mark any minor user-specific details in [brackets].',
+      deliverable: 'Structure the finished output cleanly for immediate use',
+      guardrails: 'Be specific, skip filler, and mark minor details in [brackets].',
       firstQuestion: {
         dimension: 'audience',
         question: 'Who is the primary audience or end-user for this output?',
@@ -125,30 +127,33 @@
     };
   }
 
-  // Cohesive local prompt rewrite & infinite question generator (fallback when backend is unavailable)
+  // Cohesive, compact prompt synthesis: weaves recent refinements into 2-4 crisp sentences
+  // so the prompt stays tight (~45-100 words) instead of ballooning on every click.
   function synthesizeCohesivePrompt(starter, decisions, customPivot) {
     var objective = customPivot ? customPivot : starter.objective;
-    var lines = [];
-    lines.push('Act as ' + starter.role + '.');
-    lines.push('');
-    lines.push('Goal: ' + objective + (/[.!?]$/.test(objective) ? '' : '.'));
+    var sentences = [
+      'Act as ' + compactClause(starter.role, 90) + '.',
+      compactClause(objective, 160) + '.'
+    ];
 
     var decisionKeys = Object.keys(decisions || {});
     if (decisionKeys.length) {
-      lines.push('');
-      lines.push('Direction & Specifications:');
-      decisionKeys.forEach(function (dim) {
-        var item = decisions[dim];
-        if (!item || !item.choice) return;
-        lines.push('- ' + item.label + ': ' + item.choice + (/[.!?]$/.test(item.choice) ? '' : '.'));
-      });
+      // Keep the most recent 4 distinct refinements inline so length stays bounded even at Turn 50+
+      var activeKeys = decisionKeys.slice(-4);
+      var details = activeKeys
+        .map(function (dim) {
+          var item = decisions[dim];
+          if (!item || !item.choice) return '';
+          return compactClause(item.choice, 85);
+        })
+        .filter(Boolean);
+      if (details.length) {
+        sentences.push('Focus on: ' + details.join('; ') + '.');
+      }
     }
 
-    lines.push('');
-    lines.push('Quality Standards: ' + starter.guardrails);
-    lines.push('');
-    lines.push('Deliverable: ' + starter.deliverable);
-    return lines.join('\n');
+    sentences.push(compactClause(starter.deliverable, 140) + '.');
+    return sentences.join('\n\n');
   }
 
   var DEEP_CYCLE_LENSES = [

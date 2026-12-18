@@ -96,6 +96,8 @@ test('infinite local refinement loop runs 50+ turns cleanly without a Finish sta
     };
   }
   assert.equal(session.turnNumber, 53);
+  const words = session.masterPrompt.trim().split(/\s+/).length;
+  assert(words <= 150, `expected compact prompt <= 150 words after 52 turns, got ${words}`);
 });
 
 test('goal pivot cleanly rewrites the master prompt instead of stacking conflicting clauses', () => {
