@@ -431,7 +431,7 @@ test('the bubbles fill the screen and stay apart, with pictures drawn inside the
   }
 });
 
-test('every bubble is solid and writes its idea inside the circle', () => {
+test('every bubble is ocean glass and writes its idea inside the circle', () => {
   const OC = require('./prompt-builder/ocean.js');
   const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
   assert.doesNotMatch(src, /bare/, 'no picture-only bubbles');
@@ -445,8 +445,13 @@ test('every bubble is solid and writes its idea inside the circle', () => {
     const sea = OC.start(canvas, win, LIB, { adUrl: 'https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7' });
     for (let f = 1; f <= 300; f++) { texts.length = 0; sea.frame(f * 33, 0.033); }
     const rects = sea.rects().filter((b) => b.a > 0);
-    assert(texts.length >= rects.length, 'every bubble has text');
-    for (const tx of texts) {
+    const labels = sea.labels();
+    assert(labels.length >= 2, 'each kelp strand names its kind of prompt');
+    for (const l of labels) assert(l.y > h * 0.9, 'kelp names sit on the sand');
+    const onSand = (tx) => labels.some((l) => tx.x >= l.x && tx.x <= l.x + l.w && tx.y >= l.y - 2 && tx.y <= l.y + l.h + 2);
+    const inBubbles = texts.filter((tx) => !onSand(tx));
+    assert(inBubbles.length >= rects.length, 'every bubble has text');
+    for (const tx of inBubbles) {
       assert.equal(tx.align, 'center', 'text is centred in its bubble');
       const width = tx.t.length * 7; // the fake measureText
       const box = rects.find((b) => tx.x >= b.x && tx.x <= b.x + b.w && tx.y >= b.y && tx.y <= b.y + b.h);
@@ -456,5 +461,52 @@ test('every bubble is solid and writes its idea inside the circle', () => {
     }
   }
   const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
-  assert.doesNotMatch(css, /backdrop-filter/, 'no frosted glass');
+  assert.match(css, /\.glass\s*\{[^}]*backdrop-filter/, 'the panel is frosted glass');
+  assert.match(css, /@supports not/, 'browsers without blur get a solid panel');
 });
+
+test('big idea bubbles lead families of smaller ideas in each kelp lane', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const { canvas, win } = fakeOcean(1440, 900);
+  const sea = OC.start(canvas, win, LIB, {});
+  sea.frame(33, 0.033);
+  const rs = sea.rects().filter((b) => !b.ad && !b.aiIdea);
+  const big = rs.filter((b) => b.kind === 'big'), small = rs.filter((b) => b.kind === 'small');
+  assert(big.length >= 4 && small.length >= big.length, big.length + ' big, ' + small.length + ' small');
+  for (const s of small) {
+    const above = big.filter((b) => b.lane === s.lane && b.y < s.y).sort((p, q) => q.y - p.y);
+    const lead = above[0];
+    assert(lead, 'a small idea follows a big idea in its lane');
+    assert(s.w <= lead.w, 'small ideas are no bigger than their leader (' + s.w + ' vs ' + lead.w + ')');
+  }
+});
+
+test('an AI idea bubble trails each Ad bubble, starts a prompt and never opens the ad', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const { canvas, win, listeners } = fakeOcean(1440, 900);
+  let opened = 0;
+  win.open = () => { opened++; };
+  const started = [];
+  win.PromptBuilderApp = { startIdea: (task, opt, text) => { started.push({ task, opt, text }); return true; } };
+  const sea = OC.start(canvas, win, LIB, { adUrl: 'https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7' });
+  let rs = [];
+  let idx = -1;
+  for (let f = 1; f <= 1500 && idx < 0; f++) {
+    sea.frame(f * 33, 0.033);
+    rs = sea.rects();
+    idx = rs.findIndex((b) => b.aiIdea && b.a > 0.6);
+  }
+  const ads = rs.filter((b) => b.ad), ideas = rs.filter((b) => b.aiIdea);
+  assert(ads.length >= 1, 'ads are present');
+  assert(idx >= 0, 'an AI idea bubble shows on screen');
+  for (const i of ideas) assert.equal(i.ad, false, 'the AI idea is our own content, not an ad');
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  assert.doesNotMatch(src, /click (the|this|our) ad|support us/i, 'no wording that asks for ad clicks');
+  const i = rs[idx];
+  assert.equal(sea.hit(i.x + i.w / 2, i.y + i.h / 2), idx, 'the tap lands on the AI idea');
+  listeners.click({ target: null, clientX: i.x + i.w / 2, clientY: i.y + i.h / 2 });
+  assert.equal(started.length, 1, 'tapping the AI idea starts a prompt');
+  assert(started[0].text && started[0].task, 'the prompt starts with an idea about the offer');
+  assert.equal(opened, 0, 'tapping the AI idea never opens the ad');
+});
+
