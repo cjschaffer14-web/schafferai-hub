@@ -1,11 +1,11 @@
-/* SchafferAI Prompt Builder v3.7: bright, minimal and solid. Cards, tiles and
-   bubbles are opaque (no frosted glass), so text always reads clearly over the
-   moving ocean, as CJ asked on 2026-12-18. */
+/* SchafferAI Prompt Builder v3.8: bright, minimal ocean glass. The cards are
+   frosted glass again (CJ liked the glass, 2026-12-18), kept light and mostly
+   opaque so dark text always reads clearly over the moving water. */
 :root {
   --bg: #f7f9fc;
-  --card: #ffffff;
-  --glass-line: #dbe4ee;
-  --tile: #f3f6fa;
+  --card: rgba(255, 255, 255, .80);
+  --glass-line: rgba(255, 255, 255, .85);
+  --tile: rgba(255, 255, 255, .62);
   --ink: #1d2433;
   --muted: #5d6778;
   --line: #e3e8f0;
@@ -25,8 +25,12 @@ body {
    is what shows before the script runs or if it cannot. */
 body { background: linear-gradient(180deg, #cdeef8 0%, #8fd0e8 28%, #3f94c2 68%, #1d5f88 100%) fixed; }
 .ocean { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
-/* "glass" is kept as the class name the scripts look for; the cards are solid. */
-.glass { background: var(--card); border: 1px solid var(--glass-line); }
+/* Frosted ocean glass: the water shows through, softly blurred and brightened,
+   with a bright top edge like light on a wave. Where a browser cannot blur,
+   the card is near-white so the text still reads. */
+.glass { background: var(--card); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), var(--shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255, 255, 255, .95); } }
 a { color: var(--accent); }
 .site-header { max-width: 860px; margin: 0 auto; padding: 14px 20px 0; display: flex; align-items: center; justify-content: space-between; }
 .brand-link { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 650; }
@@ -75,11 +79,13 @@ a { color: var(--accent); }
 .pb-hint:empty { display: none; }
 .pb-ask > .pb-options { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .pb-options { display: grid; gap: 8px; margin-top: 14px; padding: 2px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; }
-.pb-opt { display: flex; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 16px; line-height: 1.3; color: var(--ink); background: var(--tile); border: 1px solid var(--glass-line); border-radius: 14px; padding: 10px 14px; cursor: pointer; min-height: 48px; transition: background-color .15s ease, border-color .15s ease; }
+.pb-opt { display: flex; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 16px; line-height: 1.3; color: var(--ink); background: var(--tile); border: 1px solid rgba(160, 196, 220, .55); border-radius: 14px; padding: 10px 14px; cursor: pointer; min-height: 48px; transition: background-color .15s ease, border-color .15s ease; }
 .pb-opt:hover { border-color: var(--accent); background: #fff; }
 .pb-opt:focus-visible, .pb-primary:focus-visible, .pb-secondary:focus-visible, .pb-link:focus-visible, .pb-btn:focus-visible { outline: 3px solid #a8c7fa; outline-offset: 2px; }
 .pb-opt.is-on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .pb-opt-quiet { color: var(--muted); }
+/* "Write my own": typing is tucked behind one quiet chip, so answering is all taps. */
+.pb-opt-write { color: var(--muted); border-style: dashed; }
 /* The first screen: every starting choice as a pill, so all of them fit. */
 .pb-tasks { display: flex; flex-wrap: wrap; gap: 8px; }
 .pb-tasks .pb-opt { width: auto; min-height: 40px; padding: 8px 16px; border-radius: 999px; font-size: 15px; }

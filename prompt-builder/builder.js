@@ -364,8 +364,11 @@
       navEl.textContent = '';
       var input = $('pb-own-input');
       input.value = a.text || '';
-      input.placeholder = q.hint || 'Or write your own answer';
-      ownEl.hidden = false;
+      input.placeholder = q.hint || 'Write your own answer';
+      // Answering is all taps. The typing box stays tucked away behind a quiet
+      // "Write my own" chip, and opens by itself only for a question with no
+      // choices or when this question already has a typed answer.
+      ownEl.hidden = !(q.open || a.text);
 
       if (!q.open) {
         q.options.forEach(function (o, i) {
@@ -383,6 +386,7 @@
           }, [el(doc, 'span', { text: o.l })]));
         });
         if (!q.tradeoff && !q.fill) optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-quiet' + (a.unsure ? ' is-on' : ''), text: task_unsureLabel(state.task), onclick: function () { setAnswer(q, { unsure: true }); advance(q); } }));
+        if (ownEl.hidden) optsEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-opt pb-opt-write', text: 'Write my own', onclick: function () { ownEl.hidden = false; this.hidden = true; input.focus(); } }));
       }
 
       if (state.n > 0) navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Back', onclick: function () { state.n -= 1; renderQuestion(); renderPrompt(null); qTitle.focus(); } }));
@@ -424,7 +428,9 @@
 
     // Start from an idea (a tapped bubble): pick its task and, when the idea is
     // one of the task's topic choices, answer that first question with it.
-    function startIdea(taskId, optIndex) {
+    // A tapped bubble can also carry its own wording for that first answer
+    // (the "AI idea" bubbles beside ads do), so the visitor never has to type.
+    function startIdea(taskId, optIndex, text) {
       var t = null;
       lib.tasks.forEach(function (x) { if (x.id === taskId) t = x; });
       if (!t) return false;
@@ -434,6 +440,10 @@
         setAnswer(q, { pick: [optIndex] });
         advance(q);
         announce('Started from the idea: ' + q.options[optIndex].l + '.');
+      } else if (q && q.fill && text) {
+        setAnswer(q, { text: clean(text) });
+        advance(q);
+        announce('Started from the idea: ' + clean(text) + '.');
       }
       return true;
     }
