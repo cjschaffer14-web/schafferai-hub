@@ -47,8 +47,7 @@
         Public calculators and checklists under <code>/tools/</code> (including the <a href="../tools/repair-triage/">Repair-Workshop Triage Calculator</a>) run entirely inside your web browser using client-side JavaScript. Numbers, staffing scenarios, and checklist states you enter are processed locally on your device and are not transmitted to or stored on SchafferAI servers.
       </p>
       <p>
-        On the homepage <strong>Prompt Builder</strong>, starter prompt popularity counts are stored locally in your browser's <code>localStorage</code> and may also increment an anonymous aggregate counter on SchafferAI so the most popular starters appear first. When live Gemini prompt refinement is enabled, your current draft prompt and recent multiple-choice selections are sent transiently to our server-side Gemini API proxy (with model storage disabled) solely to generate your updated prompt and next question, and are not saved to a user profile. Please avoid entering passwords or sensitive personal information into prompt inputs.
-      </p>
+        The homepage <strong>Prompt Builder</strong> also runs entirely in your browser. The choices you tap and anything you type into it are not sent to or saved on SchafferAI servers, and it does not use cookies or local storage. When you press Copy, the prompt goes to your own clipboard; it reaches Gemini, Claude or ChatGPT only if you paste or send it there, under that service's own privacy policy. Please avoid typing passwords or sensitive personal information into prompts.</p>
     </section>
 
     <section class="card">
