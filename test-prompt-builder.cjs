@@ -118,7 +118,7 @@ test('goal pivot cleanly rewrites the master prompt instead of stacking conflict
     true,
     LIB
   );
-  assert(pivoted.updatedPrompt.includes('Writing a calm resignation letter'));
+  assert(pivoted.updatedPrompt.includes('Write a calm resignation letter'));
   assert(!pivoted.updatedPrompt.includes('Win approval or budget'), 'stale conflicting clause should be cleared on pivot');
 });
 

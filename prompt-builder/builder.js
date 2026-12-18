@@ -42,8 +42,12 @@
     return String(raw || '').replace(/\s+/g, ' ').trim();
   }
 
+  function trimPunct(raw) {
+    return cleanText(raw).replace(/[.!?]+$/, '');
+  }
+
   function compactClause(raw, maxLen) {
-    var s = cleanText(raw).replace(/[.!?]+$/, '');
+    var s = trimPunct(raw);
     if (!maxLen || s.length <= maxLen) return s;
     return s.slice(0, maxLen - 1).replace(/\s+\S*$/, '') + '…';
   }
@@ -97,14 +101,96 @@
 
   function buildStarterInitialPrompt(starter) {
     return [
-      'Act as ' + compactClause(starter.role, 90) + '.',
-      compactClause(starter.objective, 160) + '.',
-      compactClause(starter.deliverable, 140) + '.'
+      'Act as ' + trimPunct(starter.role) + '.',
+      trimPunct(starter.objective) + '.',
+      trimPunct(starter.deliverable) + '.'
     ].join(' ');
   }
 
-  function buildCustomStarter(customGoal) {
+  function matchDomainForCustomGoal(goal, library) {
+    var g = cleanText(goal).toLowerCase();
+    var starters = (library && library.starters) || [];
+    var findStarter = function (id) {
+      for (var i = 0; i < starters.length; i++) {
+        if (starters[i].id === id) return starters[i];
+      }
+      return null;
+    };
+
+    if (/\b(email|outreach|cold email|follow[- ]?up|reply|resignation|pitch email|investor email)\b/.test(g)) {
+      return findStarter('high-stakes-email');
+    }
+    if (/\b(code|bug|api|typescript|javascript|python|sql|react|node|worker|webhook|refactor|endpoint|script|function|database)\b/.test(g)) {
+      return findStarter('technical-code-problem');
+    }
+    if (/\b(plan|roadmap|checklist|launch|schedule|timeline|rollout|30-60-90|transition)\b/.test(g)) {
+      return findStarter('step-by-step-plan');
+    }
+    if (/\b(research|summarize|summary|compare|comparison|briefing|analyze|analysis|study|explain)\b/.test(g)) {
+      return findStarter('research-summarize');
+    }
+    if (/\b(strategy|position|pricing|retainer|growth|market|compete|differentiate|brainstorm)\b/.test(g)) {
+      return findStarter('brainstorm-strategy');
+    }
+    if (/\b(write|copy|article|blog|landing page|carousel|linkedin|newsletter|video script|demo script|proposal)\b/.test(g)) {
+      return findStarter('write-polish-content');
+    }
+    return null;
+  }
+
+  function buildCustomStarter(customGoal, library) {
     var goal = cleanText(customGoal);
+    var gLower = goal.toLowerCase();
+
+    if (/\b(interview|resume|cover letter|job search|career)\b/.test(gLower)) {
+      return {
+        id: 'custom-goal',
+        title: 'Custom Goal',
+        description: goal,
+        role: 'a senior hiring manager and career coach',
+        objective: 'Help me ' + goal.replace(/^help me\s+/i, ''),
+        deliverable: 'Deliver concrete, ready-to-use examples, frameworks, and high-impact phrasing tailored to my background',
+        guardrails: 'Avoid generic clichés; focus on measurable impact and clear storytelling.',
+        firstQuestion: {
+          dimension: 'prep-focus',
+          question: 'Which part should we prioritize most?',
+          options: [
+            'Behavioral STAR stories backed by concrete metrics',
+            'Role-specific technical or case-study questions',
+            'Framing transferable skills from a different background',
+            'Concise 60-second pitch + smart questions to ask them'
+          ]
+        },
+        questions: [
+          {
+            dimension: 'tone',
+            question: 'How should the answers sound?',
+            options: [
+              'Crisp, confident, and results-focused',
+              'Structured and analytical—showing how I think',
+              'Warm, collaborative, and eager to learn',
+              'Concise bulleted talking points I can adapt naturally'
+            ]
+          }
+        ]
+      };
+    }
+
+    var matched = matchDomainForCustomGoal(goal, library);
+    if (matched) {
+      return {
+        id: 'custom-goal',
+        title: 'Custom Goal',
+        description: goal,
+        role: matched.role,
+        objective: goal,
+        deliverable: matched.deliverable,
+        guardrails: matched.guardrails,
+        firstQuestion: matched.firstQuestion,
+        questions: (matched.questions || []).slice()
+      };
+    }
+
     return {
       id: 'custom-goal',
       title: 'Custom Goal',
@@ -132,8 +218,8 @@
   function synthesizeCohesivePrompt(starter, decisions, customPivot) {
     var objective = customPivot ? customPivot : starter.objective;
     var sentences = [
-      'Act as ' + compactClause(starter.role, 90) + '.',
-      compactClause(objective, 160) + '.'
+      'Act as ' + trimPunct(starter.role) + '.',
+      trimPunct(objective) + '.'
     ];
 
     var decisionKeys = Object.keys(decisions || {});
@@ -152,7 +238,7 @@
       }
     }
 
-    sentences.push(compactClause(starter.deliverable, 140) + '.');
+    sentences.push(trimPunct(starter.deliverable) + '.');
     return sentences.join('\n\n');
   }
 
@@ -286,11 +372,16 @@
     var customPivot = sessionState.customPivot || '';
     var currentDim = (sessionState.currentQuestion && sessionState.currentQuestion.dimension) || 'refinement-' + sessionState.turnNumber;
 
+    var activeStarter = sessionState.starter;
+
     if (isCustom && looksLikeGoalPivot(selection)) {
       // Cleanly rewrite objective and clear stale conflicting decisions on a full goal pivot
       customPivot = selection.replace(/^(?:actually,?\s*|instead,?\s*|switch to\s*|pivot to\s*|change (?:this |the goal |it )?to\s*)+/i, '');
+      customPivot = customPivot.replace(/^writing\s+/i, 'Write ').replace(/^making\s+/i, 'Make ').replace(/^building\s+/i, 'Build ');
       customPivot = customPivot.charAt(0).toUpperCase() + customPivot.slice(1);
       decisions = {};
+      var pivotedStarter = buildCustomStarter(customPivot, library);
+      activeStarter = pivotedStarter;
     } else {
       var dimKey = isCustom ? 'custom-' + sessionState.turnNumber : currentDim;
       decisions[dimKey] = {
@@ -304,15 +395,17 @@
       askedSet[sessionState.currentQuestion.question] = true;
     }
 
-    var updatedPrompt = synthesizeCohesivePrompt(sessionState.starter, decisions, customPivot);
-    var nextQuestion = pickNextLocalQuestion(sessionState.starter, askedSet, sessionState.turnNumber + 1, library);
+    var updatedPrompt = synthesizeCohesivePrompt(activeStarter, decisions, customPivot);
+    var nextQuestion = pickNextLocalQuestion(activeStarter, askedSet, sessionState.turnNumber + 1, library);
 
     return {
       updatedPrompt: updatedPrompt,
       nextQuestion: nextQuestion,
+      starter: activeStarter,
       decisions: decisions,
       customPivot: customPivot,
       askedQuestions: askedSet,
+      didPivot: isCustom && looksLikeGoalPivot(selection),
       source: 'local'
     };
   }
@@ -642,7 +735,10 @@
       starterCard.hidden = true;
       flow.hidden = false;
       renderFlow(false);
-      if (questionHeading) questionHeading.focus();
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (questionHeading) questionHeading.focus({ preventScroll: true });
     }
 
     function resetToStarters() {
@@ -716,6 +812,10 @@
 
       if (seq !== state.requestSeq) return; // Superseded by undo or reset
 
+      if (result.didPivot) {
+        state.history = [];
+        if (result.starter) state.starter = result.starter;
+      }
       state.history.push({
         turn: state.turnNumber,
         question: (state.currentQuestion && state.currentQuestion.question) || '',
@@ -853,7 +953,7 @@
         event.preventDefault();
         var val = cleanText(starterCustomInput.value);
         if (!val) return;
-        selectStarter(buildCustomStarter(val));
+        selectStarter(buildCustomStarter(val, library));
       });
     }
 

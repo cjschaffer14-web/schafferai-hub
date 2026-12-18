@@ -311,11 +311,17 @@ a:hover {
 
 /* ---------- Sticky Live Prompt Card ---------- */
 .pb-sticky-wrap {
-  position: sticky;
-  top: var(--header-offset);
+  position: relative;
   z-index: 25;
-  container-type: scroll-state;
-  container-name: live-prompt;
+}
+
+@media (min-height: 760px) {
+  .pb-sticky-wrap {
+    position: sticky;
+    top: var(--header-offset);
+    container-type: scroll-state;
+    container-name: live-prompt;
+  }
 }
 
 .pb-live-card {
@@ -343,7 +349,7 @@ a:hover {
   }
 
   .pb-prompt-box {
-    max-height: min(18vh, 138px);
+    max-height: min(16vh, 130px);
   }
 }
 
