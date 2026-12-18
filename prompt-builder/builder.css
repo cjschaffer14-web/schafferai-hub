@@ -113,18 +113,9 @@ a { color: var(--accent); }
 .ad-bubble { animation: ad-bob 7s ease-in-out infinite; will-change: transform; }
 .ad-bubble:hover, .ad-bubble:focus-visible { animation-play-state: paused; }
 @keyframes ad-bob { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(8px, -6px); } 50% { transform: translate(0, -12px); } 75% { transform: translate(-8px, -6px); } }
-@media (min-width: 1240px) and (min-height: 600px) {
-  .ad-bubble { position: fixed; left: max(16px, calc((100vw - 860px) / 4 - 75px)); top: 86vh; z-index: 2; animation: ad-rise 26s linear infinite; }
-}
-@keyframes ad-rise {
-  0% { transform: translate(0, 0); opacity: 0; }
-  6% { opacity: 1; }
-  25% { transform: translate(14px, -19vh); }
-  50% { transform: translate(-10px, -38vh); }
-  75% { transform: translate(12px, -57vh); }
-  94% { opacity: 1; }
-  100% { transform: translate(0, -74vh); opacity: 0; }
-}
+/* On wide screens the Ad bubbles rise inside the ocean itself (ocean.js uses
+   this link's address), so this one steps aside instead of crossing them. */
+@media (min-width: 1240px) and (min-height: 600px) { .ad-bubble { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ad-bubble { animation: none !important; } }
 @media (min-width: 1280px) and (min-height: 600px) {
   .ad-rail { margin: 0; }
