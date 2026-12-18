@@ -45,7 +45,7 @@
 
   var TASKS = [
     {
-      id: 'email', fill: { q: 'In one sentence, what is the message about?', label: 'About', hint: 'For example: asking Dana for a 15-minute call about the analyst opening', options: ['Asking for a short call or meeting', 'Following up on a job application', 'Asking for help or a favor', 'Thanking someone', 'Complaining or asking for a refund', 'Sharing an update or news'] },
+      id: 'email', fill: { q: 'What is the message about?', label: 'About', hint: 'For example: asking Dana for a 15-minute call about the analyst opening', options: ['Asking for a short call or meeting', 'Following up on a job application', 'Asking for help or a favor', 'Thanking someone', 'Complaining or asking for a refund', 'Sharing an update or news'] },
       title: 'Write an email or message', short: 'Email or message',
       role: 'an excellent business writer who writes short, clear messages that people answer',
       goal: 'Write a message for me to send. It is about: [what it is about].',
@@ -92,7 +92,7 @@
       ]
     },
     {
-      id: 'decide', fill: { q: 'In one sentence, what are you deciding or trying to fix?', label: 'The decision', hint: 'For example: whether to lease or buy a car', options: ['Whether to take a job offer', 'Whether to buy or lease something big => whether to buy or lease: [what]', 'Which of two options to pick => which of two options to pick: [option A] or [option B]', 'How to fix a problem at work => how to fix a problem at work: [the problem]', 'How to handle a hard conversation => how to handle a hard conversation with [who]', 'How to spend or save money => how to spend or save money: [amount and purpose]'] },
+      id: 'decide', fill: { q: 'What are you deciding or trying to fix?', label: 'The decision', hint: 'For example: whether to lease or buy a car', options: ['Whether to take a job offer', 'Whether to buy or lease something big => whether to buy or lease: [what]', 'Which of two options to pick => which of two options to pick: [option A] or [option B]', 'How to fix a problem at work => how to fix a problem at work: [the problem]', 'How to handle a hard conversation => how to handle a hard conversation with [who]', 'How to spend or save money => how to spend or save money: [amount and purpose]'] },
       title: 'Help me decide or solve a problem', short: 'Decide or solve',
       role: 'a calm, practical advisor who gives a clear recommendation and explains the trade-offs',
       goal: 'Help me with a decision or problem: [describe it in one sentence].',
@@ -113,7 +113,7 @@
       ]
     },
     {
-      id: 'plan', fill: { q: 'In one sentence, what is the goal?', label: 'The goal', hint: 'For example: launch my online store by March 1', options: ['Get fit or healthier', 'Learn a new skill => learn a new skill: [which skill]', 'Launch a project or product => launch [the project] by [date]', 'Find a new job', 'Move to a new home', 'Organize an event => organize [the event] on [date]'] },
+      id: 'plan', fill: { q: 'What is the goal?', label: 'The goal', hint: 'For example: launch my online store by March 1', options: ['Get fit or healthier', 'Learn a new skill => learn a new skill: [which skill]', 'Launch a project or product => launch [the project] by [date]', 'Find a new job', 'Move to a new home', 'Organize an event => organize [the event] on [date]'] },
       title: 'Make a step-by-step plan', short: 'Make a plan',
       role: 'a practical project planner who turns goals into concrete, doable steps',
       goal: 'Make a step-by-step plan for this goal: [the goal].',
@@ -274,7 +274,7 @@
       ]
     },
     {
-      id: 'website', fill: { q: 'In one sentence, what is the website for?', label: 'The website', hint: 'For example: a portfolio for my wedding photography', options: ['A portfolio of my work', 'A small business site', 'An online store', 'A personal blog', 'A landing page for one product => a landing page for one product: [the product]', 'An event or wedding site'] },
+      id: 'website', fill: { q: 'What is the website for?', label: 'The website', hint: 'For example: a portfolio for my wedding photography', options: ['A portfolio of my work', 'A small business site', 'An online store', 'A personal blog', 'A landing page for one product => a landing page for one product: [the product]', 'An event or wedding site'] },
       title: 'Build a website', short: 'Build a website',
       role: 'an experienced web designer and front-end developer',
       goal: 'Build a website for me: [what it is for].',
@@ -313,7 +313,7 @@
       ]
     },
     {
-      id: 'business', fill: { q: 'In one sentence, what is the business?', label: 'The business', hint: 'For example: mobile dog grooming in Austin', options: ['A local service business => a local service business: [what and where]', 'An online store', 'Freelance or consulting work', 'A food or drink business', 'An app or software product', 'A side hustle alongside my job'] },
+      id: 'business', fill: { q: 'What kind of business is it?', label: 'The business', hint: 'For example: mobile dog grooming in Austin', options: ['A local service business => a local service business: [what and where]', 'An online store', 'Freelance or consulting work', 'A food or drink business', 'An app or software product', 'A side hustle alongside my job'] },
       title: 'Start or grow a business', short: 'Business plan',
       role: 'a seasoned small-business advisor',
       goal: 'Help me plan my business: [one sentence on the business].',
@@ -332,7 +332,7 @@
       ]
     },
     {
-      id: 'other', fill: { q: 'In one sentence, what do you want the AI to do?', label: 'The task', hint: 'For example: write a toast for my sister\'s wedding', options: ['Write a speech or toast', 'Prepare for an interview or meeting', 'Learn a language', 'Write a story or poem', 'Make a study guide', 'Give feedback on my idea => feedback on my idea: [the idea]'] },
+      id: 'other', fill: { q: 'What do you want the AI to do?', label: 'The task', hint: 'For example: write a toast for my sister\'s wedding', options: ['Write a speech or toast', 'Prepare for an interview or meeting', 'Learn a language', 'Write a story or poem', 'Make a study guide', 'Give feedback on my idea => feedback on my idea: [the idea]'] },
       title: 'Something else', short: 'Something else', custom: true,
       role: 'a skilled expert in whatever this task needs',
       goal: 'Help me with this: [describe what you want].',
