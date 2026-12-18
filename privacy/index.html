@@ -42,12 +42,12 @@
     </section>
 
     <section class="card">
-      <h2>1. Zero-Backend Public Utilities</h2>
+      <h2>1. Public Utilities &amp; Prompt Builder</h2>
       <p>
         Public calculators and checklists under <code>/tools/</code> (including the <a href="../tools/repair-triage/">Repair-Workshop Triage Calculator</a>) run entirely inside your web browser using client-side JavaScript. Numbers, staffing scenarios, and checklist states you enter are processed locally on your device and are not transmitted to or stored on SchafferAI servers.
       </p>
       <p>
-        Where convenience preferences (such as checklist progress or interface settings) are saved locally, they stay strictly within your browser's local storage and can be cleared at any time through your browser settings.
+        On the homepage <strong>Prompt Builder</strong>, starter prompt popularity counts are stored locally in your browser's <code>localStorage</code> and may also increment an anonymous aggregate counter on SchafferAI so the most popular starters appear first. When live Gemini prompt refinement is enabled, your current draft prompt and recent multiple-choice selections are sent transiently to our server-side Gemini API proxy (with model storage disabled) solely to generate your updated prompt and next question, and are not saved to a user profile. Please avoid entering passwords or sensitive personal information into prompt inputs.
       </p>
     </section>
 

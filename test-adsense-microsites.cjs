@@ -16,7 +16,8 @@ const PUBLIC_PAGES = [
   'tools/repair-triage/index.html',
   'about/index.html',
   'contact/index.html',
-  'privacy/index.html'
+  'privacy/index.html',
+  'terms/index.html'
 ];
 
 function read(relPath) {

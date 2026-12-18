@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "schafferai-prompt-builder-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "GEMINI_MODEL": "gemini-4-hydrogen",
+    "ALLOWED_ORIGINS": "https://schafferai.com,https://www.schafferai.com"
+  }
+  // Optional KV binding for persistent global starter popularity counts:
+  // "kv_namespaces": [
+  //   { "binding": "PROMPT_STATS", "id": "<replace-with-kv-namespace-id>" }
+  // ]
+  //
+  // Secrets MUST be set via `wrangler secret put` under the c@schafferai.com Cloudflare account:
+  // - GEMINI_API_KEY (from Google AI Studio; never commit secrets)
+}

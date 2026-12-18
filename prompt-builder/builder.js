@@ -1,7 +1,14 @@
 /*
- * SchafferAI Prompt Builder: turns multiple-choice answers into a full prompt.
- * Runs entirely in the browser. Nothing is sent anywhere; no tracking, no storage.
- * The pure functions at the top are exported for node tests.
+ * SchafferAI Prompt Builder — Infinite Exploratory Prompt Engine & Light Glass UI
+ *
+ * Architecture:
+ *  - Step 0: Popular starter grid sorted dynamically by click counts (localStorage + backend API).
+ *  - Step 1..∞: Sticky Live Prompt Card + 1 novel multiple-choice question at a time (no Finish state).
+ *  - Calls Gemini backend Worker (/api/refine) with masterPrompt + compressed rolling summary
+ *    (last 10 turns) + latestSelection, returning strict JSON { updatedPrompt, nextQuestion }.
+ *  - Seamlessly falls back to a cohesive local rewrite & infinite question engine if the backend
+ *    is unreachable or not yet configured, so schafferai.com always works with zero friction.
+ *  - Appends the Zero Follow-Up Execution Directive automatically on copy.
  */
 (function (root, factory) {
   'use strict';
@@ -10,336 +17,857 @@
   else {
     root.PromptBuilder = api;
     if (typeof document !== 'undefined') {
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { api.mount(document, root.PROMPT_LIBRARY); });
-      else api.mount(document, root.PROMPT_LIBRARY);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          api.mount(document, root.PROMPT_LIBRARY);
+        });
+      } else {
+        api.mount(document, root.PROMPT_LIBRARY);
+      }
     }
   }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  var UNSURE = 'unsure';
+  var GEMINI_APP_URL = 'https://gemini.google.com/app';
+  var DEFAULT_API_BASE = 'https://prompt-api.schafferai.com';
+  var STORAGE_KEY_CLICKS = 'schafferai_pb_starter_clicks_v1';
+  var MAX_RECENT_TURNS = 10;
+  var REFINE_TIMEOUT_MS = 12000;
 
-  var START_TEXT = {
-    'questions-first': 'Before you start, ask me any remaining questions you need to do this well. Ask one at a time, give me answer choices where you can, and wait for my reply before moving on.',
-    'draft-first': 'Give me a quick first draft based on what I have told you, then ask me the three questions that would improve it most.',
-    'options-first': 'Start by showing me two or three clearly different directions in a few lines each. Let me pick one before you go into detail.'
-  };
+  var EXECUTION_DIRECTIVE =
+    'Execution directive: You have all needed context. Do not ask follow-up or clarifying questions. Immediately deliver the complete, ready-to-use final output. For any minor unspecified details, insert sensible defaults in [brackets] so I can edit inline.';
 
-  function optText(opt) { return opt.t || opt.l; }
-
-  /* Every question in order: the task's own questions, then "how to begin". */
-  function questionsFor(task, library) {
-    return task.questions.concat([library.startQuestion]);
+  function cleanText(raw) {
+    return String(raw || '').replace(/\s+/g, ' ').trim();
   }
 
-  /* Normalise one stored answer to { known: [texts], unsure: bool } */
-  function readAnswer(question, value) {
-    var out = { known: [], unsure: false, answered: false };
-    if (value === undefined || value === null) return out;
-    var list = Array.isArray(value) ? value : [value];
-    if (!list.length) return out;
-    out.answered = true;
-    list.forEach(function (v) {
-      if (v === UNSURE) out.unsure = true;
-      else if (question.options[v]) out.known.push(optText(question.options[v]));
+  function formatCopiedPrompt(masterPrompt, directive) {
+    var base = String(masterPrompt || '').trim();
+    var exec = directive || EXECUTION_DIRECTIVE;
+    if (!base) return exec;
+    if (base.indexOf('Execution directive:') !== -1) return base;
+    return base + '\n\n' + exec;
+  }
+
+  function sortStartersByPopularity(starters, counts) {
+    counts = counts || {};
+    return (starters || [])
+      .map(function (starter, idx) {
+        var clicks = Number(counts[starter.id]);
+        var score = (Number.isFinite(clicks) && clicks > 0 ? clicks : 0) * 1000 + (Number(starter.defaultWeight) || 0);
+        return { starter: starter, score: score, clicks: Number.isFinite(clicks) && clicks > 0 ? Math.floor(clicks) : 0, idx: idx };
+      })
+      .sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.idx - b.idx;
+      })
+      .map(function (entry) {
+        return Object.assign({}, entry.starter, { clickCount: entry.clicks });
+      });
+  }
+
+  function compressHistoryForApi(history) {
+    var list = Array.isArray(history) ? history : [];
+    var recent = list.slice(-MAX_RECENT_TURNS).map(function (item) {
+      return {
+        turn: item.turn,
+        question: item.question,
+        choice: item.choice
+      };
+    });
+    var older = list.length > MAX_RECENT_TURNS ? list.slice(0, list.length - MAX_RECENT_TURNS) : [];
+    var historySummary = older.length
+      ? 'Earlier decisions (turns 1-' + older.length + '): ' +
+        older
+          .map(function (item) {
+            return item.choice;
+          })
+          .join('; ')
+          .slice(0, 1200)
+      : '';
+    return { historySummary: historySummary, recentChoices: recent };
+  }
+
+  function buildStarterInitialPrompt(starter) {
+    return [
+      'Act as ' + starter.role + '.',
+      '',
+      'Goal: ' + starter.objective + '.',
+      '',
+      'Requirements & Guardrails: ' + starter.guardrails,
+      '',
+      'Output Format: ' + starter.deliverable
+    ].join('\n');
+  }
+
+  function buildCustomStarter(customGoal) {
+    var goal = cleanText(customGoal);
+    return {
+      id: 'custom-goal',
+      title: 'Custom Goal',
+      description: goal,
+      role: 'a top-tier domain specialist and clear communicator focused on immediate, practical execution',
+      objective: 'Deliver a complete, ready-to-use solution for: ' + goal,
+      deliverable: 'Deliver the complete finished artifact cleanly structured so it can be used immediately with minimal edits.',
+      guardrails: 'Be specific, skip filler, make practical decisions up front, and mark any minor user-specific details in [brackets].',
+      firstQuestion: {
+        dimension: 'audience',
+        question: 'Who is the primary audience or end-user for this output?',
+        options: [
+          'Executive or decision-maker who wants crisp bottom-line value',
+          'Customers or external audience expecting polished, persuasive clarity',
+          'Technical or practitioner team needing concrete, actionable detail',
+          'Just me—optimize for clarity, speed, and practical execution'
+        ]
+      },
+      questions: []
+    };
+  }
+
+  // Cohesive local prompt rewrite & infinite question generator (fallback when backend is unavailable)
+  function synthesizeCohesivePrompt(starter, decisions, customPivot) {
+    var objective = customPivot ? customPivot : starter.objective;
+    var lines = [];
+    lines.push('Act as ' + starter.role + '.');
+    lines.push('');
+    lines.push('Goal: ' + objective + (/[.!?]$/.test(objective) ? '' : '.'));
+
+    var decisionKeys = Object.keys(decisions || {});
+    if (decisionKeys.length) {
+      lines.push('');
+      lines.push('Direction & Specifications:');
+      decisionKeys.forEach(function (dim) {
+        var item = decisions[dim];
+        if (!item || !item.choice) return;
+        lines.push('- ' + item.label + ': ' + item.choice + (/[.!?]$/.test(item.choice) ? '' : '.'));
+      });
+    }
+
+    lines.push('');
+    lines.push('Quality Standards: ' + starter.guardrails);
+    lines.push('');
+    lines.push('Deliverable: ' + starter.deliverable);
+    return lines.join('\n');
+  }
+
+  var DEEP_CYCLE_LENSES = [
+    function (cycle) {
+      return {
+        dimension: 'deep-precision-' + cycle,
+        question: 'Which detail would elevate this draft from good to unmistakably sharp?',
+        options: [
+          'Tighten the opening so the core payoff hits in the first 15 seconds',
+          'Add concrete numbers, criteria, or measurable thresholds [with defaults]',
+          'Strip out any generic advice and replace it with tactical specifics',
+          'Strengthen the closing transition into an undeniable next action'
+        ]
+      };
+    },
+    function (cycle) {
+      return {
+        dimension: 'deep-perspective-' + cycle,
+        question: 'From what secondary perspective should we stress-test the prompt?',
+        options: [
+          'A busy skeptic skimming on a phone with 30 seconds of patience',
+          'A detail-oriented reviewer looking for logical gaps or hidden risks',
+          'A budget-conscious approver weighing ROI and downside protection',
+          'A first-time collaborator who needs zero ambiguity to execute'
+        ]
+      };
+    },
+    function (cycle) {
+      return {
+        dimension: 'deep-format-' + cycle,
+        question: 'How would you like to refine the pacing and polish even further?',
+        options: [
+          'Compress length by 30% while keeping every substantive point',
+          'Expand the highest-impact section with step-by-step tactical nuance',
+          'Add a quick-reference summary block at the top for instant scanning',
+          'Generate two distinct stylistic takes so I can pick the strongest'
+        ]
+      };
+    },
+    function (cycle) {
+      return {
+        dimension: 'deep-edge-' + cycle,
+        question: 'What real-world constraint or edge case hasn\'t been baked in yet?',
+        options: [
+          'Strict time pressure—prioritize what ships fastest today',
+          'High sensitivity—keep wording diplomatic, accurate, and low-risk',
+          'Cross-functional alignment—make responsibilities and handoffs crystal clear',
+          'Long-term durability—design it to stay relevant beyond this week'
+        ]
+      };
+    }
+  ];
+
+  function labelForDimension(dim) {
+    var map = {
+      scenario: 'Core outcome',
+      audience: 'Audience',
+      tone: 'Tone & voice',
+      objection: 'Objection handling',
+      structure: 'Structure',
+      cta: 'Call to action',
+      horizon: 'Time horizon',
+      resources: 'Constraints',
+      risk: 'Risk mitigation',
+      format: 'Format',
+      metrics: 'Success metrics',
+      voice: 'Editorial voice',
+      hook: 'Opening hook',
+      proof: 'Supporting substance',
+      length: 'Length & pacing',
+      worktype: 'Engineering task',
+      priority: 'Engineering priority',
+      environment: 'Target runtime',
+      verification: 'Verification',
+      edgecases: 'Edge-case hardening',
+      purpose: 'Research objective',
+      depth: 'Depth & expertise',
+      angle: 'Analytical lens',
+      goal: 'Strategic challenge',
+      advantage: 'Core leverage',
+      appetite: 'Risk appetite',
+      stressTest: 'Strategic stress test',
+      'edge-cases': 'Guardrails',
+      examples: 'Examples',
+      formatting: 'Visual formatting',
+      skepticism: 'Skepticism addressed',
+      brevity: 'Depth balance',
+      'review-bar': 'Quality bar',
+      handoff: 'Finishing touch',
+      custom: 'Custom direction'
+    };
+    if (map[dim]) return map[dim];
+    if (dim && dim.indexOf('deep-precision') === 0) return 'Sharpness focus';
+    if (dim && dim.indexOf('deep-perspective') === 0) return 'Stress-test lens';
+    if (dim && dim.indexOf('deep-format') === 0) return 'Pacing polish';
+    if (dim && dim.indexOf('deep-edge') === 0) return 'Real-world constraint';
+    return 'Refinement';
+  }
+
+  function looksLikeGoalPivot(text) {
+    return /\b(instead|switch to|change (?:this |the goal |it )?to|actually (?:make|write|build|do)|pivot to|forget that)\b/i.test(
+      String(text || '')
+    );
+  }
+
+  function pickNextLocalQuestion(starter, askedSet, turnNumber, library) {
+    var pool = [];
+    if (starter && Array.isArray(starter.questions)) pool = pool.concat(starter.questions);
+    if (library && Array.isArray(library.universalQuestions)) pool = pool.concat(library.universalQuestions);
+
+    for (var i = 0; i < pool.length; i++) {
+      var q = pool[i];
+      if (!askedSet[q.question]) {
+        return { dimension: q.dimension, question: q.question, options: q.options.slice() };
+      }
+    }
+
+    var cycleIdx = Math.max(0, turnNumber - pool.length);
+    var gen = DEEP_CYCLE_LENSES[cycleIdx % DEEP_CYCLE_LENSES.length];
+    var candidate = gen(Math.floor(cycleIdx / DEEP_CYCLE_LENSES.length) + 1);
+    if (askedSet[candidate.question]) {
+      candidate.question = candidate.question + ' (Round ' + turnNumber + ')';
+    }
+    return candidate;
+  }
+
+  function refineLocally(sessionState, latestSelection, isCustom, library) {
+    var selection = cleanText(latestSelection);
+    var decisions = Object.assign({}, sessionState.decisions || {});
+    var customPivot = sessionState.customPivot || '';
+    var currentDim = (sessionState.currentQuestion && sessionState.currentQuestion.dimension) || 'refinement-' + sessionState.turnNumber;
+
+    if (isCustom && looksLikeGoalPivot(selection)) {
+      // Cleanly rewrite objective and clear stale conflicting decisions on a full goal pivot
+      customPivot = selection.replace(/^(?:actually,?\s*|instead,?\s*|switch to\s*|pivot to\s*|change (?:this |the goal |it )?to\s*)+/i, '');
+      customPivot = customPivot.charAt(0).toUpperCase() + customPivot.slice(1);
+      decisions = {};
+    } else {
+      var dimKey = isCustom ? 'custom-' + sessionState.turnNumber : currentDim;
+      decisions[dimKey] = {
+        label: isCustom ? 'Specific direction' : labelForDimension(currentDim),
+        choice: selection
+      };
+    }
+
+    var askedSet = Object.assign({}, sessionState.askedQuestions || {});
+    if (sessionState.currentQuestion && sessionState.currentQuestion.question) {
+      askedSet[sessionState.currentQuestion.question] = true;
+    }
+
+    var updatedPrompt = synthesizeCohesivePrompt(sessionState.starter, decisions, customPivot);
+    var nextQuestion = pickNextLocalQuestion(sessionState.starter, askedSet, sessionState.turnNumber + 1, library);
+
+    return {
+      updatedPrompt: updatedPrompt,
+      nextQuestion: nextQuestion,
+      decisions: decisions,
+      customPivot: customPivot,
+      askedQuestions: askedSet,
+      source: 'local'
+    };
+  }
+
+  async function requestRefinement(apiBase, payload, fetchImpl) {
+    var fetcher = fetchImpl || (typeof fetch === 'function' ? fetch : null);
+    if (!fetcher || !apiBase) throw new Error('API_UNAVAILABLE');
+
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller
+      ? setTimeout(function () {
+          controller.abort();
+        }, REFINE_TIMEOUT_MS)
+      : null;
+
+    try {
+      var res = await fetcher(apiBase.replace(/\/+$/, '') + '/api/refine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) throw new Error('HTTP_' + res.status);
+      var data = await res.json();
+      if (
+        !data ||
+        typeof data.updatedPrompt !== 'string' ||
+        !data.updatedPrompt.trim() ||
+        !data.nextQuestion ||
+        typeof data.nextQuestion.question !== 'string' ||
+        !Array.isArray(data.nextQuestion.options) ||
+        data.nextQuestion.options.length < 3
+      ) {
+        throw new Error('INVALID_RESPONSE_SCHEMA');
+      }
+      return {
+        updatedPrompt: data.updatedPrompt.trim(),
+        nextQuestion: {
+          dimension: 'gemini-turn-' + (payload.turnNumber || 1),
+          question: data.nextQuestion.question.trim(),
+          options: data.nextQuestion.options.slice(0, 5).map(cleanText).filter(Boolean)
+        },
+        source: 'gemini',
+        model: data.model || 'gemini-4-hydrogen'
+      };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /* ---------------- Storage & Popularity Helpers ---------------- */
+  function readLocalClicks() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      var raw = localStorage.getItem(STORAGE_KEY_CLICKS);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeLocalClicks(counts) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(STORAGE_KEY_CLICKS, JSON.stringify(counts));
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }
+
+  function mergeCounts(localCounts, remoteCounts) {
+    var out = Object.assign({}, localCounts || {});
+    Object.keys(remoteCounts || {}).forEach(function (k) {
+      var remoteVal = Number(remoteCounts[k]) || 0;
+      var localVal = Number(out[k]) || 0;
+      out[k] = Math.max(localVal, remoteVal);
     });
     return out;
   }
 
-  function joinList(items) {
-    if (items.length <= 1) return items.join('');
-    if (items.length === 2) return items[0] + ' and ' + items[1];
-    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
-  }
-
-  function upperFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-  function lowerFirst(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
-
-  /*
-   * Build the prompt as sections. Each section: { key, heading, lines, why }.
-   * answers: { [questionId]: optionIndex | 'unsure' | [indexes...] }
-   * extra: free text the visitor typed (optional)
-   */
-  function buildSections(task, library, answers, extra) {
-    answers = answers || {};
-    var sections = [];
-    sections.push({ key: 'role', heading: '', lines: ['You are ' + task.role + '.'],
-      why: 'Naming an expert role sets the depth and vocabulary of the answer.' });
-    sections.push({ key: 'goal', heading: 'My goal', lines: [task.goal],
-      why: 'A plain statement of the goal keeps every later step pointed at it.' });
-
-    var known = [], unsure = [], whyKnown = [];
-    task.questions.forEach(function (q) {
-      var a = readAnswer(q, answers[q.id]);
-      if (a.known.length) {
-        known.push(q.label + ': ' + upperFirst(joinList(a.known.map(function (t, i) { return i ? lowerFirst(t) : t; }))) + (/[.!?]$/.test(a.known[a.known.length - 1]) ? '' : '.'));
-        whyKnown.push(q.why);
+  /* ---------------- Clipboard Helper (Modern Web Guidance) ---------------- */
+  function legacyCopy(doc, text) {
+    var previousFocus = doc.activeElement;
+    var field = doc.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0;';
+    doc.body.appendChild(field);
+    field.select();
+    try {
+      return doc.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        try {
+          previousFocus.focus({ preventScroll: true });
+        } catch {
+          previousFocus.focus();
+        }
       }
-      if (a.unsure) unsure.push(q.label);
-    });
-    if (known.length) sections.push({ key: 'known', heading: "What I've decided", lines: known,
-      why: 'Each answer replaces a guess the AI would otherwise make for you.' });
-    if (unsure.length) sections.push({ key: 'unsure', heading: "What I'm not sure about yet",
-      lines: ['For each of these, recommend an option for my situation and say why in a sentence:'].concat(unsure.map(function (u) { return '- ' + u; })),
-      why: '"Not sure" is useful information. It asks the AI to advise you instead of silently choosing.' });
-
-    var start = readAnswer(library.startQuestion, answers[library.startQuestion.id]);
-    var startKey = start.answered && !start.unsure ? library.startQuestion.options[answers[library.startQuestion.id]].t : 'questions-first';
-    var how = [START_TEXT[startKey] || START_TEXT['questions-first'],
-      'If anything I have said conflicts, is unrealistic or is missing, tell me plainly instead of guessing.',
-      'Keep your language plain and tell me when you are unsure of a fact.'];
-    sections.push({ key: 'how', heading: 'How to work with me', lines: how.map(function (l) { return '- ' + l; }),
-      why: 'Telling the AI how to proceed stops it from rushing to a long answer built on guesses.' });
-
-    sections.push({ key: 'avoid', heading: 'Avoid these common mistakes', lines: task.pitfalls.map(function (p) { return '- ' + p; }),
-      why: 'These are the ways AI usually gets this task wrong. Naming them up front prevents most of them.' });
-    sections.push({ key: 'deliver', heading: 'What to give me', lines: [task.deliverable],
-      why: 'A defined output means you get something usable instead of a wall of text.' });
-
-    var note = (extra || '').trim();
-    if (note) sections.push({ key: 'extra', heading: 'Anything else you should know', lines: [note],
-      why: 'Your own words fill whatever the multiple choice could not.' });
-    return sections;
+    }
   }
 
-  function sectionsToText(sections) {
-    return sections.map(function (s) {
-      return (s.heading ? s.heading + ':\n' : '') + s.lines.join('\n');
-    }).join('\n\n');
+  async function copyToClipboard(doc, text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return legacyCopy(doc, text);
+      }
+    }
+    return legacyCopy(doc, text);
   }
 
-  function buildPrompt(task, library, answers, extra) {
-    return sectionsToText(buildSections(task, library, answers, extra));
-  }
-
-  function wordCount(text) { var m = String(text).match(/\S+/g); return m ? m.length : 0; }
-
-  /* Links that open an AI with the prompt, where the AI supports it. */
-  var MAX_URL_PROMPT = 6000;
-  function aiLinks(prompt) {
-    var enc = encodeURIComponent(prompt);
-    var fits = enc.length <= MAX_URL_PROMPT;
-    return [
-      { id: 'claude', name: 'Claude', url: fits ? 'https://claude.ai/new?q=' + enc : 'https://claude.ai/new', prefilled: fits },
-      { id: 'chatgpt', name: 'ChatGPT', url: fits ? 'https://chatgpt.com/?q=' + enc : 'https://chatgpt.com/', prefilled: fits },
-      { id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com/app', prefilled: false }
-    ];
-  }
-
-  /* ---------------- Browser UI ---------------- */
-
+  /* ---------------- DOM Helper ---------------- */
   function el(doc, tag, attrs, children) {
-    var n = doc.createElement(tag);
-    if (attrs) Object.keys(attrs).forEach(function (k) {
-      if (k === 'text') n.textContent = attrs[k];
-      else if (k === 'class') n.className = attrs[k];
-      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
-      else n.setAttribute(k, attrs[k]);
+    var node = doc.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        if (key === 'text') node.textContent = attrs[key];
+        else if (key === 'class') node.className = attrs[key];
+        else if (key.slice(0, 2) === 'on') node.addEventListener(key.slice(2), attrs[key]);
+        else if (attrs[key] !== undefined && attrs[key] !== null) node.setAttribute(key, String(attrs[key]));
+      });
+    }
+    (children || []).forEach(function (child) {
+      if (child) node.appendChild(child);
     });
-    (children || []).forEach(function (c) { if (c) n.appendChild(c); });
-    return n;
+    return node;
   }
 
+  function resolveApiBase(doc) {
+    if (typeof window !== 'undefined' && typeof window.PROMPT_BUILDER_API === 'string') {
+      return window.PROMPT_BUILDER_API.trim();
+    }
+    var meta = doc && doc.querySelector ? doc.querySelector('meta[name="prompt-builder-api"]') : null;
+    if (meta && meta.getAttribute('content') !== null) {
+      return meta.getAttribute('content').trim();
+    }
+    return DEFAULT_API_BASE;
+  }
+
+  /* ---------------- Browser Mount ---------------- */
   function mount(doc, library) {
     var app = doc.getElementById('pb-app');
-    if (!app || !library) return;
-    var state = { task: null, step: 0, answers: {}, extra: '', showWhy: false, lastLen: 0 };
-    var picker = doc.getElementById('pb-picker');
+    if (!app || !library || !Array.isArray(library.starters)) return;
+
+    var apiBase = resolveApiBase(doc);
+    var introSection = doc.getElementById('pb-intro');
+    var starterCard = doc.getElementById('pb-starter-screen');
+    var starterGrid = doc.getElementById('pb-starter-grid');
+    var starterCustomForm = doc.getElementById('pb-starter-custom-form');
+    var starterCustomInput = doc.getElementById('pb-starter-custom-input');
+
     var flow = doc.getElementById('pb-flow');
-    var qBox = doc.getElementById('pb-question');
-    var preview = doc.getElementById('pb-preview');
-    var meter = doc.getElementById('pb-meter');
-    var status = doc.getElementById('pb-status');
-    var whyToggle = doc.getElementById('pb-why-toggle');
+    var promptPreview = doc.getElementById('pb-prompt-text');
+    var stepBadge = doc.getElementById('pb-step-indicator');
+    var undoBtn = doc.getElementById('pb-undo');
+    var resetBtn = doc.getElementById('pb-reset');
+    var copyGeminiBtn = doc.getElementById('pb-copy-gemini');
+    var toastEl = doc.getElementById('pb-toast');
 
-    function announce(msg) { if (status) { status.textContent = ''; setTimeout(function () { status.textContent = msg; }, 30); } }
+    var questionHeading = doc.getElementById('pb-question-title');
+    var questionBody = doc.getElementById('pb-options-container');
+    var customForm = doc.getElementById('pb-custom-form');
+    var customInput = doc.getElementById('pb-custom-input');
+    var customSubmit = doc.getElementById('pb-custom-submit');
+    var trailEl = doc.getElementById('pb-trail');
 
-    var grid = doc.getElementById('pb-task-grid') || picker;
-    var log = doc.getElementById('pb-log');
+    var state = {
+      step: 0, // 0 = starter screen, >= 1 = infinite refinement loop
+      turnNumber: 0,
+      starter: null,
+      masterPrompt: '',
+      currentQuestion: null,
+      history: [],
+      decisions: {},
+      customPivot: '',
+      askedQuestions: {},
+      undoStack: [],
+      isLoading: false,
+      localClicks: readLocalClicks(),
+      remoteClicks: {},
+      requestSeq: 0
+    };
 
-    function renderPicker() {
-      grid.innerHTML = '';
-      library.tasks.forEach(function (t) {
-        grid.appendChild(el(doc, 'button', { type: 'button', class: 'pb-task', 'data-task': t.id, onclick: function () { start(t.id); } }, [
-          el(doc, 'span', { class: 'pb-task-title', text: t.title }),
-          el(doc, 'span', { class: 'pb-task-naive', text: 'Instead of "' + t.naive + '"' }),
-          el(doc, 'span', { class: 'pb-task-blurb', text: t.blurb })
-        ]));
+    var toastTimer = null;
+    var lastToastMsg = '';
+
+    function showToast(message, isError) {
+      if (!toastEl) return;
+      clearTimeout(toastTimer);
+      var msg = message;
+      // VoiceOver repeat-announcement fix per Modern Web Guidance
+      if (msg === lastToastMsg) msg += '\u00A0';
+      lastToastMsg = msg;
+
+      toastEl.classList.remove('is-visible', 'is-error');
+      toastEl.textContent = '';
+      if (isError) toastEl.classList.add('is-error');
+
+      requestAnimationFrame(function () {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
       });
+
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove('is-visible', 'is-error');
+        toastEl.textContent = '';
+      }, 2200);
     }
 
-    function start(id) {
-      state.task = library.tasks.filter(function (t) { return t.id === id; })[0];
-      state.step = 0; state.answers = {}; state.extra = ''; state.lastLen = 0; state.secText = null;
-      picker.hidden = true; flow.hidden = false;
-      doc.getElementById('pb-task-name').textContent = state.task.title;
-      render();
-      var h = qBox.querySelector('h3'); if (h) h.focus();
-    }
+    function renderStarterGrid() {
+      if (!starterGrid) return;
+      var combined = mergeCounts(state.localClicks, state.remoteClicks);
+      var sorted = sortStartersByPopularity(library.starters, combined);
+      starterGrid.innerHTML = '';
 
-    function reset() {
-      state.task = null; flow.hidden = true; picker.hidden = false;
-      var first = picker.querySelector('button'); if (first) first.focus();
-    }
-
-    function currentQuestions() { return questionsFor(state.task, library); }
-
-    function choose(q, value) {
-      if (q.multi) {
-        var cur = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
-        if (value === UNSURE) cur = cur.indexOf(UNSURE) >= 0 ? [] : [UNSURE];
-        else {
-          cur = cur.filter(function (v) { return v !== UNSURE; });
-          var i = cur.indexOf(value);
-          if (i >= 0) cur.splice(i, 1); else cur.push(value);
+      sorted.forEach(function (starter, idx) {
+        var topChildren = [el(doc, 'span', { class: 'pb-starter-title', text: starter.title })];
+        if (idx === 0) {
+          topChildren.push(el(doc, 'span', { class: 'pb-starter-tag', text: 'Most popular' }));
         }
-        state.answers[q.id] = cur;
-        render();
-      } else {
-        state.answers[q.id] = value;
-        state.step += 1;
-        render();
-        var h = qBox.querySelector('h3'); if (h) h.focus();
-      }
-    }
-
-    function answerLabel(q, v) {
-      if (v === undefined || (Array.isArray(v) && !v.length)) return 'Skipped';
-      var one = function (x) { return x === UNSURE ? "I'm not sure" : (q.options[x] ? q.options[x].l : ''); };
-      return Array.isArray(v) ? v.map(one).join(', ') : one(v);
-    }
-
-    // The chat history: each earlier question and the answer given. Tap an answer to change it.
-    function renderLog(qs) {
-      if (!log) return;
-      log.innerHTML = '';
-      qs.slice(0, Math.min(state.step, qs.length)).forEach(function (q, i) {
-        log.appendChild(el(doc, 'p', { class: 'pb-bubble pb-bot', text: q.q }));
-        log.appendChild(el(doc, 'button', {
-          type: 'button', class: 'pb-bubble pb-you pb-log-edit', title: 'Change this answer',
-          'aria-label': 'Change your answer to: ' + q.q,
-          onclick: function () { state.step = i; render(); var h = qBox.querySelector('h3'); if (h) h.focus(); },
-          text: answerLabel(q, state.answers[q.id])
-        }));
+        starterGrid.appendChild(
+          el(
+            doc,
+            'button',
+            {
+              type: 'button',
+              class: 'pb-starter-btn',
+              'data-starter-id': starter.id,
+              onclick: function () {
+                selectStarter(starter);
+              }
+            },
+            [
+              el(doc, 'span', { class: 'pb-starter-top' }, topChildren),
+              el(doc, 'span', { class: 'pb-starter-desc', text: starter.description })
+            ]
+          )
+        );
       });
-      if (state.step > qs.length && state.extra.trim()) {
-        log.appendChild(el(doc, 'p', { class: 'pb-bubble pb-bot', text: 'Anything else the AI should know?' }));
-        log.appendChild(el(doc, 'p', { class: 'pb-bubble pb-you', text: state.extra.trim() }));
-      }
-      log.scrollTop = log.scrollHeight;
     }
 
-    function bot(node) { return el(doc, 'div', { class: 'pb-bubble pb-bot' }, [node]); }
+    function trackStarterClick(starterId) {
+      if (!starterId || starterId === 'custom-goal') return;
+      state.localClicks[starterId] = (Number(state.localClicks[starterId]) || 0) + 1;
+      writeLocalClicks(state.localClicks);
 
-    function renderQuestion() {
-      var qs = currentQuestions();
-      renderLog(qs);
-      var total = qs.length + 1; // + final "anything else" step
-      qBox.innerHTML = '';
-      var bar = doc.getElementById('pb-progress');
-      bar.style.width = Math.round(Math.min(state.step, total) / total * 100) + '%';
-      doc.getElementById('pb-step').textContent = state.step < total ? 'Question ' + (state.step + 1) + ' of ' + total : 'Done';
+      if (apiBase && typeof fetch === 'function') {
+        fetch(apiBase.replace(/\/+$/, '') + '/api/starters/click', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ starterId: starterId })
+        })
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
+          .then(function (data) {
+            if (data && data.counts) state.remoteClicks = data.counts;
+          })
+          .catch(function () {
+            // Silently ignore network errors; localStorage fallback already persisted
+          });
+      }
+    }
 
-      if (state.step < qs.length) {
-        var q = qs[state.step];
-        var selected = state.answers[q.id];
-        var isSel = function (v) { return Array.isArray(selected) ? selected.indexOf(v) >= 0 : selected === v; };
-        var opts = q.options.map(function (o, i) { return { label: o.l, value: i }; });
-        if (q.id !== library.startQuestion.id) opts.push({ label: "I'm not sure", value: UNSURE, unsure: true });
-        qBox.appendChild(bot(el(doc, 'h3', { tabindex: '-1', text: q.q })));
-        if (q.multi) qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Pick all that apply, then press Next.' }));
-        var list = el(doc, 'div', { class: 'pb-options', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.q });
-        opts.forEach(function (o) {
-          list.appendChild(el(doc, 'button', {
-            type: 'button', class: 'pb-option' + (o.unsure ? ' pb-unsure' : '') + (isSel(o.value) ? ' is-selected' : ''),
-            'aria-pressed': isSel(o.value) ? 'true' : 'false',
-            onclick: function () { choose(q, o.value); }, text: o.label
-          }));
+    function loadRemotePopularity() {
+      if (!apiBase || typeof fetch !== 'function') return;
+      fetch(apiBase.replace(/\/+$/, '') + '/api/starters/popularity')
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (data) {
+          if (data && data.counts) {
+            state.remoteClicks = data.counts;
+            if (state.step === 0) renderStarterGrid();
+          }
+        })
+        .catch(function () {
+          // Offline or unconfigured backend — localStorage sorting remains active
         });
-        qBox.appendChild(list);
-        qBox.appendChild(el(doc, 'p', { class: 'pb-why', text: 'Why we ask: ' + q.why }));
-        var nav = el(doc, 'div', { class: 'pb-nav' });
-        if (state.step > 0) nav.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn pb-btn-quiet', text: 'Back', onclick: function () { state.step -= 1; render(); } }));
-        if (q.multi) nav.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn', text: 'Next', onclick: function () { state.step += 1; render(); var h = qBox.querySelector('h3'); if (h) h.focus(); } }));
-        else nav.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn pb-btn-quiet', text: 'Skip', onclick: function () { state.step += 1; render(); } }));
-        qBox.appendChild(nav);
-      } else if (state.step === qs.length) {
-        qBox.appendChild(bot(el(doc, 'h3', { tabindex: '-1', text: 'Anything else the AI should know?' })));
-        qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Optional. A deadline, a name, an example you like, or anything the choices missed. It stays on your device.' }));
-        var ta = el(doc, 'textarea', { id: 'pb-extra', rows: '4', 'aria-label': 'Anything else the AI should know' });
-        ta.value = state.extra;
-        ta.addEventListener('input', function () { state.extra = ta.value; renderPreview(); });
-        qBox.appendChild(ta);
-        var nav2 = el(doc, 'div', { class: 'pb-nav' });
-        nav2.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn pb-btn-quiet', text: 'Back', onclick: function () { state.step -= 1; render(); } }));
-        nav2.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn', text: 'Finish', onclick: function () { state.step += 1; render(); var b = doc.getElementById('pb-copy'); if (b) b.focus(); } }));
-        qBox.appendChild(nav2);
-      } else {
-        qBox.appendChild(bot(el(doc, 'h3', { tabindex: '-1', text: 'Your prompt is ready' })));
-        qBox.appendChild(el(doc, 'p', { class: 'pb-hint', text: 'Copy it from the box above, or open an AI with it. Paste any text in [brackets] before you send.' }));
-        var nav3 = el(doc, 'div', { class: 'pb-nav' });
-        nav3.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn pb-btn-quiet', text: 'Change answers', onclick: function () { state.step = 0; render(); } }));
-        qBox.appendChild(nav3);
+    }
+
+    function snapshotState() {
+      return {
+        turnNumber: state.turnNumber,
+        masterPrompt: state.masterPrompt,
+        currentQuestion: state.currentQuestion
+          ? {
+              dimension: state.currentQuestion.dimension,
+              question: state.currentQuestion.question,
+              options: state.currentQuestion.options.slice()
+            }
+          : null,
+        history: state.history.slice(),
+        decisions: Object.assign({}, state.decisions),
+        customPivot: state.customPivot,
+        askedQuestions: Object.assign({}, state.askedQuestions)
+      };
+    }
+
+    function selectStarter(starter) {
+      trackStarterClick(starter.id);
+      state.step = 1;
+      state.turnNumber = 1;
+      state.starter = starter;
+      state.masterPrompt = buildStarterInitialPrompt(starter);
+      state.currentQuestion = {
+        dimension: starter.firstQuestion.dimension,
+        question: starter.firstQuestion.question,
+        options: starter.firstQuestion.options.slice()
+      };
+      state.history = [];
+      state.decisions = {};
+      state.customPivot = '';
+      state.askedQuestions = {};
+      state.undoStack = [];
+      state.isLoading = false;
+
+      if (introSection) introSection.hidden = true;
+      starterCard.hidden = true;
+      flow.hidden = false;
+      renderFlow(false);
+      if (questionHeading) questionHeading.focus();
+    }
+
+    function resetToStarters() {
+      state.requestSeq += 1;
+      state.step = 0;
+      state.turnNumber = 0;
+      state.starter = null;
+      state.masterPrompt = '';
+      state.currentQuestion = null;
+      state.history = [];
+      state.decisions = {};
+      state.customPivot = '';
+      state.askedQuestions = {};
+      state.undoStack = [];
+      state.isLoading = false;
+
+      flow.hidden = true;
+      starterCard.hidden = false;
+      if (introSection) introSection.hidden = false;
+      renderStarterGrid();
+      if (starterCustomInput) starterCustomInput.value = '';
+      var firstStarter = starterGrid && starterGrid.querySelector('button');
+      if (firstStarter) firstStarter.focus();
+    }
+
+    function undoLastRefinement() {
+      if (!state.undoStack.length) return;
+      state.requestSeq += 1;
+      state.isLoading = false;
+      var prev = state.undoStack.pop();
+      state.turnNumber = prev.turnNumber;
+      state.masterPrompt = prev.masterPrompt;
+      state.currentQuestion = prev.currentQuestion;
+      state.history = prev.history;
+      state.decisions = prev.decisions;
+      state.customPivot = prev.customPivot;
+      state.askedQuestions = prev.askedQuestions;
+      renderFlow(false);
+    }
+
+    async function handleSelection(selectionText, isCustom) {
+      var cleanSelection = cleanText(selectionText);
+      if (!cleanSelection || state.isLoading || !state.starter) return;
+
+      var prevSnapshot = snapshotState();
+      state.undoStack.push(prevSnapshot);
+      if (state.undoStack.length > 50) state.undoStack.shift();
+
+      var seq = ++state.requestSeq;
+      state.isLoading = true;
+      if (customInput) customInput.value = '';
+      renderFlow(false, cleanSelection);
+
+      var compressed = compressHistoryForApi(state.history);
+      var apiPayload = {
+        starterId: state.starter.id,
+        starterTitle: state.starter.title,
+        masterPrompt: state.masterPrompt,
+        historySummary: compressed.historySummary,
+        recentChoices: compressed.recentChoices,
+        latestSelection: cleanSelection,
+        turnNumber: state.turnNumber + 1
+      };
+
+      var result;
+      try {
+        result = await requestRefinement(apiBase, apiPayload);
+      } catch {
+        result = refineLocally(state, cleanSelection, Boolean(isCustom), library);
       }
+
+      if (seq !== state.requestSeq) return; // Superseded by undo or reset
+
+      state.history.push({
+        turn: state.turnNumber,
+        question: (state.currentQuestion && state.currentQuestion.question) || '',
+        choice: cleanSelection
+      });
+      if (result.decisions) state.decisions = result.decisions;
+      if (typeof result.customPivot === 'string') state.customPivot = result.customPivot;
+      if (result.askedQuestions) {
+        state.askedQuestions = result.askedQuestions;
+      } else if (state.currentQuestion && state.currentQuestion.question) {
+        state.askedQuestions[state.currentQuestion.question] = true;
+      }
+
+      state.turnNumber += 1;
+      state.masterPrompt = result.updatedPrompt;
+      state.currentQuestion = result.nextQuestion;
+      state.isLoading = false;
+
+      renderFlow(true);
+      if (questionHeading) questionHeading.focus({ preventScroll: true });
     }
 
-    function renderPreview() {
-      var sections = buildSections(state.task, library, state.answers, state.extra);
-      var text = sectionsToText(sections);
-      preview.innerHTML = '';
-      sections.forEach(function (s) {
-        var block = el(doc, 'div', { class: 'pb-sec pb-sec-' + s.key });
-        if (s.heading) block.appendChild(el(doc, 'p', { class: 'pb-sec-h', text: s.heading + ':' }));
-        s.lines.forEach(function (line) { block.appendChild(el(doc, 'p', { class: 'pb-line', text: line })); });
-        if (state.showWhy) block.appendChild(el(doc, 'p', { class: 'pb-sec-why', text: 'Why it is here: ' + s.why }));
-        preview.appendChild(block);
+    function renderFlow(pulsePrompt, pickedOptionLabel) {
+      if (stepBadge) {
+        stepBadge.textContent = 'Refinement #' + state.turnNumber;
+      }
+      if (undoBtn) {
+        undoBtn.disabled = state.undoStack.length === 0;
+      }
+      if (promptPreview) {
+        promptPreview.textContent = state.masterPrompt;
+        promptPreview.classList.toggle('is-updating', state.isLoading);
+        if (pulsePrompt) {
+          promptPreview.classList.remove('pb-updated');
+          void promptPreview.offsetWidth;
+          promptPreview.classList.add('pb-updated');
+        }
+      }
+
+      if (customInput) customInput.disabled = state.isLoading;
+      if (customSubmit) customSubmit.disabled = state.isLoading;
+
+      if (trailEl) {
+        trailEl.innerHTML = '';
+        state.history.slice(-4).forEach(function (entry) {
+          trailEl.appendChild(el(doc, 'span', { class: 'pb-trail-chip', text: entry.choice }));
+        });
+      }
+
+      if (!questionBody || !questionHeading) return;
+      questionBody.innerHTML = '';
+
+      if (state.isLoading) {
+        questionHeading.textContent = 'Refining your prompt...';
+        var wrap = el(doc, 'div', { class: 'pb-loading', 'aria-busy': 'true' });
+        wrap.appendChild(
+          el(doc, 'p', { class: 'pb-loading-label' }, [
+            el(doc, 'span', { class: 'pb-spinner', 'aria-hidden': 'true' }),
+            doc.createTextNode(
+              pickedOptionLabel
+                ? 'Integrating "' + pickedOptionLabel + '" and preparing the next question'
+                : 'Rewriting your master prompt and preparing the next question'
+            )
+          ])
+        );
+        for (var i = 0; i < 4; i++) {
+          wrap.appendChild(el(doc, 'div', { class: 'pb-skeleton', 'aria-hidden': 'true' }));
+        }
+        questionBody.appendChild(wrap);
+        return;
+      }
+
+      if (!state.currentQuestion) return;
+      questionHeading.textContent = state.currentQuestion.question;
+
+      var list = el(doc, 'div', {
+        class: 'pb-options-list',
+        role: 'group',
+        'aria-label': state.currentQuestion.question
       });
-      var words = wordCount(text);
-      meter.textContent = words + ' words, ' + sections.length + ' parts. Your first idea was ' + wordCount(state.task.naive) + ' words.';
-      if (text.length > state.lastLen && state.lastLen) { preview.classList.remove('pb-grew'); void preview.offsetWidth; preview.classList.add('pb-grew'); }
-      state.lastLen = text.length;
-      // Keep the part that just changed in view inside the prompt box.
-      var prev = state.secText || {}, changed = null, now = {};
-      sections.forEach(function (s) { now[s.key] = s.lines.join('\n'); if (!changed && prev[s.key] !== now[s.key] && state.secText) changed = s.key; });
-      state.secText = now;
-      var target = changed && preview.querySelector('.pb-sec-' + changed);
-      if (target) preview.scrollTop = Math.max(0, target.offsetTop - preview.offsetTop + target.offsetHeight - preview.clientHeight + 12);
-      var links = aiLinks(text);
-      links.forEach(function (l) { var a = doc.getElementById('pb-open-' + l.id); if (a) { a.href = l.url; a.dataset.prefilled = l.prefilled ? '1' : '0'; } });
-      return text;
+
+      state.currentQuestion.options.forEach(function (optionText) {
+        list.appendChild(
+          el(
+            doc,
+            'button',
+            {
+              type: 'button',
+              class: 'pb-option-card',
+              onclick: function () {
+                handleSelection(optionText, false);
+              }
+            },
+            [
+              el(doc, 'span', { text: optionText }),
+              el(doc, 'span', { class: 'pb-option-arrow', 'aria-hidden': 'true', text: '→' })
+            ]
+          )
+        );
+      });
+
+      questionBody.appendChild(list);
     }
 
-    function render() { renderQuestion(); renderPreview(); }
-
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
-      return new Promise(function (resolve, reject) {
-        var t = doc.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-        doc.body.appendChild(t); t.select();
-        try { doc.execCommand('copy') ? resolve() : reject(new Error('copy failed')); } catch (e) { reject(e); }
-        doc.body.removeChild(t);
+    if (copyGeminiBtn) {
+      copyGeminiBtn.addEventListener('click', async function () {
+        var fullPrompt = formatCopiedPrompt(state.masterPrompt, library.EXECUTION_DIRECTIVE);
+        var ok = await copyToClipboard(doc, fullPrompt);
+        showToast(ok ? 'Copied!' : 'Copy failed', !ok);
+        if (typeof window !== 'undefined' && typeof window.open === 'function') {
+          window.open(GEMINI_APP_URL, '_blank', 'noopener,noreferrer');
+        }
       });
     }
 
-    doc.getElementById('pb-copy').addEventListener('click', function () {
-      var text = buildPrompt(state.task, library, state.answers, state.extra);
-      copyText(text).then(function () { announce('Copied. Paste it into any AI chat.'); }, function () { announce('Copy did not work here. Select the prompt text and copy it yourself.'); });
-    });
-    ['claude', 'chatgpt', 'gemini'].forEach(function (id) {
-      var a = doc.getElementById('pb-open-' + id);
-      if (!a) return;
-      a.addEventListener('click', function () {
-        var text = buildPrompt(state.task, library, state.answers, state.extra);
-        copyText(text).catch(function () {});
-        announce(a.dataset.prefilled === '1' ? 'Opening with your prompt. It is also copied, in case you need to paste it.' : 'Your prompt is copied. Paste it into the new chat.');
-      });
-    });
-    whyToggle.addEventListener('change', function () { state.showWhy = whyToggle.checked; renderPreview(); });
-    doc.getElementById('pb-restart').addEventListener('click', reset);
+    if (undoBtn) {
+      undoBtn.addEventListener('click', undoLastRefinement);
+    }
 
-    renderPicker();
+    if (resetBtn) {
+      resetBtn.addEventListener('click', resetToStarters);
+    }
+
+    if (customForm && customInput) {
+      customForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var val = cleanText(customInput.value);
+        if (!val) return;
+        handleSelection(val, true);
+      });
+    }
+
+    if (starterCustomForm && starterCustomInput) {
+      starterCustomForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var val = cleanText(starterCustomInput.value);
+        if (!val) return;
+        selectStarter(buildCustomStarter(val));
+      });
+    }
+
+    renderStarterGrid();
+    loadRemotePopularity();
     app.classList.add('is-ready');
   }
 
-  return { UNSURE: UNSURE, questionsFor: questionsFor, buildSections: buildSections, buildPrompt: buildPrompt, sectionsToText: sectionsToText, wordCount: wordCount, aiLinks: aiLinks, mount: mount };
+  return {
+    GEMINI_APP_URL: GEMINI_APP_URL,
+    EXECUTION_DIRECTIVE: EXECUTION_DIRECTIVE,
+    MAX_RECENT_TURNS: MAX_RECENT_TURNS,
+    formatCopiedPrompt: formatCopiedPrompt,
+    sortStartersByPopularity: sortStartersByPopularity,
+    compressHistoryForApi: compressHistoryForApi,
+    buildStarterInitialPrompt: buildStarterInitialPrompt,
+    buildCustomStarter: buildCustomStarter,
+    refineLocally: refineLocally,
+    requestRefinement: requestRefinement,
+    mount: mount
+  };
 });
