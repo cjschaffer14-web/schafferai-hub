@@ -335,7 +335,9 @@ test('Ad bubbles rise among the ideas, are few, and open the sponsored link only
     assert(seen >= 1, 'no ad bubble appeared at ' + w + 'x' + h);
     assert.equal(opened.length, 0, 'an ad opened without a tap');
     const r = sea.rects();
-    const i = r.findIndex((b) => b.ad && b.a > 0.5);
+    // Tool names and seaweed signs sit in front of the bubbles and take a tap first.
+    const clear = (b) => !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true);
+    const i = r.findIndex((b) => b.ad && b.a > 0.5 && clear(b));
     if (i >= 0) {
       listeners.click({ target: { closest: () => null }, clientX: r[i].x + r[i].w / 2, clientY: r[i].y + r[i].h / 2 });
       assert.deepEqual(opened, [[AD, '_blank', 'noopener']]);
@@ -446,8 +448,12 @@ test('every bubble is ocean glass and writes its idea inside the circle', () => 
     for (let f = 1; f <= 300; f++) { texts.length = 0; sea.frame(f * 33, 0.033); }
     const rects = sea.rects().filter((b) => b.a > 0);
     const labels = sea.labels();
-    assert(labels.length >= 2, 'each kelp strand names its kind of prompt');
-    for (const l of labels) assert(l.y > h * 0.9, 'kelp names sit on the sand');
+    assert(labels.filter((l) => l.kind === 'prompt').length >= 2, 'each strand of seaweed names its prompt');
+    assert(labels.filter((l) => l.kind === 'tool').length >= 2, 'tools float at the surface with their names');
+    for (const l of labels) {
+      if (l.kind === 'prompt') assert(l.y > h * 0.9, 'seaweed prompts sit on the sand');
+      else assert(l.y < 80, 'tool names float at the surface');
+    }
     const onSand = (tx) => labels.some((l) => tx.x >= l.x && tx.x <= l.x + l.w && tx.y >= l.y - 2 && tx.y <= l.y + l.h + 2);
     const inBubbles = texts.filter((tx) => !onSand(tx));
     assert(inBubbles.length >= rects.length, 'every bubble has text');
@@ -465,20 +471,71 @@ test('every bubble is ocean glass and writes its idea inside the circle', () => 
   assert.match(css, /@supports not/, 'browsers without blur get a solid panel');
 });
 
-test('big idea bubbles lead families of smaller ideas in each kelp lane', () => {
+test('popular AI tools float at the surface and start the builder for that tool', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  assert.doesNotMatch(src, /\.(png|svg|jpg|webp)['"]/i, 'no copied logo files: every float is drawn here');
+  const seen = new Map();
+  for (const [w, h] of [[1440, 900], [390, 700]]) {
+    const { canvas, win, listeners } = fakeOcean(w, h);
+    const calls = [];
+    win.PromptBuilderApp = { startTool: (task, tool) => { calls.push({ task, tool }); return true; }, startIdea: () => true };
+    const sea = OC.start(canvas, win, LIB, {});
+    for (let f = 1; f <= 2400; f += 30) {
+      sea.frame(f * 33, 0.033);
+      for (const fl of sea.floats()) {
+        assert(fl.y + fl.h <= 80, fl.name + ' floats at the surface');
+        if (seen.has(fl.name + w)) continue;
+        seen.set(fl.name + w, fl);
+        const x = Math.min(w - 2, Math.max(2, fl.x + fl.w / 2)), y = fl.y + fl.h / 2;
+        const before = calls.length;
+        listeners.click({ target: null, clientX: x, clientY: y });
+        assert.equal(calls.length, before + 1, 'tapping ' + fl.name + ' starts the builder');
+        assert.equal(calls[calls.length - 1].tool, fl.tool);
+      }
+    }
+  }
+  const names = new Set([...seen.values()].map((f) => f.name));
+  for (const n of ['Nano Banana', 'Claude', 'ChatGPT', 'Gemini', 'Veo', 'Suno', 'Midjourney', 'ElevenLabs']) assert(names.has(n), n + ' floats by');
+  const banana = [...seen.values()].find((f) => f.name === 'Nano Banana');
+  assert.equal(banana.task, 'image');
+  assert.equal([...seen.values()].find((f) => f.name === 'Claude').task, null, 'Claude opens as the chat app');
+});
+
+test('each strand of seaweed is a popular prompt that starts with a tap', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  for (const [w, h] of [[1440, 900], [390, 700]]) {
+    const { canvas, win, listeners } = fakeOcean(w, h);
+    const started = [];
+    win.PromptBuilderApp = { startIdea: (task, opt) => { started.push({ task, opt }); return true; }, startTool: () => true };
+    const sea = OC.start(canvas, win, LIB, {});
+    sea.frame(33, 0.033);
+    const weeds = sea.weeds();
+    assert(weeds.length >= (w > 640 ? 6 : 3), weeds.length + ' strands at ' + w);
+    const ids = new Set(LIB.tasks.map((t) => t.id));
+    for (const k of weeds) {
+      assert(ids.has(k.task), k.text + ' is a real prompt');
+      const x = k.sign.x + k.sign.w / 2, y = k.sign.y + k.sign.h / 2;
+      listeners.click({ target: null, clientX: x, clientY: y });
+      assert.deepEqual(started[started.length - 1], { task: k.task, opt: null });
+    }
+    assert(started.length >= 2, 'tapping signs starts prompts');
+  }
+});
+
+test('bubbles drift through the whole sea in many tints and sizes, not out of the seaweed', () => {
   const OC = require('./prompt-builder/ocean.js');
   const { canvas, win } = fakeOcean(1440, 900);
   const sea = OC.start(canvas, win, LIB, {});
-  sea.frame(33, 0.033);
-  const rs = sea.rects().filter((b) => !b.ad && !b.aiIdea);
-  const big = rs.filter((b) => b.kind === 'big'), small = rs.filter((b) => b.kind === 'small');
-  assert(big.length >= 4 && small.length >= big.length, big.length + ' big, ' + small.length + ' small');
-  for (const s of small) {
-    const above = big.filter((b) => b.lane === s.lane && b.y < s.y).sort((p, q) => q.y - p.y);
-    const lead = above[0];
-    assert(lead, 'a small idea follows a big idea in its lane');
-    assert(s.w <= lead.w, 'small ideas are no bigger than their leader (' + s.w + ' vs ' + lead.w + ')');
-  }
+  for (let f = 1; f <= 200; f++) sea.frame(f * 33, 0.033);
+  const rs = sea.rects().filter((b) => b.a > 0.05 && !b.ad && !b.aiIdea);
+  const tints = new Set(rs.map((b) => b.tint));
+  assert(tints.size >= 4, 'only ' + tints.size + ' tints');
+  const sizes = rs.map((b) => b.w).sort((a, b) => a - b);
+  assert(sizes[sizes.length - 1] >= sizes[0] * 1.6, 'sizes range from ' + sizes[0] + ' to ' + sizes[sizes.length - 1]);
+  const thirds = [0, 0, 0];
+  for (const b of rs) thirds[Math.min(2, Math.floor((b.x + b.w / 2) / (1440 / 3)))]++;
+  for (const n of thirds) assert(n >= 3, 'bubbles across the whole width: ' + thirds.join(','));
 });
 
 test('an AI idea bubble trails each Ad bubble, starts a prompt and never opens the ad', () => {
@@ -494,7 +551,7 @@ test('an AI idea bubble trails each Ad bubble, starts a prompt and never opens t
   for (let f = 1; f <= 1500 && idx < 0; f++) {
     sea.frame(f * 33, 0.033);
     rs = sea.rects();
-    idx = rs.findIndex((b) => b.aiIdea && b.a > 0.6);
+    idx = rs.findIndex((b) => b.aiIdea && b.a > 0.6 && !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true));
   }
   const ads = rs.filter((b) => b.ad), ideas = rs.filter((b) => b.aiIdea);
   assert(ads.length >= 1, 'ads are present');
@@ -510,3 +567,39 @@ test('an AI idea bubble trails each Ad bubble, starts a prompt and never opens t
   assert.equal(opened, 0, 'tapping the AI idea never opens the ad');
 });
 
+
+test('a tapped surface tool starts the builder for that tool', () => {
+  const { doc, ids } = fakePage();
+  const app = PB.mount(doc, LIB, { navigator: {} });
+  // A chat app becomes where the prompt opens, and the builder asks what to do.
+  assert.equal(app.startTool(null, 'Claude'), true);
+  assert.equal(app.state.prefer, 'Claude');
+  assert.equal(app.state.task, null);
+  assert.match(ids['pb-q'].textContent, /What do you want Claude to do\?/);
+  app.pickTask(LIB.tasks.find((t) => t.id === 'email'));
+  assert.match(ids['pb-gemini'].textContent, /Copy and open Claude/);
+  assert.match(ids['pb-gemini'].href, /^https:\/\/claude\.ai\//);
+  assert.equal(app.startTool(null, 'ChatGPT'), true);
+  assert.equal(app.state.prefer, 'ChatGPT');
+  assert.equal(app.startTool(null, 'Some other app'), false);
+  // Start over goes back to the default.
+  app.restart();
+  assert.equal(app.state.prefer, null);
+  // A media tool starts its task with the tool already chosen.
+  for (const [task, tool, label] of [['image', 'Nano Banana', 'Nano Banana in Gemini'], ['image', 'Midjourney', 'Midjourney'], ['video', 'Veo', 'Veo in Gemini'], ['music', 'Suno', 'Suno'], ['voice', 'ElevenLabs', 'ElevenLabs']]) {
+    assert.equal(app.startTool(task, tool), true);
+    assert.equal(app.state.task.id, task);
+    const tq = app.state.task.questions.find((q) => q.tool);
+    const picked = app.state.answers[tq.id].pick[0];
+    assert.equal(app.state.task.apps[picked].label, label, tool + ' is chosen');
+    assert.match(ids['pb-gemini'].textContent, new RegExp('Copy and open ' + app.state.task.apps[picked].name));
+  }
+  assert.equal(app.startTool('no-such-task', 'Suno'), false);
+});
+
+test('the open button can point at Claude or ChatGPT for chat prompts', () => {
+  assert.equal(PB.openTarget(null, {}, 'hi', 'Claude').name, 'Claude');
+  assert.match(PB.openTarget(null, {}, 'hi', 'Claude').url, /^https:\/\/claude\.ai\/new\?q=hi/);
+  assert.equal(PB.openTarget(null, {}, 'hi', 'ChatGPT').name, 'ChatGPT');
+  assert.equal(PB.openTarget(null, {}, 'hi').name, 'Gemini');
+});

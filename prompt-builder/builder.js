@@ -229,8 +229,14 @@
   function wordCount(text) { var m = String(text).match(/\S+/g); return m ? m.length : 0; }
 
   // Where the main button goes for this task and prompt.
-  function openTarget(task, answers, prompt) {
-    if (!task || !task.media) return { name: 'Gemini', url: GEMINI_URL };
+  // A chat prompt opens in Gemini unless the visitor picked another chat app
+  // (by tapping its float at the ocean's surface).
+  function openTarget(task, answers, prompt, prefer) {
+    if (!task || !task.media) {
+      if (prefer === 'Claude') return { name: 'Claude', url: aiLinks(prompt || '').claude };
+      if (prefer === 'ChatGPT') return { name: 'ChatGPT', url: aiLinks(prompt || '').chatgpt };
+      return { name: 'Gemini', url: GEMINI_URL };
+    }
     var app = appFor(task, answers) || { name: 'Gemini', url: GEMINI_URL };
     var url = app.url;
     if (app.name === 'ChatGPT') url = aiLinks(prompt).chatgpt;
@@ -278,7 +284,7 @@
     var box = $('pb-prompt'), textEl = $('pb-text'), status = $('pb-status');
     var qCount = $('pb-count'), qTitle = $('pb-q'), qHint = $('pb-hint'), optsEl = $('pb-options'), ownEl = $('pb-own'), navEl = $('pb-nav');
     if (!qTitle || !optsEl) return null;
-    var state = { task: null, n: 0, answers: {}, pending: null };
+    var state = { task: null, n: 0, answers: {}, pending: null, prefer: null };
 
     function announce(msg) { if (status) { status.textContent = ''; setTimeout(function () { status.textContent = msg; }, 20); } }
 
@@ -303,7 +309,7 @@
       }
       var links = aiLinks(text);
       $('pb-claude').href = links.claude; $('pb-chatgpt').href = links.chatgpt;
-      var target = openTarget(state.task, state.answers, text);
+      var target = openTarget(state.task, state.answers, text, state.prefer);
       var go = $('pb-gemini');
       go.href = target.url; go.textContent = 'Copy and open ' + target.name;
       state.target = target;
@@ -334,8 +340,8 @@
 
     function renderTaskPicker() {
       qCount.textContent = 'Free prompt builder';
-      qTitle.textContent = 'What do you want AI to do?';
-      qHint.textContent = 'Pick one, or tap a bubble for a fresh idea.';
+      qTitle.textContent = 'What do you want ' + (state.prefer || 'AI') + ' to do?';
+      qHint.textContent = state.prefer ? 'Pick one. Your prompt opens in ' + state.prefer + ', filled in where it can be.' : 'Pick one, or tap a bubble for a fresh idea.';
       optsEl.textContent = ''; optsEl.className = 'pb-options pb-tasks';
       ownEl.hidden = true; navEl.textContent = '';
       lib.tasks.forEach(function (t) {
@@ -352,7 +358,7 @@
       qTitle.focus();
     }
 
-    function restart() { state.task = null; state.n = 0; state.answers = {}; box.hidden = true; renderTaskPicker(); qTitle.focus(); }
+    function restart(keepApp) { state.task = null; state.n = 0; state.answers = {}; if (keepApp !== true) state.prefer = null; box.hidden = true; renderTaskPicker(); qTitle.focus(); }
 
     function renderQuestion() {
       var q = questionAt(state.task, lib, state.n);
@@ -392,7 +398,7 @@
       if (state.n > 0) navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Back', onclick: function () { state.n -= 1; renderQuestion(); renderPrompt(null); qTitle.focus(); } }));
       if (q.multi) navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-btn', text: 'Next', onclick: function () { advance(q); } }));
       navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Skip', onclick: function () { advance(q); } }));
-      navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Start over', onclick: restart }));
+      navEl.appendChild(el(doc, 'button', { type: 'button', class: 'pb-link', text: 'Start over', onclick: function () { restart(); } }));
       state.pending = q;
     }
 
@@ -448,8 +454,36 @@
       return true;
     }
 
+    // Start from an AI tool (a tapped float at the surface). A media tool
+    // starts its task with that tool already chosen; a chat app (Claude,
+    // ChatGPT, Gemini) becomes where every prompt opens, and the builder asks
+    // what to have it do.
+    function startTool(taskId, toolName) {
+      var name = clean(toolName || '');
+      if (!taskId) {
+        if (['Claude', 'ChatGPT', 'Gemini'].indexOf(name) < 0) return false;
+        state.prefer = name === 'Gemini' ? 'Gemini' : name;
+        restart(true);
+        announce('Your prompts will open in ' + name + '.');
+        return true;
+      }
+      var t = null;
+      lib.tasks.forEach(function (x) { if (x.id === taskId) t = x; });
+      if (!t) return false;
+      var apps = t.apps || [], low = name.toLowerCase(), idx = -1;
+      apps.forEach(function (a, i) { if (idx < 0 && low && (a.name.toLowerCase() === low || a.label.toLowerCase().indexOf(low) >= 0)) idx = i; });
+      pickTask(t);
+      var tq = (t.questions || []).filter(function (q) { return q.tool; })[0];
+      if (tq && idx >= 0) {
+        setAnswer(tq, { pick: [idx] });
+        renderPrompt('goal');
+        announce('Prompt started for ' + apps[idx].label + '.');
+      }
+      return true;
+    }
+
     renderTaskPicker();
-    return { state: state, pickTask: pickTask, restart: restart, startIdea: startIdea };
+    return { state: state, pickTask: pickTask, restart: restart, startIdea: startIdea, startTool: startTool };
   }
 
   return {
