@@ -64,6 +64,36 @@
 
   // The sponsored link the page already shows (the "Ad" bubble in index.html).
   // Ad bubbles use only that link, so removing it from the page removes them.
+  // A small picture for each kind of prompt, drawn by hand for this site as
+  // plain shapes (no outside images, nothing to load from anywhere else).
+  // Each one shows inside its bubble, as if seen through the water.
+  var ICONS = {
+    email: '<rect x="3" y="6" width="18" height="12" rx="2" fill="#2563eb"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="#fff" stroke-width="1.6"/>',
+    explain: '<circle cx="12" cy="10" r="6" fill="#facc15"/><rect x="9.5" y="15" width="5" height="4" rx="1" fill="#64748b"/><path d="M10 9.5l2 2 2-2" fill="none" stroke="#a16207" stroke-width="1.2"/>',
+    decide: '<rect x="11" y="4" width="2" height="17" fill="#78716c"/><path d="M13 6h6l2 2-2 2h-6z" fill="#16a34a"/><path d="M11 11H5l-2 2 2 2h6z" fill="#ea580c"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2" fill="#0ea5e9"/><circle cx="8" cy="9.5" r="2" fill="#fde047"/><path d="M3 17l5-5 4 4 3-3 6 5v1H3z" fill="#15803d"/>',
+    plan: '<rect x="5" y="4" width="14" height="17" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#475569"/><path d="M8 10l1.5 1.5L12 9M8 15l1.5 1.5L12 14" fill="none" stroke="#16a34a" stroke-width="1.4"/><path d="M13.5 10.5h3M13.5 15.5h3" stroke="#94a3b8" stroke-width="1.4"/>',
+    edit: '<path d="M4 20l1-4L16 5l3 3L8 19z" fill="#f59e0b"/><path d="M16 5l3 3 1.5-1.5-3-3z" fill="#ef4444"/><path d="M4 20l1-4 3 3z" fill="#1f2937"/>',
+    trip: '<path d="M2 13l8-1 4-8h2l-2 8 6-1 2-2h1.5l-1 4 1 4H22l-2-2-6-1 2 8h-2l-4-8-8-1z" fill="#0284c7"/>',
+    resume: '<rect x="5" y="3" width="14" height="18" rx="2" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/><circle cx="12" cy="9" r="2.5" fill="#6366f1"/><path d="M8 15.5c1-2 7-2 8 0" fill="none" stroke="#6366f1" stroke-width="1.4"/><path d="M8 18.5h8" stroke="#a5b4fc" stroke-width="1.2"/>',
+    meals: '<path d="M3 11h18a9 9 0 0 1-18 0z" fill="#f97316"/><path d="M8 8c0-2 2-2 2-4M12 8c0-2 2-2 2-4" fill="none" stroke="#94a3b8" stroke-width="1.3"/>',
+    social: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#ec4899"/><path d="M12 14.5l-3-3a1.6 1.6 0 0 1 3-1.5 1.6 1.6 0 0 1 3 1.5z" fill="#fff"/>',
+    summarize: '<rect x="4" y="4" width="16" height="16" rx="3" fill="#0d9488"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#fff" stroke-width="1.6"/>',
+    ideas: '<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="#a855f7"/><circle cx="19" cy="4.5" r="1.5" fill="#d8b4fe"/>',
+    website: '<rect x="3" y="4" width="18" height="16" rx="2" fill="#f8fafc" stroke="#334155" stroke-width="1.2"/><path d="M3 8h18" stroke="#334155" stroke-width="1.2"/><circle cx="5.5" cy="6" r=".8" fill="#ef4444"/><circle cx="7.8" cy="6" r=".8" fill="#f59e0b"/><rect x="6" y="11" width="12" height="3" rx="1" fill="#38bdf8"/><rect x="6" y="15.5" width="7" height="2" rx="1" fill="#cbd5e1"/>',
+    code: '<rect x="3" y="4" width="18" height="16" rx="3" fill="#1e293b"/><path d="M9 9l-3 3 3 3M15 9l3 3-3 3" fill="none" stroke="#4ade80" stroke-width="1.7"/><path d="M13 8l-2 8" stroke="#4ade80" stroke-width="1.5"/>',
+    business: '<path d="M4 20h17" stroke="#334155" stroke-width="1.4"/><rect x="5" y="13" width="3" height="6" fill="#38bdf8"/><rect x="10" y="9" width="3" height="10" fill="#0ea5e9"/><rect x="15" y="5" width="3" height="14" fill="#0369a1"/>',
+    photoedit: '<rect x="3" y="7" width="18" height="12" rx="2" fill="#475569"/><rect x="8" y="5" width="6" height="3" rx="1" fill="#475569"/><circle cx="12" cy="13" r="4" fill="#e2e8f0"/><circle cx="12" cy="13" r="2.3" fill="#0ea5e9"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="4" fill="#ef4444"/><path d="M10 9l5 3-5 3z" fill="#fff"/>',
+    music: '<path d="M9 17V6l10-2v11" fill="none" stroke="#7c3aed" stroke-width="1.8"/><circle cx="7" cy="17" r="2.5" fill="#7c3aed"/><circle cx="17" cy="15" r="2.5" fill="#7c3aed"/>',
+    voice: '<rect x="9" y="3" width="6" height="11" rx="3" fill="#14b8a6"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3M9 20h6" fill="none" stroke="#0f766e" stroke-width="1.6"/>',
+    other: '<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z" fill="#fbbf24"/>',
+    ad: '<path d="M4 10h3l8-4v12l-8-4H4z" fill="#f59e0b"/><path d="M7 14l1.5 5h2L9.5 14" fill="#b45309"/><path d="M18 9.5a3 3 0 0 1 0 5" fill="none" stroke="#b45309" stroke-width="1.5"/>'
+  };
+  function iconSvg(key) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + (ICONS[key] || ICONS.other) + '</svg>';
+  }
+
   function pageAdUrl(win) {
     var d = win && win.document;
     var a = d && d.querySelector && d.querySelector('a.ad-bubble[href^="https://"]');
@@ -82,6 +112,18 @@
     var nextText = 0;
     var W = 0, H = 0, dpr = 1, small = false;
     var bubbles = [], deep = [], dots = [], raf = 0, last = 0, t0 = 0, pointer = null;
+    // The pictures are tiny SVGs made into images in the page itself, so
+    // they cost no downloads. Where images are not available they are skipped.
+    var pics = {};
+    if (win.Image) Object.keys(ICONS).forEach(function (k) {
+      var im = new win.Image();
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg(k));
+      pics[k] = im;
+    });
+    function pic(b) {
+      var im = pics[b.ad ? 'ad' : (b.idea && b.idea.task) || 'other'];
+      return im && im.complete && im.naturalWidth ? im : null;
+    }
 
     function size() {
       dpr = Math.min(win.devicePixelRatio || 1, 1.5);
@@ -102,22 +144,27 @@
     function makeBubble(y, forceAd) {
       var ad = !!adUrl && (forceAd || (adsNow() < maxAds() && Math.random() < 0.18));
       var idea = ad ? null : texts[order[nextText++ % order.length]];
-      var text = ad ? 'Sponsored' : shorten(idea.text, small ? 30 : 36);
+      // Some idea bubbles carry only their picture, so more of them fit and
+      // they fill the gaps between the labelled ones. They still start their idea.
+      var bare = !ad && !!(idea && idea.task) && Math.random() < (small ? 0.5 : 0.45);
+      var text = ad ? 'Sponsored' : bare ? '' : shorten(idea.text, small ? 26 : 36);
       ctx.font = font();
       var tagW = ad ? (small ? 26 : 28) : 0;
       var z = Math.random() * 0.6;                       // 0 = nearest, 0.6 = mid water
-      var r0 = (small ? 9 : 11) + (1 - z) * (small ? 5 : 8);
+      var r0 = bare ? (small ? 13 : 16) + (1 - z) * (small ? 9 : 14)
+                    : (small ? 12 : 14) + (1 - z) * (small ? 6 : 9);
       var rMax = r0 * 1.18;
-      var lh = small ? 24 : 26, padX = small ? 9 : 11, gap = 6;
-      var lw = ctx.measureText(text).width + padX * 2 + tagW;
+      var lh = small ? 24 : 26, padX = small ? 9 : 11, gap = bare ? 0 : 6;
+      var lw = bare ? 0 : ctx.measureText(text).width + padX * 2 + tagW;
       var w = rMax * 2 + gap + lw, h = Math.max(rMax * 2, lh);
-      var sway = 8 + Math.random() * 16, x = spawnX();
-      for (var tries = 0; crowded(x, w, sway, y) && tries < 40; tries++) {
+      var sway = (bare ? 5 : 8) + Math.random() * (bare ? 10 : 16), x = spawnX();
+      // Look for open water; when the row is full, wait further down.
+      for (var tries = 0; crowded(x, w, sway, y, h) && tries < 400; tries++) {
         x = spawnX();
         if (tries % 8 === 7) y += h + 20;
       }
       return {
-        text: text, idea: idea, ad: ad, w: w, h: h, z: z, r0: r0, rMax: rMax,
+        text: text, idea: idea, ad: ad, bare: bare, w: w, h: h, z: z, r0: r0, rMax: rMax,
         lw: lw, lh: lh, padX: padX, gap: gap, tagW: tagW, left: x > W / 2,
         x: x, y: y, speed: (small ? 12 : 15) + (1 - z) * 12 + Math.random() * 6,
         sway: sway, phase: Math.random() * 6.28, freq: 0.5 + Math.random() * 0.5
@@ -128,7 +175,7 @@
     // where they can be seen and tapped.
     function spawnX() {
       var side = (W - 860) / 2;
-      if (side > 140 && Math.random() < 0.75) {
+      if (side > 140 && Math.random() < 0.55) {
         var x = 30 + Math.random() * (side - 60);
         return Math.random() < 0.5 ? x : W - x;
       }
@@ -141,11 +188,11 @@
       var hi = Math.max(4, Math.min(W - w - 4, x - w / 2 + sway)) + w;
       return [lo - 6, hi + 6];
     }
-    function crowded(x, w, sway, y) {
+    function crowded(x, w, sway, y, h) {
       var s = reach(x, w, sway);
       for (var i = 0; i < bubbles.length; i++) {
         var o = bubbles[i];
-        if (Math.abs(o.y - y) > o.h + 50) continue;
+        if (Math.abs(o.y - y) > Math.max(o.h, h || 0) + 30) continue;
         var so = reach(o.x, o.w, o.sway);
         if (so[0] < s[1] && so[1] > s[0]) return true;
       }
@@ -163,7 +210,10 @@
     }
 
     function populate() {
-      var nb = small ? 10 : 18, nd = small ? 20 : 36, nf = small ? 6 : 12, ads = maxAds();
+      // Enough bubbles to fill the screen: about one for every 20,000 square
+      // pixels on a computer and every 15,000 on a phone.
+      var nb = Math.max(small ? 18 : 30, Math.round(W * H / (small ? 15000 : 20000)));
+      var nd = small ? 20 : 36, nf = small ? 6 : 12, ads = maxAds();
       bubbles = []; dots = []; deep = [];
       for (var i = 0; i < nb; i++) {
         // Spread the first ad bubbles through the water instead of in a clump.
@@ -248,7 +298,7 @@
     // the top left and a small glint at the bottom right. It squashes a little
     // as it wobbles, and glows when it passes through a sunbeam. Bubbles
     // further back (z near 1) are fainter and take on the water's blue.
-    function drawSphere(cx, cy, r, squash, light, z) {
+    function drawSphere(cx, cy, r, squash, light, z, img) {
       ctx.save();
       ctx.translate(cx, cy); ctx.scale(1 + squash, 1 - squash);
       if (light > 0.05) {
@@ -262,6 +312,15 @@
       body.addColorStop(0.86, 'rgba(205,238,255,0.24)');
       body.addColorStop(1, 'rgba(255,255,255,0.78)');
       ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fillStyle = body; ctx.fill();
+      if (img) {
+        // The picture sits inside the bubble, under its rim and shine.
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, 6.283); ctx.clip();
+        ctx.globalAlpha = ctx.globalAlpha * 0.92;
+        ctx.drawImage(img, -r * 0.6, -r * 0.6, r * 1.2, r * 1.2);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283);
+      }
       var edge = ctx.createLinearGradient(0, -r, 0, r);
       edge.addColorStop(0, 'rgba(255,255,255,0.95)'); edge.addColorStop(0.55, 'rgba(130,195,228,0.55)'); edge.addColorStop(1, 'rgba(18,78,118,0.5)');
       ctx.lineWidth = Math.max(0.8, r * 0.06); ctx.strokeStyle = edge; ctx.stroke();
@@ -297,7 +356,8 @@
       var rise = Math.max(0, Math.min(1, 1 - y / H));
       var r = b.r0 * (1 + 0.18 * rise);
       var sx = b.left ? x + b.lw + b.gap + b.rMax : x + b.rMax, sy = y + b.h / 2;
-      drawSphere(sx, sy, r, Math.sin(t * 4.2 + b.phase) * 0.05, lightAt(sx, sy, t), b.z);
+      drawSphere(sx, sy, r, Math.sin(t * 4.2 + b.phase) * 0.05, lightAt(sx, sy, t), b.z, pic(b));
+      if (b.bare) { ctx.globalAlpha = 1; return; }
       var lx = b.left ? x : x + b.rMax * 2 + b.gap, ly = y + (b.h - b.lh) / 2;
       roundRect(lx, ly, b.lw, b.lh, b.lh / 2);
       ctx.fillStyle = 'rgba(255,255,255,' + (0.62 - 0.2 * b.z).toFixed(3) + ')'; ctx.fill();
@@ -424,5 +484,5 @@
     return { pause: pause, play: play, hit: hit, frame: frame, count: function () { return bubbles.length; }, rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha, ad: b.ad }; }); } };
   }
 
-  return { starters: starters, shorten: shorten, start: start };
+  return { starters: starters, shorten: shorten, start: start, icons: ICONS };
 });

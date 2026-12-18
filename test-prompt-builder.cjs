@@ -324,7 +324,7 @@ test('Ad bubbles rise among the ideas, are few, and open the sponsored link only
     const opened = [];
     win.open = (...a) => { opened.push(a); return null; };
     const sea = OC.start(canvas, win, LIB, { adUrl: AD });
-    assert(sea.count() >= (w > 640 ? 18 : 10), 'expected more idea bubbles, got ' + sea.count());
+    assert(sea.count() >= (w > 640 ? 50 : 18), 'expected the screen full of bubbles, got ' + sea.count());
     let seen = 0;
     for (let f = 1; f <= 3000; f++) {
       sea.frame(f * 33, 0.033);
@@ -398,4 +398,35 @@ test('a media prompt for Nano Banana names the shape and what to avoid', () => {
   assert.match(text, /Your choice: light\./);
   assert.match(text, /Avoid: /);
   assert.equal(PB.openTarget(task, {}, text).url, 'https://gemini.google.com/app');
+});
+
+test('every kind of prompt has its own small picture, drawn here with no outside images', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  for (const t of LIB.tasks) assert(OC.icons[t.id], 'no picture for ' + t.id);
+  assert(OC.icons.ad, 'no picture for Ad bubbles');
+  for (const [k, v] of Object.entries(OC.icons)) {
+    assert(v.length < 700, 'picture too big: ' + k);
+    assert.doesNotMatch(v, /https?:|href|<script|url\(|<image/i, 'picture reaches outside: ' + k);
+  }
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  assert.match(src, /data:image\/svg\+xml/);
+});
+
+test('the bubbles fill the screen and stay apart, with pictures drawn inside them', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  for (const [w, h, want] of [[1440, 900, 28], [390, 700, 6]]) {
+    const { canvas, win } = fakeOcean(w, h);
+    let drawn = 0;
+    win.Image = function () { this.complete = true; this.naturalWidth = 24; };
+    const sea = OC.start(canvas, win, LIB);
+    const ctx = canvas.getContext();
+    ctx.drawImage = () => { drawn++; };
+    let least = Infinity;
+    for (let f = 1; f <= 1500; f++) {
+      sea.frame(f * 33, 0.033);
+      if (f > 600) least = Math.min(least, sea.rects().filter((b) => b.a > 0.3 && b.y > 0 && b.y < h).length);
+    }
+    assert(least >= want, `only ${least} bubbles on screen at ${w}x${h}`);
+    assert(drawn > 0, 'no pictures were drawn in the bubbles');
+  }
 });
