@@ -1,8 +1,11 @@
-/* SchafferAI Prompt Builder v3: bright, light and minimal. */
+/* SchafferAI Prompt Builder v3.7: bright, minimal and solid. Cards, tiles and
+   bubbles are opaque (no frosted glass), so text always reads clearly over the
+   moving ocean, as CJ asked on 2026-12-18. */
 :root {
   --bg: #f7f9fc;
-  --card: rgba(255, 255, 255, .66);
-  --glass-line: rgba(255, 255, 255, .85);
+  --card: #ffffff;
+  --glass-line: #dbe4ee;
+  --tile: #f3f6fa;
   --ink: #1d2433;
   --muted: #5d6778;
   --line: #e3e8f0;
@@ -10,7 +13,7 @@
   --accent-ink: #ffffff;
   --accent-soft: #e8f0fe;
   --radius: 18px;
-  --shadow: 0 1px 2px rgba(29, 36, 51, .05), 0 8px 24px rgba(29, 36, 51, .06);
+  --shadow: 0 1px 2px rgba(10, 40, 64, .10), 0 10px 30px rgba(10, 40, 64, .22);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -20,14 +23,15 @@ body {
 }
 /* Live ocean background: drawn by ocean.js on one canvas. The gradient below
    is what shows before the script runs or if it cannot. */
-body { background: linear-gradient(180deg, #d9f4fb 0%, #a3dcee 30%, #4fa6cf 70%, #25719c 100%) fixed; }
+body { background: linear-gradient(180deg, #cdeef8 0%, #8fd0e8 28%, #3f94c2 68%, #1d5f88 100%) fixed; }
 .ocean { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
-.glass { background: var(--card); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+/* "glass" is kept as the class name the scripts look for; the cards are solid. */
+.glass { background: var(--card); border: 1px solid var(--glass-line); }
 a { color: var(--accent); }
 .site-header { max-width: 860px; margin: 0 auto; padding: 14px 20px 0; display: flex; align-items: center; justify-content: space-between; }
 .brand-link { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 650; }
 .brand-mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 15px; }
-.login-btn { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 16px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--card); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.login-btn { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 16px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--card); box-shadow: 0 2px 8px rgba(10, 40, 64, .18); }
 .login-btn:hover { border-color: var(--accent); color: var(--accent); }
 .page-wrap { max-width: 760px; margin: 0 auto; padding: 24px 20px 40px; }
 
@@ -39,7 +43,7 @@ a { color: var(--accent); }
 .tool { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 860px; margin: 0 auto; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
 .tool > noscript { flex: none; }
 
-/* Prompt box. The page uses only a few kinds of objects: glass cards, choice
+/* Prompt box. The page uses only a few kinds of objects: solid cards, choice
    tiles, round pill buttons and plain text. */
 .pb-prompt[hidden] { display: none; }
 .pb-prompt { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; }
@@ -54,7 +58,7 @@ a { color: var(--accent); }
 .pb-actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .pb-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 0; font-size: 15px; }
 .pb-primary:hover { background: #1765cc; }
-.pb-secondary { background: rgba(255,255,255,.6); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 15px; }
+.pb-secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 15px; }
 .pb-secondary:hover { border-color: var(--accent); color: var(--accent); }
 .pb-also { font-size: 13px; color: var(--muted); margin-left: 6px; }
 .pb-also[hidden] { display: none; }
@@ -71,8 +75,8 @@ a { color: var(--accent); }
 .pb-hint:empty { display: none; }
 .pb-ask > .pb-options { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .pb-options { display: grid; gap: 8px; margin-top: 14px; padding: 2px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; }
-.pb-opt { display: flex; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 16px; line-height: 1.3; color: var(--ink); background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9); border-radius: 14px; padding: 10px 14px; cursor: pointer; min-height: 48px; transition: background-color .15s ease, border-color .15s ease; }
-.pb-opt:hover { border-color: var(--accent); background: rgba(255,255,255,.9); }
+.pb-opt { display: flex; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 16px; line-height: 1.3; color: var(--ink); background: var(--tile); border: 1px solid var(--glass-line); border-radius: 14px; padding: 10px 14px; cursor: pointer; min-height: 48px; transition: background-color .15s ease, border-color .15s ease; }
+.pb-opt:hover { border-color: var(--accent); background: #fff; }
 .pb-opt:focus-visible, .pb-primary:focus-visible, .pb-secondary:focus-visible, .pb-link:focus-visible, .pb-btn:focus-visible { outline: 3px solid #a8c7fa; outline-offset: 2px; }
 .pb-opt.is-on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .pb-opt-quiet { color: var(--muted); }
@@ -81,9 +85,9 @@ a { color: var(--accent); }
 .pb-tasks .pb-opt { width: auto; min-height: 40px; padding: 8px 16px; border-radius: 999px; font-size: 15px; }
 .pb-own { display: flex; gap: 8px; margin-top: 10px; }
 .pb-own[hidden] { display: none; }
-.pb-own input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.9); border-radius: 999px; background: rgba(255,255,255,.75); color: var(--ink); }
+.pb-own input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 16px; border: 1px solid var(--glass-line); border-radius: 999px; background: #fff; color: var(--ink); }
 .pb-own input:focus { outline: none; border-color: var(--accent); background: #fff; }
-.pb-own .pb-btn { background: rgba(255,255,255,.6); color: var(--ink); border: 1px solid var(--line); }
+.pb-own .pb-btn { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 .pb-own .pb-btn:hover { border-color: var(--accent); color: var(--accent); }
 .pb-btn { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 20px; background: var(--accent); color: #fff; cursor: pointer; font-size: 15px; }
 .pb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; }
@@ -100,14 +104,13 @@ a { color: var(--accent); }
    from every button. */
 .ad-rail { margin: 28px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .ad-bubble { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px 10px 10px; border-radius: 999px; text-decoration: none; color: #10344f; font-size: 14px; font-weight: 600;
-  background: radial-gradient(120% 140% at 30% 25%, rgba(255,255,255,.55), rgba(255,255,255,.22) 70%, rgba(225,245,255,.5));
-  border: 1.4px solid rgba(255,255,255,.9); box-shadow: inset 0 1px 6px rgba(255,255,255,.7), 0 6px 18px rgba(16,52,79,.12);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.ad-bubble:hover { border-color: #fff; color: #0b2a42; }
-.ad-tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(16,52,79,.55); border-radius: 999px; padding: 3px 8px; }
+  background: radial-gradient(120% 140% at 30% 25%, #fff8e8, #ffe3a3 70%, #f3c36a);
+  border: 1px solid #fff; box-shadow: 0 6px 18px rgba(16,52,79,.22); }
+.ad-bubble:hover { color: #0b2a42; }
+.ad-tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #8a4b00; border-radius: 999px; padding: 3px 8px; }
 .ad-banner { text-align: center; }
 .ad-frame { width: 160px; min-height: 300px; margin: 0 auto; }
-.ad-banner .ad-label { color: rgba(255,255,255,.9); }
+.ad-banner .ad-label { color: #fff; }
 /* The Ad bubble drifts like the idea bubbles, as CJ asked (2026-12-18 03:45 UTC),
    and holds still while the pointer is over it so it is easy to tap. */
 .ad-bubble { animation: ad-bob 7s ease-in-out infinite; will-change: transform; }
@@ -157,5 +160,4 @@ a { color: var(--accent); }
   .pb-opt { min-height: 42px; padding: 8px 12px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .pb-sec { transition: none; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255,255,255,.92); } }
 .info .glass { border-radius: var(--radius); padding: 4px 22px 18px; margin-top: 18px; }
