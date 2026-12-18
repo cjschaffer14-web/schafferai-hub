@@ -75,6 +75,42 @@
     return out.length ? out : FALLBACK.map(function (x) { return { text: x, task: null, opt: null }; });
   }
 
+  // The bubbles carry general ideas, one or two words or a task's name,
+  // each with a big picture inside. The creatures carry the specific ones.
+  var THEMES = [
+    { text: 'Money', task: 'decide', icon: 'money', answer: 'how to spend or save money: [amount and purpose]' },
+    { text: 'Health', task: 'plan', icon: 'health', answer: 'get fit or healthier' },
+    { text: 'Work', task: 'decide', icon: 'work', answer: 'how to fix a problem at work: [the problem]' },
+    { text: 'Career', task: 'decide', icon: 'work', answer: 'what to do next in my career: [where I am now and what I want]' },
+    { text: 'Love', task: 'ideas', icon: 'love', answer: 'a romantic surprise for [who]' },
+    { text: 'Home', task: 'ideas', icon: 'home', answer: 'ways to make my home nicer on a budget: [the room]' },
+    { text: 'Family', task: 'ideas', icon: 'family', answer: 'things to do with my family this weekend' },
+    { text: 'Learning', task: 'plan', icon: 'learn', answer: 'learn a new skill: [which skill]' },
+    { text: 'Fun', task: 'ideas', icon: 'fun', answer: 'things to do this weekend' },
+    { text: 'Friends', task: 'email', icon: 'friends', answer: 'a message to a friend I have not talked to in a while: [who]' },
+    { text: 'School', task: 'other', icon: 'school', answer: 'make a study guide for [subject]' },
+    { text: 'Side hustle', task: 'business', icon: 'money', answer: 'a side hustle alongside my job' },
+    { text: 'Travel', task: 'trip', icon: 'trip' },
+    { text: 'Food', task: 'meals', icon: 'meals' },
+    { text: 'Art', task: 'image', icon: 'image' },
+    { text: 'Music', task: 'music', icon: 'music' },
+    { text: 'Video', task: 'video', icon: 'video' },
+    { text: 'Coding', task: 'code', icon: 'code' },
+    { text: 'Writing', task: 'edit', icon: 'edit' },
+    { text: 'Big decisions', task: 'decide', icon: 'decide' }
+  ];
+  function generalIdeas(lib) {
+    var out = [], known = {};
+    if (lib && lib.tasks) lib.tasks.forEach(function (t) {
+      known[t.id] = 1;
+      if (!t.custom && t.id !== 'other') out.push({ text: t.title.split(' ').length <= 5 ? t.title : (t.short || t.title), task: t.id, opt: null, icon: t.id });
+    });
+    THEMES.forEach(function (th) { if (known[th.task]) out.push({ text: th.text, task: th.task, opt: null, icon: th.icon, answer: th.answer }); });
+    var seen = {};
+    out = out.filter(function (i) { var k = i.text.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    return out.length ? out : FALLBACK.map(function (x) { return { text: x, task: null, opt: null }; });
+  }
+
   // The sponsored link the page already shows (the "Ad" bubble in index.html).
   // Ad bubbles use only that link, so removing it from the page removes them.
   // A small picture for each kind of prompt, drawn by hand for this site as
@@ -100,6 +136,16 @@
     video: '<rect x="3" y="5" width="18" height="14" rx="4" fill="#ef4444"/><path d="M10 9l5 3-5 3z" fill="#fff"/>',
     music: '<path d="M9 17V6l10-2v11" fill="none" stroke="#7c3aed" stroke-width="1.8"/><circle cx="7" cy="17" r="2.5" fill="#7c3aed"/><circle cx="17" cy="15" r="2.5" fill="#7c3aed"/>',
     voice: '<rect x="9" y="3" width="6" height="11" rx="3" fill="#14b8a6"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3M9 20h6" fill="none" stroke="#0f766e" stroke-width="1.6"/>',
+    money: '<circle cx="12" cy="12" r="9" fill="#facc15"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ca8a04" stroke-width="1.2"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.4.7-2.4 1.8 0 2.6 5 1.4 5 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2.1-.5-2.7-1.3M12 6.5v11" fill="none" stroke="#854d0e" stroke-width="1.4"/>',
+    health: '<path d="M12 20s-8-4.8-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.2 12 20 12 20z" fill="#ef4444"/><path d="M5 12h3.5l1.5-3 2.5 6 1.5-3H19" fill="none" stroke="#fff" stroke-width="1.5"/>',
+    work: '<rect x="3" y="8" width="18" height="12" rx="2" fill="#92400e"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" fill="none" stroke="#78350f" stroke-width="1.6"/><rect x="3" y="12" width="18" height="2" fill="#b45309"/><rect x="11" y="11.5" width="2" height="3" fill="#fde68a"/>',
+    love: '<path d="M10 18s-6.5-3.8-6.5-8.3A3.5 3.5 0 0 1 10 7.5a3.5 3.5 0 0 1 6.5 2.2C16.5 14.2 10 18 10 18z" fill="#f43f5e"/><path d="M16 13s-3.5-2-3.5-4.5A2 2 0 0 1 16 7.3a2 2 0 0 1 3.5 1.2C19.5 11 16 13 16 13z" fill="#fb7185"/>',
+    home: '<path d="M3 11l9-7 9 7" fill="none" stroke="#7c2d12" stroke-width="1.8"/><rect x="5.5" y="10" width="13" height="10" fill="#fdba74"/><rect x="10" y="14" width="4" height="6" fill="#7c2d12"/><rect x="6.8" y="12" width="2.6" height="2.6" fill="#38bdf8"/><rect x="14.6" y="12" width="2.6" height="2.6" fill="#38bdf8"/>',
+    family: '<circle cx="7" cy="7" r="2.6" fill="#f59e0b"/><circle cx="17" cy="7" r="2.6" fill="#a16207"/><circle cx="12" cy="11" r="2" fill="#fb923c"/><path d="M3 20c0-4 2-7 4-7s4 3 4 7z" fill="#2563eb"/><path d="M13 20c0-4 2-7 4-7s4 3 4 7z" fill="#16a34a"/><path d="M9.5 20c0-3 1-5 2.5-5s2.5 2 2.5 5z" fill="#ec4899"/>',
+    learn: '<path d="M2 9l10-5 10 5-10 5z" fill="#1e3a8a"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5l-6 3z" fill="#3b82f6"/><path d="M20 9.5v6" stroke="#facc15" stroke-width="1.4"/><circle cx="20" cy="16" r="1.2" fill="#facc15"/>',
+    fun: '<ellipse cx="9" cy="8" rx="4.5" ry="5.5" fill="#f43f5e"/><ellipse cx="15.5" cy="9.5" rx="4" ry="5" fill="#a855f7"/><path d="M9 13.5c0 3 3 4 3 7M15.5 14.5c0 3-3 3-3.5 6" fill="none" stroke="#64748b" stroke-width="1"/><circle cx="7.5" cy="6.5" r="1" fill="#fff"/>',
+    friends: '<path d="M3 5h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3 2.5V13H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#22c55e"/><path d="M10 10h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1v2.5L16 18h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z" fill="#3b82f6"/>',
+    school: '<path d="M4 19l1.5-5L15 4.5l3.5 3.5L9 17.5z" fill="#facc15"/><path d="M15 4.5l1.5-1.5 3.5 3.5L18.5 8z" fill="#f472b6"/><path d="M4 19l1.5-5 3.5 3.5z" fill="#fde68a"/><path d="M4 19l.6-2 1.4 1.4z" fill="#334155"/>',
     other: '<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z" fill="#fbbf24"/>',
     ad: '<path d="M4 10h3l8-4v12l-8-4H4z" fill="#f59e0b"/><path d="M7 14l1.5 5h2L9.5 14" fill="#b45309"/><path d="M18 9.5a3 3 0 0 1 0 5" fill="none" stroke="#b45309" stroke-width="1.5"/>'
   };
@@ -119,7 +165,7 @@
     if (!ctx) return null;
     var reduce = !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var adUrl = opts.adUrl !== undefined ? opts.adUrl : pageAdUrl(win);
-    var texts = starters(lib);
+    var texts = generalIdeas(lib);
     var order = texts.map(function (_, i) { return i; });
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
     var nextText = 0;
@@ -134,7 +180,7 @@
       pics[k] = im;
     });
     function pic(b) {
-      var im = pics[b.ad ? 'ad' : (b.idea && b.idea.task) || 'other'];
+      var im = pics[b.ad ? 'ad' : (b.idea && (b.idea.icon || b.idea.task)) || 'other'];
       return im && im.complete && im.naturalWidth ? im : null;
     }
 
@@ -268,7 +314,343 @@
     ];
     var nextAdIdea = Math.floor(Math.random() * AD_IDEAS.length);
 
-    var floats = [], weeds = [], decor = [], fish = [], jellies = [];
+
+    // Sea creatures tow small banners, each with one specific, popular
+    // prompt. The creature suits its prompt: the whale carries the big money
+    // questions, the shark the bold ones, the penguin (a bird in a tuxedo)
+    // the formal paperwork, the octopus anything with eight things going on,
+    // the crab a complaint, the pufferfish whatever makes you nervous, the
+    // turtle slow and steady goals, the seahorse romance, the anglerfish
+    // shines a light on hard topics, the dolphin coaches, the ray glides off
+    // on trips. Tapping a creature or its banner starts that prompt; the
+    // creature then darts off and another swims in with a new one.
+    var CRITTER_PROMPTS = [
+      { say: 'Explain Bitcoin and its risks', kind: 'whale', task: 'explain', text: 'how Bitcoin works and its risks, before I decide whether to buy any' },
+      { say: 'Should I rent or buy a home?', kind: 'whale', task: 'decide', text: 'whether to rent or buy a home: [city, budget and how long I plan to stay]' },
+      { say: 'Help me retire early', kind: 'whale', task: 'plan', text: 'retire early: [age now, savings and the age I want to stop working]' },
+      { say: 'Write my Tinder bio', kind: 'shark', task: 'other', text: 'write a short, funny dating profile bio for Tinder: [three things about me]' },
+      { say: 'Negotiate my salary', kind: 'shark', task: 'decide', text: 'how to negotiate a higher salary: [the offer and what I want]' },
+      { say: 'Pitch my idea to investors', kind: 'shark', task: 'business', text: 'an app or software product: [the idea], pitched to investors in two minutes' },
+      { say: 'Help me get my taxes done', kind: 'penguin', task: 'plan', text: 'get my taxes done before the deadline: [my kinds of income and anything new this year]' },
+      { say: 'Write a wedding toast', kind: 'penguin', task: 'other', text: 'write a 2-minute wedding toast for [who], with one funny story: [the story]' },
+      { say: 'Organize my week in Google Calendar', kind: 'octopus', task: 'plan', text: 'organize my week in Google Calendar: [work hours, errands, workouts and family time]' },
+      { say: 'Turn my to-do list into a plan', kind: 'octopus', task: 'plan', text: 'turn my to-do list into a plan for this week: [the list]' },
+      { say: 'Get my money back', kind: 'crab', task: 'email', text: 'asking for a refund from [company] for [what went wrong]' },
+      { say: 'Cancel a subscription', kind: 'crab', task: 'email', text: 'cancelling my subscription to [service] and confirming there are no more charges' },
+      { say: 'Calm my nerves before an interview', kind: 'puffer', task: 'other', text: 'help me prepare for and stay calm in a job interview tomorrow: [the role]' },
+      { say: 'Reply to an angry message', kind: 'puffer', task: 'email', text: 'replying calmly to an angry message from [who]: [paste it]' },
+      { say: 'Learn Spanish in 30 days', kind: 'turtle', task: 'plan', text: 'learn Spanish in 30 days with 20 minutes a day' },
+      { say: 'Make a budget I can stick to', kind: 'turtle', task: 'plan', text: 'make a monthly budget I can stick to: [take-home pay and main bills]' },
+      { say: 'Plan a perfect date night', kind: 'seahorse', task: 'ideas', text: 'a date night for [who] in [city], on a budget of [amount]' },
+      { say: 'Write a love note', kind: 'seahorse', task: 'other', text: 'write a short love note to [who] for [occasion]' },
+      { say: 'Explain it like I am five', kind: 'angler', task: 'explain', text: '[a hard topic], explained like I am five years old' },
+      { say: 'Explain my phone bill', kind: 'angler', task: 'explain', text: 'every line of my phone bill and how to lower it: [paste the bill]' },
+      { say: 'Prep me for a job interview', kind: 'dolphin', task: 'other', text: 'act as an interviewer and ask me practice questions for [the role], one at a time' },
+      { say: 'Make me a study guide', kind: 'dolphin', task: 'other', text: 'make a study guide for my exam on [subject] on [date]' },
+      { say: 'Plan 3 days in Tokyo', kind: 'ray', task: 'trip', text: 'Tokyo for 3 days' },
+      { say: 'Find a cheap weekend getaway', kind: 'ray', task: 'trip', text: 'a cheap weekend getaway within [hours] of [my city]; suggest three places first' },
+      { say: 'Dinner from what is in my fridge', kind: 'fish', task: 'meals', text: 'meals using what I have: [ingredients]' },
+      { say: 'Make a 4-week workout plan', kind: 'fish', task: 'plan', text: 'get fit with a 4-week workout plan: [days a week and equipment]' },
+      { say: 'Name my business', kind: 'fish', task: 'ideas', text: 'a name for my business: [what it does]' },
+      { say: 'Turn my selfie into a cartoon', kind: 'fish', task: 'photoedit', text: 'turn it into a cartoon portrait that still looks like me' },
+      { say: 'Write a song for my mom', kind: 'fish', task: 'music', text: 'a song for my mom about [one memory], for [occasion]' },
+      { say: 'Fix my Excel formula', kind: 'fish', task: 'code', text: 'a spreadsheet formula that [what it should do]' },
+      { say: 'Make a YouTube thumbnail', kind: 'fish', task: 'image', text: 'a YouTube thumbnail for a video about [topic], with the words "[title]"' },
+      { say: 'Write a birthday message', kind: 'fish', task: 'email', text: 'a birthday message for [who], with one memory: [the memory]' }
+    ];
+    var hasFill = {};
+    if (lib && lib.tasks) lib.tasks.forEach(function (t) { if (t.fill) hasFill[t.id] = 1; });
+    var critterPrompts = CRITTER_PROMPTS.filter(function (p) { return hasFill[p.task]; });
+    // Deal the prompts out one kind of creature at a time, so the sea always
+    // has a mix of creatures and never a run of the same one.
+    (function () {
+      var byKind = {}, kinds = [];
+      critterPrompts.forEach(function (p) { if (!byKind[p.kind]) { byKind[p.kind] = []; kinds.push(p.kind); } byKind[p.kind].splice(Math.floor(Math.random() * (byKind[p.kind].length + 1)), 0, p); });
+      for (var a = kinds.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)); var tk = kinds[a]; kinds[a] = kinds[b]; kinds[b] = tk; }
+      var dealt = [], more = true;
+      while (more) { more = false; kinds.forEach(function (k) { if (byKind[k].length) { dealt.push(byKind[k].shift()); more = true; } }); }
+      critterPrompts = dealt;
+    })();
+    var nextCritter = 0;
+    var CRITTER = {
+      whale: { s: [46, 30], v: 12, tail: 1.9, col: '#3b5b86' },
+      shark: { s: [30, 21], v: 34, tail: 1.65, col: '#7b8794' },
+      penguin: { s: [18, 14], v: 40, tail: 1.3, col: '#1f2937' },
+      octopus: { s: [18, 14], v: 16, tail: 1.9, col: '#a855f7' },
+      crab: { s: [15, 12], v: 14, tail: 0, col: '#ef4444' },
+      puffer: { s: [16, 13], v: 12, tail: 1.3, col: '#f59e0b' },
+      turtle: { s: [20, 15], v: 14, tail: 1.2, col: '#4d7c0f' },
+      seahorse: { s: [17, 13], v: 9, tail: 0, col: '#fb923c' },
+      angler: { s: [18, 14], v: 11, tail: 1.5, col: '#4c4570' },
+      dolphin: { s: [27, 19], v: 42, tail: 1.6, col: '#5b8fc9' },
+      ray: { s: [24, 18], v: 22, tail: 2.2, col: '#334155' },
+      fish: { s: [13, 10], v: 26, tail: 1.6, col: '#f97316' }
+    };
+    var FISH_PAL = [['#f97316', '#ffffff'], ['#facc15', '#0ea5e9'], ['#38bdf8', '#fde047'], ['#f472b6', '#ffffff'], ['#a3e635', '#166534']];
+    var critters = [];
+    function critterFont() { return '700 ' + (small ? 11 : 12) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; }
+    // The open water below the builder card, where creatures can be tapped.
+    function seaTop() {
+      var d = win.document, m = d && d.getElementById && d.getElementById('pb-app');
+      var r = m && m.getBoundingClientRect && m.getBoundingClientRect();
+      return r && r.height ? r.bottom : surf() + 40;
+    }
+    function lanes() { return small ? 4 : 6; }
+    function laneY(i) {
+      var top = Math.max(surf() + 70, seaTop() + 44), bottom = H - (small ? 96 : 112);
+      if (bottom - top < 80) top = surf() + 70;
+      return top + (bottom - top) * (i + 0.5) / lanes() + (Math.random() - 0.5) * 16;
+    }
+    function makeCritter(lane, anywhere) {
+      if (!critterPrompts.length) return null;
+      var p = critterPrompts[nextCritter++ % critterPrompts.length], k = CRITTER[p.kind] || CRITTER.fish;
+      var c = { p: p, kind: p.kind, lane: lane, s: k.s[small ? 1 : 0], v: k.v * (0.85 + Math.random() * 0.3), dir: Math.random() < 0.5 ? 1 : -1, ph: Math.random() * 6.28, dash: 0, pal: FISH_PAL[Math.floor(Math.random() * FISH_PAL.length)] };
+      ctx.font = critterFont();
+      c.pw = ctx.measureText(p.say).width + 26;
+      c.y = p.kind === 'crab' ? H - (small ? 50 : 54) : laneY(lane);
+      var reachOut = c.s * 2.4 + c.pw + 20;
+      c.x = anywhere ? reachOut + Math.random() * Math.max(1, W - reachOut * 2) : (c.dir > 0 ? -reachOut : W + reachOut);
+      return c;
+    }
+    function populateCritters() {
+      critters = [];
+      for (var i = 0; i < lanes(); i++) { var c = makeCritter(i, true); if (c) critters.push(c); }
+      // One crab walks along the sand between the seaweed signs.
+      var crab = null;
+      for (var j = 0; j < critterPrompts.length; j++) if (critterPrompts[j].kind === 'crab') { crab = critterPrompts[j]; break; }
+      if (crab) {
+        var save = nextCritter; nextCritter = critterPrompts.indexOf(crab);
+        var cr = makeCritter(-1, true); nextCritter = save;
+        if (cr) critters.push(cr);
+      }
+    }
+
+    function drawCritterBody(c, t) {
+      var s = c.s, k = c.kind, ph = c.ph, wag = Math.sin(t * 6 + ph);
+      var col = (CRITTER[k] || CRITTER.fish).col;
+      function ell(x, y, rx, ry, fill) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 6.283); ctx.fillStyle = fill; ctx.fill(); }
+      function eye(x, y, r) { ell(x, y, r * 1.6, r * 1.6, '#ffffff'); ell(x + r * 0.3, y, r, r, '#0f172a'); }
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (k === 'whale') {
+        var fl = Math.sin(t * 1.6 + ph) * s * 0.18;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-s * 1.1, -s * 0.05); ctx.quadraticCurveTo(-s * 1.5, -s * 0.1, -s * 1.9, -s * 0.45 + fl); ctx.lineTo(-s * 1.7, 0 + fl * 0.5); ctx.lineTo(-s * 1.9, s * 0.35 + fl); ctx.quadraticCurveTo(-s * 1.5, s * 0.15, -s * 1.1, s * 0.1); ctx.fill();
+        ell(0, 0, s * 1.3, s * 0.55, col);
+        ell(s * 0.05, s * 0.28, s * 1.05, s * 0.24, '#cfe3f3');
+        ctx.strokeStyle = 'rgba(15,40,70,0.35)'; ctx.lineWidth = 1;
+        for (var g = 0; g < 4; g++) { ctx.beginPath(); ctx.moveTo(s * (0.6 - g * 0.25), s * 0.18); ctx.lineTo(s * (0.4 - g * 0.25), s * 0.45); ctx.stroke(); }
+        ell(s * 0.2, s * 0.42, s * 0.35, s * 0.1, '#2f4b70');
+        eye(s * 0.85, -s * 0.02, s * 0.05);
+        var cyc = (t + ph) % 6;
+        if (cyc < 1.6) for (var sp = 0; sp < 3; sp++) ell(s * 0.55 + (sp - 1) * s * 0.12 * cyc, -s * 0.6 - cyc * s * 0.35 - sp * 4, 2.5, 2.5, 'rgba(255,255,255,' + (0.8 - cyc * 0.4) + ')');
+      } else if (k === 'shark') {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-s * 1.05, 0); ctx.lineTo(-s * 1.65, -s * 0.62 + wag * 3); ctx.lineTo(-s * 1.38, 0); ctx.lineTo(-s * 1.6, s * 0.45 + wag * 3); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-s * 0.05, -s * 0.32); ctx.lineTo(-s * 0.15, -s * 0.95); ctx.lineTo(-s * 0.55, -s * 0.28); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(s * 1.5, 0); ctx.quadraticCurveTo(s * 0.6, -s * 0.52, -s * 1.15, -s * 0.12); ctx.lineTo(-s * 1.15, s * 0.12); ctx.quadraticCurveTo(s * 0.6, s * 0.48, s * 1.5, 0); ctx.fill();
+        ctx.fillStyle = '#eef2f6'; ctx.beginPath(); ctx.moveTo(s * 1.45, s * 0.04); ctx.quadraticCurveTo(s * 0.6, s * 0.46, -s * 0.9, s * 0.1); ctx.quadraticCurveTo(s * 0.4, s * 0.15, s * 1.45, s * 0.04); ctx.fill();
+        ctx.fillStyle = '#5f6b78'; ctx.beginPath(); ctx.moveTo(s * 0.35, s * 0.2); ctx.lineTo(s * 0.05, s * 0.7); ctx.lineTo(-s * 0.05, s * 0.22); ctx.fill();
+        ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 1.2;
+        for (var gi = 0; gi < 3; gi++) { ctx.beginPath(); ctx.moveTo(s * (0.62 - gi * 0.1), -s * 0.12); ctx.lineTo(s * (0.58 - gi * 0.1), s * 0.12); ctx.stroke(); }
+        eye(s * 0.98, -s * 0.1, s * 0.05);
+      } else if (k === 'penguin') {
+        ell(-s * 1.2, -s * 0.12, s * 0.22, s * 0.1, '#f97316'); ell(-s * 1.2, s * 0.12, s * 0.22, s * 0.1, '#f97316');
+        ell(0, 0, s * 1.25, s * 0.62, col);
+        ell(s * 0.1, s * 0.2, s * 1.0, s * 0.38, '#f8fafc');
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(s * 1.15, -s * 0.15); ctx.lineTo(s * 1.65, -s * 0.02); ctx.lineTo(s * 1.15, s * 0.1); ctx.fill();
+        ctx.save(); ctx.translate(-s * 0.05, -s * 0.05); ctx.rotate(-0.4 + wag * 0.5); ell(-s * 0.45, 0, s * 0.55, s * 0.16, '#111827'); ctx.restore();
+        ell(s * 0.8, -s * 0.22, s * 0.13, s * 0.13, '#ffffff'); ell(s * 0.84, -s * 0.22, s * 0.07, s * 0.07, '#0f172a');
+      } else if (k === 'octopus') {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.16);
+        for (var tn = 0; tn < 8; tn++) {
+          var y0 = (tn - 3.5) * s * 0.1, wv = Math.sin(t * 3 + ph + tn * 0.8) * s * 0.35;
+          ctx.beginPath(); ctx.moveTo(-s * 0.2, y0); ctx.quadraticCurveTo(-s * 1.0, y0 * 2.2 + wv, -s * 1.85, y0 * 3 - wv * 0.6); ctx.stroke();
+        }
+        ell(s * 0.35, -s * 0.05, s * 0.8, s * 0.62, col);
+        ell(s * 0.6, -s * 0.3, s * 0.18, s * 0.12, 'rgba(255,255,255,0.35)');
+        eye(-s * 0.05, -s * 0.18, s * 0.08); eye(-s * 0.05, s * 0.12, s * 0.08);
+      } else if (k === 'crab') {
+        // Faces the viewer and holds its sign up in both claws.
+        ctx.save(); ctx.scale(c.dir, 1);
+        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2.2;
+        for (var lg = 0; lg < 3; lg++) {
+          var st = Math.sin(t * 8 + ph + lg) * 3;
+          ctx.beginPath(); ctx.moveTo(-s * 0.8, s * 0.1 + lg * 4); ctx.lineTo(-s * 1.4, s * 0.45 + lg * 5 + st); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(s * 0.8, s * 0.1 + lg * 4); ctx.lineTo(s * 1.4, s * 0.45 + lg * 5 - st); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(-s * 0.7, -s * 0.2); ctx.lineTo(-s * 1.0, -s * 1.3); ctx.moveTo(s * 0.7, -s * 0.2); ctx.lineTo(s * 1.0, -s * 1.3); ctx.stroke();
+        ell(-s * 1.0, -s * 1.45, s * 0.32, s * 0.26, col); ell(s * 1.0, -s * 1.45, s * 0.32, s * 0.26, col);
+        ell(0, 0, s * 1.05, s * 0.62, col);
+        ctx.beginPath(); ctx.moveTo(-s * 0.3, -s * 0.45); ctx.lineTo(-s * 0.35, -s * 0.85); ctx.moveTo(s * 0.3, -s * 0.45); ctx.lineTo(s * 0.35, -s * 0.85); ctx.stroke();
+        eye(-s * 0.35, -s * 0.92, s * 0.09); eye(s * 0.35, -s * 0.92, s * 0.09);
+        ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(0, s * 0.05, s * 0.3, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.restore();
+      } else if (k === 'puffer') {
+        var r = s * (0.9 + 0.18 * Math.sin(t * 1.4 + ph));
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.5, -r * 0.45 + wag * 2); ctx.lineTo(-r * 1.5, r * 0.45 + wag * 2); ctx.fill();
+        ctx.fillStyle = '#d97706';
+        for (var sk = 0; sk < 16; sk++) {
+          var a = sk / 16 * 6.283;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.12) * r, Math.sin(a - 0.12) * r); ctx.lineTo(Math.cos(a) * r * 1.28, Math.sin(a) * r * 1.28); ctx.lineTo(Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r); ctx.fill();
+        }
+        ell(0, 0, r, r, '#fcd34d');
+        ell(-r * 0.1, r * 0.35, r * 0.7, r * 0.45, '#fef3c7');
+        for (var sd = 0; sd < 5; sd++) ell(-r * 0.4 + sd * r * 0.2, -r * 0.45 + (sd % 2) * r * 0.15, r * 0.06, r * 0.06, '#b45309');
+        eye(r * 0.45, -r * 0.2, r * 0.11);
+        ell(r * 0.9, r * 0.12, r * 0.1, r * 0.12, '#92400e');
+      } else if (k === 'turtle') {
+        var pd = Math.sin(t * 2 + ph) * 0.6;
+        ctx.save(); ctx.translate(s * 0.55, -s * 0.55); ctx.rotate(-0.6 + pd); ell(s * 0.25, 0, s * 0.45, s * 0.16, '#86a34a'); ctx.restore();
+        ctx.save(); ctx.translate(s * 0.55, s * 0.55); ctx.rotate(0.6 - pd); ell(s * 0.25, 0, s * 0.45, s * 0.16, '#86a34a'); ctx.restore();
+        ell(-s * 0.75, -s * 0.5, s * 0.25, s * 0.12, '#86a34a'); ell(-s * 0.75, s * 0.5, s * 0.25, s * 0.12, '#86a34a');
+        ell(s * 1.25, 0, s * 0.32, s * 0.26, '#86a34a');
+        eye(s * 1.38, -s * 0.06, s * 0.06);
+        ell(0, 0, s * 1.05, s * 0.72, col);
+        ctx.strokeStyle = '#a3c45a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 0, s * 0.45, s * 0.32, 0, 0, 6.283); ctx.stroke();
+        for (var hx = 0; hx < 6; hx++) { var ha = hx / 6 * 6.283; ctx.beginPath(); ctx.moveTo(Math.cos(ha) * s * 0.45, Math.sin(ha) * s * 0.32); ctx.lineTo(Math.cos(ha) * s * 0.95, Math.sin(ha) * s * 0.66); ctx.stroke(); }
+      } else if (k === 'seahorse') {
+        ctx.strokeStyle = col; ctx.lineWidth = s * 0.22;
+        ctx.beginPath(); ctx.moveTo(0, s * 0.5); ctx.quadraticCurveTo(-s * 0.1, s * 1.1, s * 0.3, s * 1.15); ctx.arc(s * 0.3, s * 0.95, s * 0.2, Math.PI / 2, -Math.PI / 2, true); ctx.stroke();
+        ell(s * 0.05, -s * 0.05, s * 0.42, s * 0.65, col);
+        ell(s * 0.2, 0, s * 0.18, s * 0.45, '#fed7aa');
+        ell(s * 0.05, -s * 0.78, s * 0.36, s * 0.3, col);
+        ctx.fillStyle = col; ctx.fillRect(s * 0.3, -s * 0.84, s * 0.5, s * 0.14);
+        ctx.fillStyle = '#fdba74'; ctx.beginPath(); ctx.moveTo(-s * 0.4, -s * 0.2); ctx.lineTo(-s * (0.75 + 0.1 * wag), -s * 0.05); ctx.lineTo(-s * 0.4, s * 0.2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-s * 0.1, -s * 1.05); ctx.lineTo(-s * 0.05, -s * 1.3); ctx.lineTo(s * 0.12, -s * 1.05); ctx.fill();
+        eye(s * 0.12, -s * 0.85, s * 0.07);
+      } else if (k === 'angler') {
+        var glow = 0.6 + 0.4 * Math.sin(t * 2.5 + ph);
+        ctx.strokeStyle = '#6b6490'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(s * 0.2, -s * 0.8); ctx.quadraticCurveTo(s * 0.9, -s * 1.7, s * 1.35, -s * 1.1); ctx.stroke();
+        var lg2 = ctx.createRadialGradient(s * 1.35, -s * 1.05, 0, s * 1.35, -s * 1.05, s * 0.7);
+        lg2.addColorStop(0, 'rgba(254,249,195,' + glow + ')'); lg2.addColorStop(1, 'rgba(254,240,138,0)');
+        ctx.fillStyle = lg2; ctx.beginPath(); ctx.arc(s * 1.35, -s * 1.05, s * 0.7, 0, 6.283); ctx.fill();
+        ell(s * 1.35, -s * 1.05, s * 0.12, s * 0.12, '#fef08a');
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-s * 0.9, 0); ctx.lineTo(-s * 1.5, -s * 0.5 + wag * 2); ctx.lineTo(-s * 1.5, s * 0.5 + wag * 2); ctx.fill();
+        ell(0, 0, s * 1.05, s * 0.85, col);
+        ctx.fillStyle = '#1e1b3a'; ctx.beginPath(); ctx.moveTo(s * 1.05, -s * 0.05); ctx.lineTo(s * 0.35, s * 0.2); ctx.lineTo(s * 0.95, s * 0.55); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        for (var th = 0; th < 3; th++) { ctx.beginPath(); ctx.moveTo(s * (0.55 + th * 0.15), s * 0.12); ctx.lineTo(s * (0.6 + th * 0.15), s * 0.3); ctx.lineTo(s * (0.65 + th * 0.15), s * 0.1); ctx.fill(); }
+        eye(s * 0.45, -s * 0.35, s * 0.1);
+      } else if (k === 'dolphin') {
+        ctx.save(); ctx.rotate(Math.sin(t * 2 + ph) * 0.08);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(-s * 1.15, 0); ctx.lineTo(-s * 1.6, -s * 0.4 + wag * 2); ctx.quadraticCurveTo(-s * 1.4, 0, -s * 1.6, s * 0.4 + wag * 2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(s * 0.05, -s * 0.36); ctx.quadraticCurveTo(-s * 0.1, -s * 0.85, -s * 0.45, -s * 0.8); ctx.quadraticCurveTo(-s * 0.3, -s * 0.5, -s * 0.4, -s * 0.3); ctx.fill();
+        ell(0, 0, s * 1.25, s * 0.42, col);
+        ell(s * 1.35, s * 0.08, s * 0.38, s * 0.11, col);
+        ell(s * 0.2, s * 0.2, s * 0.95, s * 0.17, '#dbeafe');
+        ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(s * 1.05, s * 0.12); ctx.quadraticCurveTo(s * 1.3, s * 0.22, s * 1.6, s * 0.12); ctx.stroke();
+        eye(s * 0.95, -s * 0.08, s * 0.05);
+        ctx.restore();
+      } else if (k === 'ray') {
+        var fw = 0.55 + 0.45 * Math.sin(t * 2.2 + ph);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-s * 0.7, 0); ctx.quadraticCurveTo(-s * 1.5, Math.sin(t * 3 + ph) * s * 0.3, -s * 2.2, 0); ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(s * 0.8, 0); ctx.quadraticCurveTo(s * 0.4, -s * 1.1 * fw, -s * 0.2, -s * 1.15 * fw); ctx.quadraticCurveTo(-s * 0.3, -s * 0.3, -s * 0.75, 0); ctx.quadraticCurveTo(-s * 0.3, s * 0.3, -s * 0.2, s * 1.15 * fw); ctx.quadraticCurveTo(s * 0.4, s * 1.1 * fw, s * 0.8, 0); ctx.fill();
+        ctx.strokeStyle = 'rgba(203,213,225,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(s * 0.7, 0); ctx.lineTo(-s * 0.6, 0); ctx.stroke();
+        ell(s * 0.85, -s * 0.18, s * 0.12, s * 0.07, col); ell(s * 0.85, s * 0.18, s * 0.12, s * 0.07, col);
+        eye(s * 0.55, -s * 0.22, s * 0.05); eye(s * 0.55, s * 0.22, s * 0.05);
+      } else {
+        var pal = c.pal || FISH_PAL[0], w2 = wag * 0.25;
+        ctx.fillStyle = pal[0];
+        ctx.beginPath(); ctx.moveTo(-s * 0.9, 0); ctx.lineTo(-s * 1.6, -s * (0.55 + w2)); ctx.lineTo(-s * 1.6, s * (0.55 - w2)); ctx.closePath(); ctx.fill();
+        ell(0, 0, s, s * 0.6, pal[0]);
+        ctx.fillStyle = pal[1]; ctx.fillRect(-s * 0.2, -s * 0.55, s * 0.22, s * 1.1);
+        eye(s * 0.55, -s * 0.12, s * 0.1);
+      }
+    }
+
+    // Where a creature's banner sits: towed behind it on a short line, or
+    // held up overhead by the crab and the upright seahorse.
+    function banner(c) {
+      var k = CRITTER[c.kind] || CRITTER.fish, h = small ? 20 : 22;
+      if (c.kind === 'crab' || c.kind === 'seahorse') return { x: c.x - c.pw / 2, y: c.y - c.s * (c.kind === 'crab' ? 1.75 : 1.5) - h - 4, w: c.pw, h: h, ax: c.x, ay: c.y - c.s * (c.kind === 'crab' ? 1.7 : 1.3) };
+      var tail = c.x - c.dir * c.s * k.tail, gap = 16;
+      var bx = c.dir > 0 ? tail - gap - c.pw : tail + gap;
+      return { x: bx, y: c.y - h / 2, w: c.pw, h: h, ax: tail, ay: c.y };
+    }
+    function critterBox(c) {
+      var b = banner(c), half = c.s * 1.9, x0 = Math.min(b.x, c.x - half), x1 = Math.max(b.x + b.w, c.x + half);
+      var y0 = Math.min(b.y, c.y - c.s * 1.3), y1 = Math.max(b.y + b.h, c.y + c.s * 1.2);
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+    function drawCritters(t, dt) {
+      ctx.font = critterFont();
+      for (var i = 0; i < critters.length; i++) {
+        var c = critters[i];
+        var held = pointer && !c.dash && inBox(c.box, pointer.x, pointer.y);
+        var v = held ? 0 : c.v * (c.dash ? 7 : 1);
+        if (c.kind === 'crab' && !c.dash && (c.x < 40 || c.x > W - 40)) c.dir = c.x < 40 ? 1 : -1;
+        c.x += c.dir * v * dt;
+        var out = c.s * 2.4 + c.pw + 30;
+        if (c.x < -out || c.x > W + out) {
+          var n = makeCritter(c.lane, false);
+          if (n) { if (c.kind === 'crab') { n.y = c.y; } critters[i] = n; c = n; }
+        }
+        var bob = c.kind === 'crab' ? 0 : Math.sin(t * 1.2 + c.ph) * (c.kind === 'seahorse' ? 6 : 3);
+        var yy = c.y; c.y = yy + bob;
+        var b = banner(c);
+        // The line from the creature to its banner.
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        if (c.kind === 'crab' || c.kind === 'seahorse') { ctx.moveTo(b.ax, b.ay); ctx.lineTo(b.ax, b.y + b.h); }
+        else { var ex = c.dir > 0 ? b.x + b.w : b.x; ctx.moveTo(b.ax, b.ay); ctx.quadraticCurveTo((b.ax + ex) / 2, b.ay + 6 + Math.sin(t * 3 + c.ph) * 3, ex, b.y + b.h / 2); }
+        ctx.stroke();
+        ctx.save(); ctx.translate(c.x, c.y); if (c.kind !== 'crab') ctx.scale(c.dir, 1); ctx.globalAlpha = 0.97;
+        drawCritterBody(c, t);
+        ctx.restore(); ctx.globalAlpha = 1;
+        roundRect(b.x, b.y, b.w, b.h, b.h / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(b.x + 10, b.y + b.h / 2, 3.5, 0, 6.283); ctx.fillStyle = (CRITTER[c.kind] || CRITTER.fish).col; ctx.fill();
+        ctx.fillStyle = '#0f3b55'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(c.p.say, b.x + 18, b.y + b.h / 2 + 1);
+        labelBoxes.push({ x: b.x, y: b.y, w: b.w, h: b.h, text: c.p.say, kind: 'critter' });
+        c.box = critterBox(c);
+        c.y = yy;
+      }
+    }
+    function hitCritter(x, y) {
+      for (var i = critters.length - 1; i >= 0; i--) if (!critters[i].dash && inBox(critters[i].box, x, y)) return critters[i];
+      return null;
+    }
+
+    // The builder card is the ship. Whatever you tap is caught: a fishing
+    // line drops from the ship's hull and reels the bubble or creature up
+    // into it while the builder starts that prompt.
+    function shipPoint() {
+      var d = win.document, m = d && d.getElementById && d.getElementById('pb-app');
+      var r = m && m.getBoundingClientRect && m.getBoundingClientRect();
+      return r && r.height ? { x: r.left + r.width / 2, y: r.bottom - 6 } : { x: W / 2, y: surf() };
+    }
+    function reel(what, x, y, extra) {
+      var c = { what: what, x: x, y: y, t0: -1 };
+      for (var k in extra) c[k] = extra[k];
+      catches.push(c);
+    }
+    function drawCatches(t) {
+      if (!catches.length) return;
+      var sp = shipPoint(), keep = [];
+      for (var i = 0; i < catches.length; i++) {
+        var c = catches[i];
+        if (c.t0 < 0) c.t0 = t;
+        var f = Math.min(1, (t - c.t0) / 0.9), e = f * f * (3 - 2 * f);
+        var x = c.x + (sp.x - c.x) * e, y = c.y + (sp.y - c.y) * e;
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(x, y - (c.r || c.s || 10)); ctx.stroke();
+        ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 1 - f * 0.6;
+        var sc = 1 - e * 0.5; ctx.scale(sc, sc);
+        if (c.what === 'critter') { if (c.c.kind !== 'crab') ctx.scale(c.c.dir, 1); drawCritterBody(c.c, t); }
+        else {
+          ctx.beginPath(); ctx.arc(0, 0, c.r, 0, 6.283);
+          ctx.fillStyle = 'rgba(' + (c.tint ? c.tint[0] : '190,240,255') + ',0.45)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
+        }
+        ctx.restore(); ctx.globalAlpha = 1;
+        if (f < 1) keep.push(c);
+      }
+      catches = keep;
+    }
+
+    var floats = [], weeds = [], decor = [], jellies = [], catches = [];
 
     function nextIdea() {
       var s = texts[order[nextText++ % order.length]];
@@ -287,16 +669,14 @@
         var tip = AD_IDEAS[nextAdIdea++ % AD_IDEAS.length];
         ctx.font = font('small');
         var c = shape('small', wrap(tip.text, small ? 60 : 68, 3), 'AI idea', 0);
-        c.ad = false; c.aiIdea = true; c.idea = { task: tip.task, opt: null, text: tip.answer }; c.tint = ['196,170,255', '44,30,96']; unit.push(c);
+        c.ad = false; c.aiIdea = true; c.idea = { task: tip.task, opt: null, text: tip.text, answer: tip.answer }; c.tint = ['196,170,255', '44,30,96']; unit.push(c);
       } else {
-        var it = nextIdea(), big = it.opt === null;
-        var label = it.text;
-        if (!big && label.indexOf(': ') > 0) { label = label.slice(label.indexOf(': ') + 2); label = label.charAt(0).toUpperCase() + label.slice(1); }
-        ctx.font = font(big ? 'big' : 'small');
-        var b = big ? shape('big', wrap(it.text, small ? 66 : 78, 3), null, small ? 16 : 20)
-          : shape('small', wrap(shorten(label, 30), small ? 58 : 66, 3), null, Math.random() < 0.5 ? (small ? 14 : 16) : 0);
+        var it = nextIdea();
+        ctx.font = font('big');
+        // A big picture inside every bubble, with the idea under it.
+        var b = shape('big', wrap(it.text, small ? 66 : 78, 3), null, small ? 26 : 34);
         // Some ideas float in bigger bubbles than they need, for variety.
-        var grow = 1 + Math.pow(Math.random(), 2) * (big ? (small ? 0.35 : 0.6) : (small ? 0.15 : 0.3));
+        var grow = 1 + Math.pow(Math.random(), 2) * (small ? 0.4 : 0.7);
         b.r0 *= grow; b.rMax = b.r0 * 1.03; b.w = b.h = b.rMax * 2;
         b.ad = false; b.idea = it; b.tint = tintFor(it); unit.push(b);
       }
@@ -370,11 +750,6 @@
       }
       return out;
     }
-    function makeFish(i) {
-      var dir = Math.random() < 0.5 ? 1 : -1, size = (small ? 9 : 11) + Math.random() * 6;
-      var palettes = [['#f97316', '#ffffff'], ['#facc15', '#0ea5e9'], ['#38bdf8', '#fde047'], ['#f472b6', '#ffffff'], ['#a3e635', '#166534']];
-      return { x: Math.random() * W, y: surf() + 90 + Math.random() * (H * 0.75 - surf() - 90), dir: dir, size: size, speed: 18 + Math.random() * 22, ph: Math.random() * 6.28, pal: palettes[i % palettes.length] };
-    }
     function makeJelly() {
       return { x: Math.random() * W, y: H * (0.35 + Math.random() * 0.55), size: (small ? 14 : 18) + Math.random() * 10, ph: Math.random() * 6.28, c: Math.random() < 0.5 ? '236,72,153' : '167,139,250' };
     }
@@ -383,14 +758,14 @@
       var ads = maxAds(), want = wanted();
       bubbles = []; dots = [];
       weeds = makeWeeds(); decor = makeDecor();
-      fish = []; for (var f = 0; f < (small ? 2 : 4); f++) fish.push(makeFish(f));
+      populateCritters();
       jellies = []; for (var j = 0; j < (small ? 1 : 2); j++) jellies.push(makeJelly());
       var units = 0, tries = 0;
       while (bubbles.length < want && tries++ < want * 25) {
         // Spread the first Ad bubbles through the water instead of in a clump.
         var forceAd = ads > 0 && units % 6 === 3;
         var unit = makeUnit(forceAd);
-        if (place(unit, surf() + 30 + Math.random() * 40, H + 300)) units++;
+        if (place(unit, surf() + 30 + Math.random() * 40, H + (small ? 600 : 300))) units++;
       }
       for (var k = 0; k < (small ? 24 : 44); k++) dots.push(makeDot(Math.random() * H));
       floats = tools.map(function (tl, i) { return { tool: tl, slot: i, ph: Math.random() * 6.28 }; });
@@ -538,21 +913,6 @@
         for (var k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(k * 5, -12 + Math.abs(k) * 2); ctx.stroke(); }
       }
       ctx.restore();
-    }
-
-    // A few fish swim across, behind the bubbles.
-    function drawFish(f, t, dt) {
-      f.x += f.dir * f.speed * dt;
-      if (f.dir > 0 && f.x > W + 40) { f.x = -40; f.y = surf() + 90 + Math.random() * (H * 0.75 - surf() - 90); }
-      if (f.dir < 0 && f.x < -40) { f.x = W + 40; f.y = surf() + 90 + Math.random() * (H * 0.75 - surf() - 90); }
-      var y = f.y + Math.sin(t * 1.5 + f.ph) * 4, s = f.size, wag = Math.sin(t * 8 + f.ph) * 0.25;
-      ctx.save(); ctx.translate(f.x, y); ctx.scale(f.dir, 1); ctx.globalAlpha = 0.9;
-      ctx.fillStyle = f.pal[0];
-      ctx.beginPath(); ctx.moveTo(-s * 0.9, 0); ctx.lineTo(-s * 1.6, -s * (0.55 + wag)); ctx.lineTo(-s * 1.6, s * (0.55 - wag)); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.6, 0, 0, 6.283); ctx.fill();
-      ctx.fillStyle = f.pal[1]; ctx.fillRect(-s * 0.2, -s * 0.55, s * 0.22, s * 1.1);
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 0.55, -s * 0.12, s * 0.12, 0, 6.283); ctx.fill();
-      ctx.restore(); ctx.globalAlpha = 1;
     }
 
     // Jellyfish pulse slowly upward, then come back from the deep.
@@ -762,7 +1122,6 @@
       drawWater(t);
       drawFloor(t);
       for (var j = 0; j < jellies.length; j++) drawJelly(jellies[j], t, dt);
-      for (var f = 0; f < fish.length; f++) drawFish(fish[f], t, dt);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         d.y -= d.speed * dt; d.x += Math.sin(t * 2 + d.phase) * 0.25;
@@ -790,6 +1149,8 @@
         var nb = bubbles[m + 1];
         if (nb && nb.pair && nb.pair === bubbles[m].pair) drawTrail(bubbles[m], nb);
       }
+      drawCritters(t, dt);
+      drawCatches(t);
       drawSigns();
       drawFloats(t);
     }
@@ -863,6 +1224,16 @@
         if (tl) { if (app && app.startTool) started(app.startTool(tl.task, tl.tool)); return; }
         var sg = hitWeed(e.clientX, e.clientY, true);
         if (sg) { if (app && app.startIdea) started(app.startIdea(sg.task, null)); return; }
+        var cr = hitCritter(e.clientX, e.clientY);
+        if (cr) {
+          if (!app || !app.startIdea) return;
+          // Caught: it is reeled up into the ship and another swims in.
+          reel('critter', cr.x, cr.y, { c: cr, s: cr.s });
+          var at = critters.indexOf(cr), nc = makeCritter(cr.lane, false);
+          if (at >= 0) { if (nc) { if (cr.kind === 'crab') nc.y = cr.y; critters[at] = nc; } else critters.splice(at, 1); }
+          started(app.startIdea(cr.p.task, null, cr.p.text));
+          return;
+        }
         var i = hit(e.clientX, e.clientY);
         if (i >= 0) {
           // An Ad bubble opens the page's sponsored link in a new tab, only on a tap.
@@ -872,18 +1243,34 @@
           }
           var idea = bubbles[i].idea;
           if (!app || !app.startIdea) return;
-          // The tapped bubble pops: it leaves the water at once.
-          bubbles[i].y = -bubbles[i].h - 20;
-          started(app.startIdea(idea.task, idea.opt, idea.text));
+          // The tapped bubble is caught and reeled up into the ship.
+          var bb = bubbles[i];
+          if (bb.rx !== undefined) reel('bubble', bb.rx + bb.w / 2, bb.ry + bb.h / 2, { r: bb.r0, tint: bb.tint });
+          bb.y = -bb.h - 20;
+          started(app.startIdea(idea.task, idea.opt, idea.answer));
           return;
         }
         var p = hitWeed(e.clientX, e.clientY, false);
         if (p && app && app.startIdea) started(app.startIdea(p.task, null));
       });
+      // The "AI idea" bubble beside the banner ad: our own content, which
+      // starts a prompt about judging any offer and never opens the ad.
+      var adIdea = doc.getElementById && doc.getElementById('pb-ad-idea');
+      var adIdeaText = doc.getElementById && doc.getElementById('pb-ad-idea-text');
+      var adIdeaAt = Math.floor(Math.random() * AD_IDEAS.length);
+      function showAdIdea() { if (adIdeaText) adIdeaText.textContent = AD_IDEAS[adIdeaAt % AD_IDEAS.length].text; }
+      if (adIdea && adIdea.addEventListener) {
+        showAdIdea();
+        adIdea.addEventListener('click', function () {
+          var app = win.PromptBuilderApp, tip = AD_IDEAS[adIdeaAt % AD_IDEAS.length];
+          adIdeaAt++; showAdIdea();
+          if (app && app.startIdea) started(app.startIdea(tip.task, null, tip.answer));
+        });
+      }
       doc.addEventListener('mousemove', function (e) {
         var free = open(e.target);
         pointer = free ? { x: e.clientX, y: e.clientY } : null;
-        var on = free && (hit(e.clientX, e.clientY) >= 0 || !!hitFloat(e.clientX, e.clientY) || !!hitWeed(e.clientX, e.clientY));
+        var on = free && (hit(e.clientX, e.clientY) >= 0 || !!hitFloat(e.clientX, e.clientY) || !!hitWeed(e.clientX, e.clientY) || !!hitCritter(e.clientX, e.clientY));
         doc.documentElement.style.cursor = on ? 'pointer' : '';
       });
       doc.addEventListener('mouseleave', function () { pointer = null; });
@@ -906,10 +1293,12 @@
       count: live,
       labels: function () { return labelBoxes.slice(); },
       floats: function () { return floats.filter(function (f) { return f.box; }).map(function (f) { return { x: f.box.x, y: f.box.y, w: f.box.w, h: f.box.h, name: f.tool.name, task: f.tool.task, tool: f.tool.tool }; }); },
+      critters: function () { return critters.map(function (c) { return { x: c.x, y: c.y, kind: c.kind, say: c.p.say, task: c.p.task, text: c.p.text, box: c.box }; }); },
+      hitCritter: hitCritter, catches: function () { return catches.length; },
       weeds: function () { return weeds.map(function (k) { return { x: k.x, h: k.h, text: k.prompt.text, task: k.prompt.task, sign: k.sign }; }); },
       rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha, ad: b.ad, kind: b.kind, aiIdea: !!b.aiIdea, tint: b.tint && b.tint[0] }; }); }
     };
   }
 
-  return { starters: starters, shorten: shorten, start: start, icons: ICONS };
+  return { starters: starters, generalIdeas: generalIdeas, shorten: shorten, start: start, icons: ICONS };
 });

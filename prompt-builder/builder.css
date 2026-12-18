@@ -126,9 +126,9 @@ a { color: var(--accent); }
    this link's address), so this one steps aside instead of crossing them. */
 @media (min-width: 1240px) and (min-height: 600px) { .ad-bubble { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ad-bubble { animation: none !important; } }
-@media (min-width: 1280px) and (min-height: 600px) {
+@media (min-width: 1400px) and (min-height: 600px) {
   .ad-rail { margin: 0; }
-  .ad-banner { position: fixed; right: max(16px, calc((100vw - 860px) / 4 - 80px)); top: 50%; transform: translateY(-50%); z-index: 2; }
+  .ad-banner { position: fixed; right: max(12px, calc((100vw - 860px) / 4 - 130px)); top: 50%; transform: translateY(-50%); z-index: 2; }
 }
 
 /* Plain content below the tool */
@@ -167,3 +167,53 @@ a { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { .pb-sec { transition: none; } }
 .info .glass { border-radius: var(--radius); padding: 4px 22px 18px; margin-top: 18px; }
+
+/* The builder is a ship (SchafferAI, "the ship for AI", as CJ put it on
+   2026-12-18): a ship's wheel turns with every answer, the heading names
+   the AI the prompt will open in, and a hull with the ship's name sits under
+   the card. What you tap in the sea is reeled up into it on a line. */
+.ship-bridge { display: flex; align-items: center; gap: 8px; margin: -4px 0 4px; }
+.ship-wheel { width: 26px; height: 26px; flex: none; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1); }
+.ship-heading { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #0f3b55; background: rgba(255, 255, 255, .7); border: 1px solid rgba(15, 59, 85, .12); border-radius: 999px; padding: 3px 10px; }
+.ship-hull { flex: none; align-self: center; width: 92%; height: 30px; margin-top: -12px; position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(#1d4566, #12304a 70%, #b42318 70%, #b42318 82%, #12304a 82%); clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+  border-top: 3px solid #fff; color: #fff; pointer-events: none; }
+.ship-hull::before, .ship-hull::after { content: ""; position: absolute; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: #9fd8ff; box-shadow: 18px 0 #9fd8ff, 36px 0 #9fd8ff; }
+.ship-hull::before { left: 9%; }
+.ship-hull::after { right: calc(9% + 36px); }
+.ship-name { font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; margin-top: -6px; }
+.ship-tag { font-size: 11px; font-style: italic; opacity: .85; margin-top: -6px; }
+@media (max-width: 640px) {
+  .ship-hull { height: 24px; margin-top: -10px; }
+  .ship-hull::before, .ship-hull::after { display: none; }
+  .ship-name, .ship-tag { margin-top: -4px; font-size: 10px; }
+  .ship-wheel { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .ship-wheel { transition: none; } }
+
+/* The real banner ad floats in its own glass bubble: a tall oval wide
+   enough that the whole 160x300 ad sits inside it, uncropped and uncovered
+   (nothing is drawn over the ad itself). It bobs gently, like the bubbles,
+   and holds still under the pointer. Beside it, a small "AI idea" bubble of
+   our own starts a prompt about judging any offer; it never opens the ad. */
+.ad-orb { position: relative; width: 260px; height: 460px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(60% 55% at 50% 50%, rgba(6, 46, 74, .55), rgba(6, 46, 74, .25) 70%, rgba(190, 240, 255, .35));
+  border: 1.5px solid rgba(255, 255, 255, .75); box-shadow: inset 0 0 30px rgba(255, 255, 255, .35), inset 0 -18px 40px rgba(255, 196, 92, .25), 0 10px 30px rgba(16, 52, 79, .25);
+  animation: orb-bob 9s ease-in-out infinite; }
+.ad-orb::before { content: ""; position: absolute; left: 30px; top: 40px; width: 46px; height: 18px; border-radius: 50%; border-top: 3px solid rgba(255, 255, 255, .8); transform: rotate(-28deg); pointer-events: none; }
+.ad-orb .ad-frame { position: relative; z-index: 1; }
+.ad-orb .ad-label { position: relative; z-index: 1; margin-bottom: 4px; }
+.ad-orb:hover { animation-play-state: paused; }
+@keyframes orb-bob { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(6px, -12px); } 60% { transform: translate(-5px, -20px); } }
+.ad-ai-idea { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 112px; height: 112px; border-radius: 50%; padding: 10px; cursor: pointer;
+  font: 600 12px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #fff; text-align: center;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(44, 30, 96, .9), rgba(44, 30, 96, .6) 70%, rgba(196, 170, 255, .6)); border: 1.5px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, .3), 0 6px 18px rgba(16, 52, 79, .25); animation: orb-bob 9s ease-in-out infinite; animation-delay: -1.2s; }
+.ad-ai-tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: #7c3aed; border-radius: 999px; padding: 2px 8px; }
+@media (prefers-reduced-motion: reduce) { .ad-orb, .ad-ai-idea { animation: none; } }
+@media (min-width: 1400px) and (min-height: 600px) {
+  .ad-banner.ad-orb { top: calc(50% - 230px); transform: none; }
+}
+@media (min-width: 1400px) and (min-height: 760px) {
+  .ad-ai-idea { position: fixed; z-index: 2; top: calc(50% + 238px); right: calc(max(12px, calc((100vw - 860px) / 4 - 130px)) + 74px); }
+}
