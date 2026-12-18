@@ -11,8 +11,10 @@
  *     There is no visitor data yet, so this order is a starting guess.
  *   - After a task is picked the builder never stops asking. It goes through
  *     the task's own questions, then GENERAL questions that sharpen any
- *     result, then TRADEOFFS, then open DETAILS, and then keeps offering an
- *     open "anything else" box. Every answer makes the prompt more specific.
+ *     result, then TRADEOFFS, then DETAILS, then REFINE questions, and then
+ *     endless "which matters more" questions built from QUALITIES.
+ *   - Every question is multiple choice, and every question also lets the
+ *     visitor write their own answer. Every answer makes the prompt more specific.
  *   - The finished prompt tells the AI to produce the result straight away
  *     and not to ask questions back.
  *
@@ -43,7 +45,7 @@
 
   var TASKS = [
     {
-      id: 'email', fill: { q: 'In one sentence, what is the message about?', label: 'About', hint: 'For example: asking Dana for a 15-minute call about the analyst opening' },
+      id: 'email', fill: { q: 'In one sentence, what is the message about?', label: 'About', hint: 'For example: asking Dana for a 15-minute call about the analyst opening', options: ['Asking for a short call or meeting', 'Following up on a job application', 'Asking for help or a favor', 'Thanking someone', 'Complaining or asking for a refund', 'Sharing an update or news'] },
       title: 'Write an email or message', short: 'Email or message',
       role: 'an excellent business writer who writes short, clear messages that people answer',
       goal: 'Write a message for me to send. It is about: [what it is about].',
@@ -69,7 +71,7 @@
       ]
     },
     {
-      id: 'explain', fill: { q: 'What topic should it explain?', label: 'Topic', hint: 'For example: how mortgages work' },
+      id: 'explain', fill: { q: 'What topic should it explain?', label: 'Topic', hint: 'For example: how mortgages work', options: ['How money, loans or investing work', 'A health or science topic => a health or science topic: [which topic]', 'How a technology or app works => how a technology works: [which one]', 'A news story or event => a news story: [which one]', 'A school or work subject => a school or work subject: [which subject]', 'A legal, tax or government rule => a legal, tax or government rule: [which rule]'] },
       title: 'Explain something to me', short: 'Explain something',
       role: 'a patient expert teacher who explains things clearly and checks for common misunderstandings',
       goal: 'Explain a topic to me: [the topic].',
@@ -90,7 +92,7 @@
       ]
     },
     {
-      id: 'decide', fill: { q: 'In one sentence, what are you deciding or trying to fix?', label: 'The decision', hint: 'For example: whether to lease or buy a car' },
+      id: 'decide', fill: { q: 'In one sentence, what are you deciding or trying to fix?', label: 'The decision', hint: 'For example: whether to lease or buy a car', options: ['Whether to take a job offer', 'Whether to buy or lease something big => whether to buy or lease: [what]', 'Which of two options to pick => which of two options to pick: [option A] or [option B]', 'How to fix a problem at work => how to fix a problem at work: [the problem]', 'How to handle a hard conversation => how to handle a hard conversation with [who]', 'How to spend or save money => how to spend or save money: [amount and purpose]'] },
       title: 'Help me decide or solve a problem', short: 'Decide or solve',
       role: 'a calm, practical advisor who gives a clear recommendation and explains the trade-offs',
       goal: 'Help me with a decision or problem: [describe it in one sentence].',
@@ -111,7 +113,7 @@
       ]
     },
     {
-      id: 'plan', fill: { q: 'In one sentence, what is the goal?', label: 'The goal', hint: 'For example: launch my online store by March 1' },
+      id: 'plan', fill: { q: 'In one sentence, what is the goal?', label: 'The goal', hint: 'For example: launch my online store by March 1', options: ['Get fit or healthier', 'Learn a new skill => learn a new skill: [which skill]', 'Launch a project or product => launch [the project] by [date]', 'Find a new job', 'Move to a new home', 'Organize an event => organize [the event] on [date]'] },
       title: 'Make a step-by-step plan', short: 'Make a plan',
       role: 'a practical project planner who turns goals into concrete, doable steps',
       goal: 'Make a step-by-step plan for this goal: [the goal].',
@@ -151,7 +153,7 @@
       ]
     },
     {
-      id: 'trip', fill: { q: 'Where are you going, and for how many days?', label: 'Trip', hint: 'For example: Lisbon for 5 days in May' },
+      id: 'trip', fill: { q: 'Where are you going, and for how many days?', label: 'Trip', hint: 'For example: Lisbon for 5 days in May', options: ['A weekend city break => a weekend city trip to [city]', 'A week-long vacation => a one-week vacation to [place]', 'A family trip with kids => a family trip with kids to [place] for [number] days', 'A road trip => a road trip from [start] to [end] over [number] days', 'A work trip => a work trip to [city] for [number] days', 'Not sure where yet => somewhere I have not picked yet, for [number] days; suggest three places first'] },
       title: 'Plan a trip', short: 'Plan a trip',
       role: 'an experienced travel planner who builds realistic, well-paced itineraries',
       goal: 'Plan a trip for me: [where, and for how many days].',
@@ -194,7 +196,7 @@
       ]
     },
     {
-      id: 'meals', fill: { q: 'What do you want to cook or plan?', label: 'Food', hint: 'For example: weeknight dinners for a family of four' },
+      id: 'meals', fill: { q: 'What do you want to cook or plan?', label: 'Food', hint: 'For example: weeknight dinners for a family of four', options: ['Weeknight dinners for the week', 'Meals for a family with kids', 'Cooking for a party or guests', 'Healthy meals on a budget', 'Using what is in my fridge => meals using what I have: [ingredients]', 'One special dish => one special dish: [which dish]'] },
       title: 'Plan meals or find a recipe', short: 'Meals or recipe',
       role: 'a practical home cook and meal planner',
       goal: 'Help me with food: [what I want to cook or plan].',
@@ -216,7 +218,7 @@
       ]
     },
     {
-      id: 'social', fill: { q: 'What is the post about?', label: 'Topic', hint: 'For example: our new spring menu' },
+      id: 'social', fill: { q: 'What is the post about?', label: 'Topic', hint: 'For example: our new spring menu', options: ['A new product or service => a new product or service: [what it is]', 'An event or sale => an event or sale: [details and date]', 'A personal milestone or news', 'A tip or how-to for my audience', 'Hiring or job news', 'A thank-you to customers or followers'] },
       title: 'Write a social media post', short: 'Social media post',
       role: 'a social media writer who writes posts that sound human and get engagement',
       goal: 'Write a social media post for me about: [topic].',
@@ -254,7 +256,7 @@
       ]
     },
     {
-      id: 'ideas', fill: { q: 'What do you need ideas for?', label: 'Ideas for', hint: 'For example: a 40th birthday party' },
+      id: 'ideas', fill: { q: 'What do you need ideas for?', label: 'Ideas for', hint: 'For example: a 40th birthday party', options: ['A gift => a gift for [who]', 'A party or event', 'A business or side hustle', 'Content to post online', 'A name for something => a name for [what]', 'Things to do this weekend'] },
       title: 'Brainstorm ideas', short: 'Brainstorm ideas',
       role: 'a creative strategist who produces specific, original ideas',
       goal: 'Brainstorm ideas for: [what you need ideas for].',
@@ -272,7 +274,7 @@
       ]
     },
     {
-      id: 'website', fill: { q: 'In one sentence, what is the website for?', label: 'The website', hint: 'For example: a portfolio for my wedding photography' },
+      id: 'website', fill: { q: 'In one sentence, what is the website for?', label: 'The website', hint: 'For example: a portfolio for my wedding photography', options: ['A portfolio of my work', 'A small business site', 'An online store', 'A personal blog', 'A landing page for one product => a landing page for one product: [the product]', 'An event or wedding site'] },
       title: 'Build a website', short: 'Build a website',
       role: 'an experienced web designer and front-end developer',
       goal: 'Build a website for me: [what it is for].',
@@ -292,7 +294,7 @@
       ]
     },
     {
-      id: 'code', fill: { q: 'What should the code do, or what error do you see?', label: 'The code', hint: 'For example: rename 300 photos by date' },
+      id: 'code', fill: { q: 'What should the code do, or what error do you see?', label: 'The code', hint: 'For example: rename 300 photos by date', options: ['Automate a boring task => automating a task: [the task]', 'Fix an error => fixing this error: [paste the error]', 'A spreadsheet formula or macro', 'A small website or web page', 'Analyzing data in a file', 'A script for my computer => a script that [what it should do]'] },
       title: 'Write or fix code', short: 'Write or fix code',
       role: 'a senior software engineer who writes clean, working, well-commented code',
       goal: 'Help me with code: [what it should do, or the error].',
@@ -311,7 +313,7 @@
       ]
     },
     {
-      id: 'business', fill: { q: 'In one sentence, what is the business?', label: 'The business', hint: 'For example: mobile dog grooming in Austin' },
+      id: 'business', fill: { q: 'In one sentence, what is the business?', label: 'The business', hint: 'For example: mobile dog grooming in Austin', options: ['A local service business => a local service business: [what and where]', 'An online store', 'Freelance or consulting work', 'A food or drink business', 'An app or software product', 'A side hustle alongside my job'] },
       title: 'Start or grow a business', short: 'Business plan',
       role: 'a seasoned small-business advisor',
       goal: 'Help me plan my business: [one sentence on the business].',
@@ -330,7 +332,7 @@
       ]
     },
     {
-      id: 'other', fill: { q: 'In one sentence, what do you want the AI to do?', label: 'The task', hint: 'For example: write a toast for my sister\'s wedding' },
+      id: 'other', fill: { q: 'In one sentence, what do you want the AI to do?', label: 'The task', hint: 'For example: write a toast for my sister\'s wedding', options: ['Write a speech or toast', 'Prepare for an interview or meeting', 'Learn a language', 'Write a story or poem', 'Make a study guide', 'Give feedback on my idea => feedback on my idea: [the idea]'] },
       title: 'Something else', short: 'Something else', custom: true,
       role: 'a skilled expert in whatever this task needs',
       goal: 'Help me with this: [describe what you want].',
@@ -383,16 +385,57 @@
     ], { tradeoff: true });
   });
 
-  // Open questions. Answers are typed. After these the builder keeps offering "anything else".
+  // Detail questions. Each one is multiple choice; the visitor can always write their own instead.
   var DETAILS = [
-    { id: 'd-names', label: 'Names, dates and numbers to use', q: 'Any names, dates or numbers the AI should use?', open: true },
-    { id: 'd-example', label: 'An example I like', q: 'Describe an example you like, or paste one.', open: true },
-    { id: 'd-reject', label: 'What would make me reject it', q: 'What would make you throw the result away?', open: true },
-    { id: 'd-people', label: 'Other people involved', q: 'Who else is involved, and what do they care about?', open: true },
-    { id: 'd-tried', label: 'What I already tried', q: 'What have you already tried or ruled out?', open: true },
-    { id: 'd-must', label: 'One thing it must get right', q: 'What is the one thing it must get right?', open: true }
+    Q('d-names', 'Names, dates and numbers', 'Should the AI use specific names, dates or numbers?', ['Names of people => use these names: [names]', 'Dates => use these dates: [dates]', 'Prices or numbers => use these figures: [figures]', 'Leave blanks for me => leave [brackets] for every name, date and number'], MULTI),
+    Q('d-example', 'An example I like', 'Is there an example it should match?', ['Yes, I will paste it at the end => match the example pasted at the end', 'A well-known style => match the style of [who or what]', 'No example']),
+    Q('d-reject', 'What would make me reject it', 'What would make you throw the result away?', ['Too long', 'Too generic', 'Wrong tone', 'Made-up facts', 'Too salesy', 'Hard to read'], MULTI),
+    Q('d-people', 'Other people involved', 'Who else is involved?', ['Nobody else', 'My manager', 'A client or customer', 'My team', 'My family', 'Someone I need to win over']),
+    Q('d-tried', 'What I already tried', 'Have you tried this before?', ['No, this is my first try', 'Another AI was too vague => I tried another AI and the answer was too vague', 'I wrote it myself and got stuck => I tried it myself and got stuck', 'I tried and it did not work => I tried before and it did not work: [what you tried]']),
+    Q('d-must', 'One thing it must get right', 'What is the one thing it must get right?', ['The facts', 'The tone', 'The main ask', 'The length', 'The format', 'The deadline'])
   ];
-  var MORE = { id: 'more', label: 'More details', q: 'Anything else the AI should know?', open: true, repeat: true };
+
+  // After the details, the builder keeps asking. First these refining questions...
+  var REFINE = [
+    Q('r-knows', 'What the reader already knows', 'How much does the reader already know about this?', ['Nothing', 'A little', 'A lot', 'They are experts']),
+    Q('r-feel', 'How the reader should feel', 'How should the reader feel afterwards?', ['Confident', 'Excited', 'Reassured', 'Informed', 'Ready to act']),
+    Q('r-after', 'What should happen next', 'What should happen right after someone reads it?', ['They reply', 'They make a decision', 'They buy or sign up', 'They learn something', 'Nothing in particular']),
+    Q('r-watch', 'Biggest risk to avoid', 'Which mistake should the AI watch for most?', ['Being too long', 'Sounding robotic', 'Getting facts wrong', 'Being too vague', 'Being too pushy']),
+    Q('r-open', 'How it opens', 'How should it start?', ['With the main point', 'With a question', 'With a short story', 'With a number or fact']),
+    Q('r-close', 'How it ends', 'What should the last line do?', ['With a clear next step', 'With a short summary', 'With a question', 'No special ending']),
+    Q('r-depth', 'Depth on each point', 'How much detail on each point?', ['One line each', 'A short paragraph each', 'As much as each point needs']),
+    Q('r-sources', 'Sources', 'Should it say where facts come from?', ['Yes, name the sources', 'Only for numbers', 'No']),
+    Q('r-assume', 'Assumptions', 'Should it list the assumptions it made?', ['Yes, at the end', 'Only the big ones', 'No']),
+    Q('r-alts', 'Alternatives', 'Should it offer alternatives?', ['No, the one best answer', 'Two options', 'Three options with pros and cons']),
+    Q('r-humor', 'Humor', 'Any humor?', ['None', 'A light touch', 'Fun is welcome']),
+    Q('r-sure', 'How sure it sounds', 'How confident should it sound?', ['Very confident', 'Balanced', 'Careful and modest']),
+    Q('r-urgency', 'Urgency', 'How urgent should it feel?', ['Urgent', 'Normal', 'Relaxed']),
+    Q('r-level', 'Reading level', 'What reading level?', ['A 12-year-old could follow it', 'Everyday adult', 'Professional', 'Expert']),
+    Q('r-sentences', 'Sentence style', 'What kind of sentences?', ['Short and punchy', 'A mix', 'Longer and flowing']),
+    Q('r-bold', 'Key points', 'Put key points in bold?', ['Yes', 'No']),
+    Q('r-specifics', 'Specifics', 'How many specifics and numbers?', ['As many as possible', 'Some', 'As few as possible']),
+    Q('r-risks', 'Risks', 'Should it point out risks or downsides?', ['Yes, list them', 'Only the major ones', 'No']),
+    Q('r-check', 'Self-check', 'Should it check its own work before answering?', ['Yes, and list what it checked', 'Yes, quietly', 'No need']),
+    Q('r-compare', 'Comparison', 'Should it compare against anything?', ['Common best practice', 'What others in my field do', 'What I did before => what I did before: [what you did]', 'No comparison']),
+    Q('r-reader-where', 'Where it will be read', 'Where will it be read or used?', ['On a phone', 'On a computer', 'Printed', 'Read out loud']),
+    Q('r-skim', 'Easy to skim', 'Should it be easy to skim?', ['Yes, headings and bullets', 'Somewhat', 'No, it is read in full']),
+    Q('r-title', 'Title', 'Add a title or headline?', ['Yes, one', 'Three to pick from', 'No title']),
+    Q('r-tldr', 'One-line summary', 'Start with a one-line summary?', ['Yes', 'No']),
+    Q('r-terms', 'Technical terms', 'If it uses a technical term, it should:', ['Explain it in plain words', 'Leave it as is', 'Avoid technical terms']),
+    Q('r-inclusive', 'Inclusive language', 'Use gender-neutral, inclusive wording?', ['Yes', 'No preference']),
+    Q('r-one-thing', 'If it can do one thing well', 'If it can only do one thing well, what should it be?', ['Be clear', 'Be persuasive', 'Be complete', 'Be quick to read']),
+    Q('r-state', 'How finished', 'How finished should the result be?', ['Ready to use as is', 'A draft I will edit', 'Notes I will expand']),
+    Q('r-sample', 'My writing style', 'Should it match how you write?', ['Yes, I will paste a sample at the end => match my writing sample pasted at the end', 'Keep it neutral']),
+    Q('r-audience-size', 'How many readers', 'How many people will read it?', ['One person', 'A small group', 'Many people'])
+  ];
+
+  // ...then "which matters more" questions built from pairs, then trios, of these qualities.
+  // There are thousands of combinations, so the questions never run out and never repeat.
+  var QUALITIES = ['clarity', 'brevity', 'accuracy', 'warmth', 'creativity', 'persuasiveness', 'originality', 'practicality', 'authority', 'friendliness', 'precision', 'flexibility', 'ease of use', 'honesty about limits', 'a personal touch', 'empathy', 'clear structure', 'confidence', 'humor', 'real examples'];
+
+  var MORE = { id: 'more', label: 'More details', refine: REFINE, qualities: QUALITIES };
+
+  TASKS.forEach(function (t) { if (t.fill && t.fill.options) t.fill.options = t.fill.options.map(opt); });
 
   var lib = { tasks: TASKS, general: GENERAL, tradeoffs: TRADEOFFS, details: DETAILS, more: MORE, rules: COMMON_RULES };
   if (typeof module === 'object' && module.exports) module.exports = lib;

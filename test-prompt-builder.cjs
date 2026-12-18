@@ -1,5 +1,5 @@
 'use strict';
-// Tests for the homepage prompt builder (v3: minimal, never-ending questions).
+// Tests for the homepage prompt builder (v3.2: every question multiple choice with a write-in, never-ending).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,8 +13,7 @@ function allAnswered(task, n) {
   const answers = {};
   for (let i = 0; i < n; i++) {
     const q = PB.questionAt(task, LIB, i);
-    if (q.open) answers[q.id] = { text: 'sample answer ' + i };
-    else answers[q.id] = { pick: q.multi ? [0, 1] : [0] };
+    answers[q.id] = i % 5 === 4 ? { text: 'sample answer ' + i } : { pick: q.multi ? [0, 1] : [0] };
   }
   return answers;
 }
@@ -73,23 +72,64 @@ test('every prompt tells the AI not to ask questions and to deliver now', () => 
   }
 });
 
-test('questions never run out, and each one is new', () => {
+test('questions never run out, each one is new, and each one is multiple choice', () => {
   const task = LIB.tasks[0];
   const seen = new Set();
-  for (let n = 0; n < 200; n++) {
+  const seenText = new Set();
+  for (let n = 0; n < 2000; n++) {
     const q = PB.questionAt(task, LIB, n);
     assert(q && q.q, 'question ' + n + ' exists');
     assert(!seen.has(q.id), 'question id ' + q.id + ' repeats');
-    seen.add(q.id);
+    assert(!seenText.has(q.q), 'question text repeats: ' + q.q);
+    seen.add(q.id); seenText.add(q.q);
+    assert(!q.open, 'question ' + n + ' (' + q.id + ') is text-only');
+    assert(q.options && q.options.length >= 2, 'question ' + n + ' (' + q.id + ') has choices');
   }
 });
 
-test('a typed topic replaces the bracket in the goal', () => {
+test('every question of every task is multiple choice', () => {
+  for (const task of LIB.tasks) {
+    for (const q of PB.questionsFor(task, LIB)) {
+      assert(!q.open, task.id + '/' + q.id + ' is text-only');
+      assert(q.options && q.options.length >= 2, task.id + '/' + q.id + ' has choices');
+    }
+  }
+});
+
+test('extra questions build clean text, also when read back later', () => {
+  const task = LIB.tasks[0];
+  const base = PB.questionsFor(task, LIB).length;
+  for (const k of [1, 15, 30, 31, 100, 221, 222, 1361, 1400, 6000]) {
+    const q = PB.moreAt(LIB, k);
+    q.options.forEach((o, i) => {
+      const text = PB.buildPrompt(task, LIB, { [q.id]: { pick: [i] } }, 0);
+      assert(!BAD.test(text), q.id + '/' + i + ' gave: ' + text.match(BAD));
+      assert(text.includes((o.t || o.l).replace(/[.]$/, '').slice(1, 20)), q.id + '/' + i + ' answer is in the prompt');
+    });
+  }
+  assert.equal(PB.questionAt(task, LIB, base).id, 'more-1');
+});
+
+test('a picked or written topic replaces the bracket in the goal', () => {
   for (const task of LIB.tasks.filter((t) => t.fill)) {
     assert(/\[[^\]]+\]/.test(task.goal), task.id + ' goal has a bracket to fill');
-    const text = PB.buildPrompt(task, LIB, { fill: { text: 'ZZTOPIC' } }, 1);
-    assert.match(text, /ZZTOPIC/);
+    const typed = PB.buildPrompt(task, LIB, { fill: { text: 'ZZTOPIC' } }, 1);
+    assert.match(typed, /ZZTOPIC/);
+    task.fill.options.forEach((o, i) => {
+      const text = PB.buildPrompt(task, LIB, { fill: { pick: [i] } }, 1);
+      const goal = text.split('\n\n')[1];
+      const want = (o.t || o.l).replace(/[.]$/, '');
+      assert(goal.toLowerCase().includes(want.toLowerCase()), task.id + ' fill ' + i + ' gave goal: ' + goal);
+      assert(!BAD.test(goal), task.id + ' fill ' + i + ' gave: ' + goal);
+    });
   }
+});
+
+test('a written answer to a choice question goes into the prompt', () => {
+  const task = LIB.tasks[0];
+  const text = PB.buildPrompt(task, LIB, { who: { text: 'the hiring manager at Acme' }, 'tr-short': { text: 'short but warm' } }, 60);
+  assert.match(text, /Who it is to: The hiring manager at Acme\./);
+  assert.match(text, /short but warm/i);
 });
 
 test('tasks that work on your own text ask you to paste it', () => {
