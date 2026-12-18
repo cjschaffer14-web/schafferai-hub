@@ -12,7 +12,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root && root.document) {
     root.PromptBuilder = api;
-    var go = function () { if (root.PROMPT_LIBRARY) api.mount(root.document, root.PROMPT_LIBRARY, root); };
+    var go = function () { if (root.PROMPT_LIBRARY) root.PromptBuilderApp = api.mount(root.document, root.PROMPT_LIBRARY, root); };
     if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', go); else go();
   }
 })(typeof window !== 'undefined' ? window : null, function () {
@@ -250,7 +250,7 @@
     function renderTaskPicker() {
       qCount.textContent = 'Free prompt builder';
       qTitle.textContent = 'What do you want AI to do?';
-      qHint.textContent = 'Pick one. Each answer after this makes your prompt more exact.';
+      qHint.textContent = 'Pick one, or tap a rising bubble for a fresh idea. Each answer makes your prompt more exact.';
       optsEl.textContent = ''; optsEl.className = 'pb-options pb-tasks';
       ownEl.hidden = true; navEl.textContent = '';
       lib.tasks.forEach(function (t, i) {
@@ -333,8 +333,24 @@
     ['pb-claude', 'pb-chatgpt'].forEach(function (id) { $(id).addEventListener('click', function () { copyText(doc, win, state.text || ''); }); });
     $('pb-gemini').href = GEMINI_URL;
 
+    // Start from an idea (a tapped bubble): pick its task and, when the idea is
+    // one of the task's topic choices, answer that first question with it.
+    function startIdea(taskId, optIndex) {
+      var t = null;
+      lib.tasks.forEach(function (x) { if (x.id === taskId) t = x; });
+      if (!t) return false;
+      pickTask(t);
+      var q = questionAt(t, lib, 0);
+      if (q.fill && typeof optIndex === 'number' && q.options && q.options[optIndex]) {
+        setAnswer(q, { pick: [optIndex] });
+        advance(q);
+        announce('Started from the idea: ' + q.options[optIndex].l + '.');
+      }
+      return true;
+    }
+
     renderTaskPicker();
-    return { state: state, pickTask: pickTask, restart: restart };
+    return { state: state, pickTask: pickTask, restart: restart, startIdea: startIdea };
   }
 
   return {

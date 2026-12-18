@@ -179,3 +179,79 @@ test('the builder makes no network calls and stores nothing', () => {
     fs.readFileSync(path.join(__dirname, 'prompt-builder/library.js'), 'utf8');
   assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|sendBeacon/);
 });
+
+// A tiny stand-in for the page, enough to mount the builder outside a browser.
+function fakePage() {
+  function Node(tag) {
+    this.tag = tag; this.children = []; this.attrs = {}; this.handlers = {}; this.hidden = false;
+    this.value = ''; this.placeholder = ''; this.className = ''; this._text = '';
+  }
+  Object.defineProperty(Node.prototype, 'textContent', {
+    get() { return this._text + this.children.map((c) => c.textContent).join(''); },
+    set(v) { this._text = String(v); this.children = []; }
+  });
+  Node.prototype.appendChild = function (c) { this.children.push(c); return c; };
+  Node.prototype.setAttribute = function (k, v) { this.attrs[k] = v; if (k === 'class') this.className = v; };
+  Node.prototype.addEventListener = function (k, f) { this.handlers[k] = f; };
+  Node.prototype.focus = function () {};
+  Node.prototype.click = function () { if (this.handlers.click) this.handlers.click({ preventDefault() {} }); };
+  Node.prototype.querySelectorAll = function () { return this.children.filter((c) => /pb-opt/.test(c.className)); };
+  const ids = {};
+  const doc = {
+    getElementById: (id) => ids[id] || (ids[id] = new Node('div')),
+    createElement: (t) => new Node(t),
+    addEventListener() {},
+    execCommand: () => true
+  };
+  return { doc, ids };
+}
+
+test('a tapped bubble idea starts the builder with that topic already answered', () => {
+  const { doc, ids } = fakePage();
+  const app = PB.mount(doc, LIB, { navigator: {} });
+  const OC = require('./prompt-builder/ocean.js');
+  const ideas = OC.starters(LIB);
+  const withTopic = ideas.find((i) => i.task === 'email' && i.opt === 0);
+  assert(withTopic, 'expected an email topic idea');
+  assert.equal(app.startIdea(withTopic.task, withTopic.opt), true);
+  assert.equal(app.state.task.id, 'email');
+  assert.equal(app.state.n, 1, 'the topic question is answered, so the builder moves on');
+  assert.match(ids['pb-text'].textContent, /It is about: asking for a short call or meeting/);
+  // An idea with no topic just picks the task and asks the topic question.
+  const plain = ideas.find((i) => i.task === 'trip' && i.opt === null);
+  assert.equal(app.startIdea(plain.task, plain.opt), true);
+  assert.equal(app.state.task.id, 'trip');
+  assert.equal(app.state.n, 0);
+  assert.equal(app.startIdea('no-such-task', 0), false);
+});
+
+test('bubble ideas come only from the library, are short, and each maps to a real task and topic', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const ideas = OC.starters(LIB);
+  assert(ideas.length >= 60, 'expected plenty of ideas, got ' + ideas.length);
+  const ids = new Set(LIB.tasks.map((t) => t.id));
+  const texts = new Set();
+  for (const i of ideas) {
+    assert(i.text.length <= 44, 'too long: ' + i.text);
+    assert(!/=>|\[|\]/.test(i.text), 'raw prompt text leaked into a bubble: ' + i.text);
+    assert(ids.has(i.task), 'unknown task for ' + i.text);
+    if (i.opt !== null) assert(LIB.tasks.find((t) => t.id === i.task).fill.options[i.opt], 'bad topic for ' + i.text);
+    assert(!texts.has(i.text), 'repeated bubble: ' + i.text); texts.add(i.text);
+  }
+});
+
+test('the ocean background is light on battery and respects reduce motion', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  assert.match(src, /visibilitychange/);
+  assert.match(src, /Math\.min\(win\.devicePixelRatio \|\| 1, 1\.5\)/);
+  assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|sendBeacon/);
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /<canvas id="pb-ocean" class="ocean" aria-hidden="true">/);
+  assert.match(html, /src="\.\/prompt-builder\/ocean\.js/);
+  // The builder lives inside one screen-high block; the guide and ad come after it.
+  const screen = html.indexOf('class="screen"'), nav = html.indexOf('id="pb-nav"'), below = html.indexOf('class="page-wrap below"');
+  assert(screen >= 0 && screen < nav && nav < below);
+  const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
+  assert.match(css, /\.screen \{ height: 100vh; height: 100dvh;[^}]*overflow: hidden/);
+});

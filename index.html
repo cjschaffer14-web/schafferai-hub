@@ -10,22 +10,24 @@
        crossorigin="anonymous"></script>
   <link rel="canonical" href="https://schafferai.com/" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218f" />
+  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218g" />
 </head>
 <body>
-  <div class="bg-light" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <canvas id="pb-ocean" class="ocean" aria-hidden="true"></canvas>
 
+  <div class="screen">
   <header class="site-header">
     <a class="brand-link" href="./"><span class="brand-mark" aria-hidden="true">S</span><span>SchafferAI</span></a>
     <a class="login-btn" href="./me/" rel="nofollow">Login</a>
   </header>
 
-  <main class="page-wrap" id="pb-app">
+  <main class="tool" id="pb-app">
     <noscript><p>The prompt builder needs JavaScript. The guide and questions below work without it.</p></noscript>
 
     <section id="pb-prompt" class="pb-prompt glass" aria-labelledby="pb-prompt-title" hidden>
       <div class="pb-prompt-head">
         <strong id="pb-prompt-title">Your prompt</strong>
+        <p id="pb-status" class="pb-status" role="status" aria-live="polite"></p>
         <span id="pb-meter" aria-live="off"></span>
       </div>
       <div id="pb-text" class="pb-text" tabindex="0" aria-label="Your prompt so far"></div>
@@ -34,7 +36,6 @@
         <button id="pb-copy" class="pb-secondary" type="button">Copy</button>
         <span class="pb-also">Also:<a id="pb-claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a id="pb-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></span>
       </div>
-      <p id="pb-status" class="pb-status" role="status" aria-live="polite"></p>
     </section>
 
     <section class="pb-ask glass" aria-labelledby="pb-q">
@@ -48,7 +49,10 @@
       </div>
       <div id="pb-nav" class="pb-nav"></div>
     </section>
+  </main>
+  </div>
 
+  <div class="page-wrap below">
     <aside class="ad-section" aria-label="Sponsored content">
       <span class="ad-label">Advertisement</span>
       <div class="ad-slot">
@@ -62,7 +66,7 @@
         <p>Most AI answers disappoint for one reason: the request leaves out who it is for, what it should look like and what to avoid. So the AI guesses, or asks you a string of questions. This builder asks those questions for you, one tap at a time, and writes the answers into a single prompt.</p>
         <ol>
           <li><strong>Pick what you want done.</strong> The list starts with what people use AI for most: writing, advice and looking things up.</li>
-          <li><strong>Answer as many questions as you like.</strong> There is no last question. Each answer makes the prompt more specific. Tap "Not sure, AI decides" when you have no preference.</li>
+          <li><strong>Answer as many questions as you like.</strong> Everything fits on one screen, with your prompt on top. There is no last question. Each answer makes the prompt more specific. Tap "Not sure, AI decides" when you have no preference.</li>
           <li><strong>Copy and open Gemini.</strong> Paste the prompt and send. It tells the AI to deliver the finished result in its first reply, with blanks in [square brackets] for anything only you know.</li>
         </ol>
       </section>
@@ -99,15 +103,16 @@
         <p>It is free and needs no account. The builder runs in your browser and does not send or save your answers. The page shows ads from Google AdSense. See the <a href="./privacy/">Privacy Policy</a> and <a href="./terms/">Terms of Use</a>.</p>
       </section>
     </div>
-  </main>
+  </div>
 
   <footer class="site-footer">
     <span>© 2026 SchafferAI · <a href="mailto:c@schafferai.com">c@schafferai.com</a></span>
     <nav aria-label="Footer"><a href="./tools/">Tools</a><a href="./about/">About</a><a href="./contact/">Contact</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a></nav>
   </footer>
 
-  <script src="./prompt-builder/library.js?v=20261218f"></script>
-  <script src="./prompt-builder/builder.js?v=20261218f"></script>
+  <script src="./prompt-builder/library.js?v=20261218g"></script>
+  <script src="./prompt-builder/builder.js?v=20261218g"></script>
+  <script src="./prompt-builder/ocean.js?v=20261218g"></script>
   <script defer src="/ads.js"></script>
 </body>
 </html>
