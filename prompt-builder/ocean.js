@@ -130,7 +130,8 @@
     }
 
     function makeDot(y) {
-      return { x: Math.random() * W, y: y, r: 1.5 + Math.random() * 4, speed: 20 + Math.random() * 40, phase: Math.random() * 6.28 };
+      var r = 1 + Math.pow(Math.random(), 2) * 4;
+      return { x: Math.random() * W, y: y, r: r, speed: 18 + r * 12 + Math.random() * 20, phase: Math.random() * 6.28 };
     }
 
     function populate() {
@@ -149,38 +150,52 @@
       ctx.closePath();
     }
 
+    // Sunlit water: bright near the surface, deeper blue below, with soft
+    // slanting rays and drifting caustic light near the top.
+    var caustics = [];
+    for (var ci = 0; ci < 9; ci++) caustics.push({ x: Math.random(), y: Math.random() * 0.35, r: 0.08 + Math.random() * 0.1, sp: 0.03 + Math.random() * 0.05, ph: Math.random() * 6.28 });
     function drawWater(t) {
       var g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#eaf8ff'); g.addColorStop(0.35, '#bfe8f7'); g.addColorStop(0.75, '#86cbe6'); g.addColorStop(1, '#5fb2d6');
+      g.addColorStop(0, '#d9f4fb'); g.addColorStop(0.3, '#a3dcee'); g.addColorStop(0.7, '#4fa6cf'); g.addColorStop(1, '#25719c');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      // Light rays slanting down from the surface.
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      for (var i = 0; i < 5; i++) {
-        var cx = W * (0.1 + i * 0.2) + Math.sin(t * 0.15 + i * 1.7) * W * 0.04;
-        var spread = W * 0.05 + i * 8;
-        var rg = ctx.createLinearGradient(0, 0, 0, H * 0.85);
-        rg.addColorStop(0, 'rgba(255,255,255,0.20)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      for (var i = 0; i < 4; i++) {
+        var cx = W * (0.12 + i * 0.26) + Math.sin(t * 0.12 + i * 1.7) * W * 0.03;
+        var spread = W * 0.05 + i * 6;
+        var rg = ctx.createLinearGradient(0, 0, 0, H * 0.8);
+        rg.addColorStop(0, 'rgba(255,255,255,0.13)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = rg;
         ctx.beginPath(); ctx.moveTo(cx - spread * 0.4, 0); ctx.lineTo(cx + spread * 0.4, 0);
-        ctx.lineTo(cx + spread * 2.4 + W * 0.08, H * 0.85); ctx.lineTo(cx + spread * 0.6 + W * 0.08, H * 0.85); ctx.closePath(); ctx.fill();
+        ctx.lineTo(cx + spread * 2.2 + W * 0.07, H * 0.8); ctx.lineTo(cx + spread * 0.6 + W * 0.07, H * 0.8); ctx.closePath(); ctx.fill();
+      }
+      var m = Math.min(W, H);
+      for (var c = 0; c < caustics.length; c++) {
+        var k = caustics[c];
+        var kx = ((k.x + Math.sin(t * k.sp + k.ph) * 0.06) % 1) * W, ky = (k.y + Math.cos(t * k.sp * 1.3 + k.ph) * 0.03) * H;
+        var kr = k.r * m * (0.85 + 0.15 * Math.sin(t * 0.7 + k.ph));
+        var cg = ctx.createRadialGradient(kx, ky, 0, kx, ky, kr);
+        cg.addColorStop(0, 'rgba(255,255,255,0.10)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(kx, ky, kr * 1.6, kr, 0, 0, 6.283); ctx.fill();
       }
       ctx.restore();
-      // Shimmering surface band.
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      for (var b = 0; b < 2; b++) {
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        for (var x = 0; x <= W + 20; x += 20) ctx.lineTo(x, 14 + b * 10 + Math.sin(x * 0.012 + t * (0.6 + b * 0.3) + b) * 6);
-        ctx.lineTo(W, 0); ctx.closePath(); ctx.fill();
-      }
+      // The bright underside of the surface.
+      var sg = ctx.createLinearGradient(0, 0, 0, 70);
+      sg.addColorStop(0, 'rgba(255,255,255,0.45)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, 70);
     }
 
+    // Tiny air bubbles: clear, with a thin rim and a point of light.
     function drawDot(d) {
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1; ctx.stroke();
+      var g = ctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, d.r * 0.1, d.x, d.y, d.r);
+      g.addColorStop(0, 'rgba(255,255,255,0.05)'); g.addColorStop(0.8, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0.55)');
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fillStyle = g; ctx.fill();
+      if (d.r > 2) { ctx.beginPath(); ctx.arc(d.x - d.r * 0.35, d.y - d.r * 0.35, d.r * 0.22, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); }
     }
 
+    // An idea bubble: a clear air bubble stretched around its words, bright
+    // at the rim, with a curved highlight and a faint rainbow sheen.
     function drawBubble(b, t) {
+      var wob = Math.sin(t * 1.6 + b.phase) * 0.6;
       var x = b.x + Math.sin(t * b.freq + b.phase) * b.sway - b.w / 2;
       var y = b.y;
       var a = Math.max(0, Math.min(1, (H - y) / 120, (y - 30) / 160));
@@ -188,15 +203,20 @@
       b.rx = x; b.ry = y; b.alpha = a;
       if (a <= 0) return;
       ctx.globalAlpha = a;
-      roundRect(x, y, b.w, b.h, b.h / 2);
-      var g = ctx.createLinearGradient(0, y, 0, y + b.h);
-      g.addColorStop(0, 'rgba(255,255,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0.28)');
+      var r = b.h / 2, cx = x + b.w / 2, cy = y + r;
+      roundRect(x - wob, y + wob * 0.5, b.w + wob * 2, b.h - wob, r);
+      var g = ctx.createRadialGradient(cx - b.w * 0.15, cy - r * 0.4, r * 0.2, cx, cy, Math.max(b.w / 2, r));
+      g.addColorStop(0, 'rgba(255,255,255,0.40)'); g.addColorStop(0.75, 'rgba(255,255,255,0.30)'); g.addColorStop(1, 'rgba(225,245,255,0.55)');
       ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.2; ctx.stroke();
-      // Small highlight, like light on a bubble.
-      ctx.beginPath(); ctx.ellipse(x + b.h * 0.55, y + b.h * 0.3, b.h * 0.22, b.h * 0.1, -0.3, 0, 6.283);
+      var rim = ctx.createLinearGradient(x, y, x + b.w, y + b.h);
+      rim.addColorStop(0, 'rgba(255,255,255,0.95)'); rim.addColorStop(0.45, 'rgba(190,225,255,0.55)'); rim.addColorStop(0.7, 'rgba(255,205,240,0.45)'); rim.addColorStop(1, 'rgba(255,255,255,0.85)');
+      ctx.strokeStyle = rim; ctx.lineWidth = 1.4; ctx.stroke();
+      // Curved highlight along the top left, and a small glint at the bottom right.
+      ctx.beginPath(); ctx.ellipse(x + r * 1.1, y + r * 0.45, r * 0.55, r * 0.16, -0.25, 0, 6.283);
       ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
-      ctx.fillStyle = 'rgba(20,60,90,0.78)';
+      ctx.beginPath(); ctx.arc(x + b.w - r * 0.7, y + b.h - r * 0.45, r * 0.09, 0, 6.283);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+      ctx.fillStyle = 'rgba(16,52,82,0.86)';
       ctx.fillText(b.text, x + (b.w - ctx.measureText(b.text).width) / 2, y + b.h / 2 + 1);
       ctx.globalAlpha = 1;
     }
@@ -206,7 +226,7 @@
       drawWater(t);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
-        d.y -= d.speed * dt; d.x += Math.sin(t + d.phase) * 0.2;
+        d.y -= d.speed * dt; d.x += Math.sin(t * 2 + d.phase) * 0.25;
         if (d.y < -10) { dots[i] = makeDot(H + 10); continue; }
         drawDot(d);
       }
