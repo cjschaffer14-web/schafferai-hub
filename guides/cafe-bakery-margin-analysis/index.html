@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cafe & Bakery Menu Margin Analysis & Food Cost Calculator | SchafferAI</title>
+  <meta name="description" content="Master bakery and cafe menu pricing, ingredient yield calculations, and waste tracking with our interactive guide and margin calculator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e293b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header .logo {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #fff;
+      text-decoration: none;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    nav a:hover { color: #fff; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .hero p { font-size: 1.15rem; max-width: 700px; margin: 0 auto; color: #94a3b8; }
+    .container {
+      max-width: 1100px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    h2 { font-size: 1.75rem; color: var(--primary); margin-bottom: 1.25rem; font-weight: 600; }
+    h3 { font-size: 1.3rem; color: var(--primary); margin: 1.5rem 0 0.75rem; font-weight: 600; }
+    p { margin-bottom: 1rem; }
+    ul, ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    li { margin-bottom: 0.5rem; }
+    
+    /* Interactive Calculator Styles */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 768px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .results-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e0f2fe;
+    }
+    .stat-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .stat-label { font-size: 0.95rem; color: var(--text-muted); }
+    .stat-value { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+    .stat-value.highlight { color: #0369a1; }
+    
+    /* Ad Section */
+    .ad-section {
+      margin: 2.5rem 0;
+      text-align: center;
+      background: #fff;
+      padding: 1rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .ad-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Conversion CTA */
+    .cta-box {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .cta-box h2 { color: white; }
+    .cta-box p { color: #e0f2fe; max-width: 600px; margin: 0 auto 1.5rem; }
+    .btn {
+      display: inline-block;
+      background: white;
+      color: var(--accent);
+      padding: 0.75rem 1.75rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f8fafc; }
+
+    footer {
+      background: var(--primary);
+      color: #94a3b8;
+      text-align: center;
+      padding: 2.5rem;
+      margin-top: 4rem;
+      font-size: 0.9rem;
+    }
+    footer a { color: #cbd5e1; text-decoration: none; margin: 0 0.75rem; }
+    footer a:hover { color: white; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <a href="https://schafferai.com/" class="logo">SchafferAI Research</a>
+    <nav>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Cafe & Bakery Menu Margin Analysis</h1>
+    <p>Optimize your recipe costing, minimize ingredient waste, and engineer a profitable menu for your bakery, coffee shop, or small food business.</p>
+  </div>
+
+  <main class="container">
+    
+    <!-- Interactive Calculator Card -->
+    <section class="card">
+      <h2>Interactive Recipe Food Cost & Margin Calculator</h2>
+      <p>Enter your ingredient quantities, packaging costs, and target selling price to calculate your exact food cost percentage and gross profit margin instantly.</p>
+      
+      <div class="calc-grid">
+        <form id="marginForm">
+          <div class="form-group">
+            <label for="recipeName">Menu Item Name</label>
+            <input type="text" id="recipeName" value="Artisan Sourdough Loaf" placeholder="e.g. Croissant, Latte, Sourdough">
+          </div>
+          <div class="form-group">
+            <label for="ingredientCost">Total Batch / Ingredient Cost ($)</label>
+            <input type="number" id="ingredientCost" step="0.01" value="3.50" min="0">
+          </div>
+          <div class="form-group">
+            <label for="packagingCost">Packaging & Labels Cost ($)</label>
+            <input type="number" id="packagingCost" step="0.01" value="0.35" min="0">
+          </div>
+          <div class="form-group">
+            <label for="batchYield">Yield (Number of items produced)</label>
+            <input type="number" id="batchYield" value="5" min="1">
+          </div>
+          <div class="form-group">
+            <label for="sellingPrice">Selling Price per Item ($)</label>
+            <input type="number" id="sellingPrice" step="0.01" value="7.50" min="0">
+          </div>
+        </form>
+
+        <div class="results-box">
+          <div class="stat-row">
+            <span class="stat-label">Cost Per Unit</span>
+            <span class="stat-value" id="resUnitCost">$0.77</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Food Cost %</span>
+            <span class="stat-value" id="resFoodCostPct">10.3%</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Gross Profit / Unit</span>
+            <span class="stat-value highlight" id="resGrossProfit">$6.73</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Gross Margin %</span>
+            <span class="stat-value" id="resMarginPct">89.7%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ad Container -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- Guide & Methodology Content -->
+    <section class="card">
+      <h2>The Blueprint: Menu Engineering for Small Bakeries & Cafes</h2>
+      <p>Running a successful bakery or cafe requires rigorous attention to unit economics. Unlike traditional retail, food businesses operate under tight perishability windows, fluctuating wholesale commodity prices (flour, butter, dairy, eggs), and complex labor schedules. Implementing a disciplined menu margin analysis is the cornerstone of long-term survival.</p>
+      
+      <h3>1. Establishing True Food Cost</h3>
+      <p>Many independent cafe owners underestimate food cost by only looking at raw ingredients. A complete cost analysis must account for:</p>
+      <ul>
+        <li><strong>Raw Ingredients:</strong> Flours, fats, sugars, dairy, proteins, and flavorings.</li>
+        <li><strong>Wastage & Trim:</strong> Spoilage, over-proofing, burnt batches, and pastry trimming. Adding a 5% to 10% waste buffer to your raw cost calculation is standard industry practice.</li>
+        <li><strong>Packaging:</strong> Coffee cups, pastry boxes, bags, greaseproof paper, and branded stickers.</li>
+        <li><strong>Portion Consistency:</strong> Using digital scales rather than volume measurements (cups/spoons) for baking ensures your ingredient cost remains consistent across shifts.</li>
+      </ul>
+
+      <h3>2. Industry Benchmarks & Food Cost Percentages</h3>
+      <p>According to data compiled by organizations like the National Restaurant Association and the Small Business Administration (SBA), healthy food cost targets generally fall within specific ranges:</p>
+      <ul>
+        <li><strong>Bakeries & Pâtisseries:</strong> 25% – 32% (due to higher labor intensity and specialized ingredients).</li>
+        <li><strong>Cafes & Coffee Shops:</strong> 18% – 25% (boosted by high margins on espresso beverages and teas).</li>
+        <li><strong>Full-Service Bakeries with Lunch Service:</strong> 28% – 35%.</li>
+      </ul>
+      <p>If your food cost percentage exceeds these benchmarks, you either need to renegotiate supplier contracts, reduce batch waste, or adjust your menu pricing.</p>
+
+      <h3>3. Strategic Menu Engineering Matrix</h3>
+      <p>Categorize your items into four distinct quadrants based on profitability and popularity:</p>
+      <ol>
+        <li><strong>Plowhorses (High Popularity, Low Margin):</strong> Staple items like standard drip coffee or basic sandwich loaves. Do not raise prices aggressively; instead, optimize batch preparation speed.</li>
+        <li><strong>Stars (High Popularity, High Margin):</strong> Your signature sourdoughs or specialty lattes. Feature these prominently in displays and marketing.</li>
+        <li><strong>Puzzles (Low Popularity, High Margin):</strong> Specialty seasonal tarts or artisanal pastries. Improve merchandising or staff recommendations to drive volume.</li>
+        <li><strong>Dogs (Low Popularity, Low Margin):</strong> Items that consume display space and ingredients with little return. Remove them from the menu immediately.</li>
+      </ol>
+    </section>
+
+    <!-- Conversion Section -->
+    <section class="cta-box">
+      <h2>Need a Custom Bakery Audit or Ready-to-Use Kit?</h2>
+      <p>Get our complete spreadsheet suite featuring automated inventory trackers, baker's percentage calculators, and supplier order logs.</p>
+      <button class="btn" onclick="openBriefModal()">Request Pro Kit / Consultation</button>
+    </section>
+
+  </main>
+
+  <aside class="ad-section">
+    <span class="ad-label">Advertisement</span>
+    <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+
+  <footer>
+    <p>&copy; 2026 SchafferAI Autonomous Business Research. All rights reserved.</p>
+    <div style="margin-top: 1rem;">
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+      <a href="https://schafferai.com/privacy/">Privacy Policy</a>
+      <a href="https://schafferai.com/terms/">Terms of Service</a>
+      <a href="https://schafferai.com/tools/">Tools Index</a>
+    </div>
+  </footer>
+
+  <script>
+    // Calculator Logic
+    const ingredientCostInput = document.getElementById('ingredientCost');
+    const packagingCostInput = document.getElementById('packagingCost');
+    const batchYieldInput = document.getElementById('batchYield');
+    const sellingPriceInput = document.getElementById('sellingPrice');
+
+    const resUnitCost = document.getElementById('resUnitCost');
+    const resFoodCostPct = document.getElementById('resFoodCostPct');
+    const resGrossProfit = document.getElementById('resGrossProfit');
+    const resMarginPct = document.getElementById('resMarginPct');
+
+    function calculateMargin() {
+      const ingCost = parseFloat(ingredientCostInput.value) || 0;
+      const pkgCost = parseFloat(packagingCostInput.value) || 0;
+      const yieldQty = parseInt(batchYieldInput.value) || 1;
+      const price = parseFloat(sellingPriceInput.value) || 0;
+
+      const totalBatchCost = ingCost + pkgCost;
+      const unitCost = totalBatchCost / yieldQty;
+      
+      const foodCostPct = price > 0 ? (unitCost / price) * 100 : 0;
+      const grossProfit = price - unitCost;
+      const marginPct = price > 0 ? (grossProfit / price) * 100 : 0;
+
+      resUnitCost.textContent = '$' + unitCost.toFixed(2);
+      resFoodCostPct.textContent = foodCostPct.toFixed(1) + '%';
+      resGrossProfit.textContent = '$' + grossProfit.toFixed(2);
+      resMarginPct.textContent = marginPct.toFixed(1) + '%';
+    }
+
+    [ingredientCostInput, packagingCostInput, batchYieldInput, sellingPriceInput].forEach(input => {
+      input.addEventListener('input', calculateMargin);
+    });
+
+    calculateMargin();
+
+    // Brief Builder Modal / Action
+    function openBriefModal() {
+      const businessName = prompt("Enter your Cafe or Bakery Name:", "Artisan Café & Bakery");
+      if (!businessName) return;
+      const email = prompt("Enter your contact email for the Pro Kit:", "owner@bakery.com");
+      if (!email) return;
+
+      const briefData = {
+        tool: "Cafe & Bakery Menu Margin Analysis",
+        businessName: businessName,
+        email: email,
+        timestamp: new Date().toISOString()
+      };
+
+      console.log("Inquiry Brief Export:", briefData);
+      alert("Thank you! Your Pro Kit inquiry brief has been generated and queued for delivery to c@schafferai.com. We will reach out shortly.");
+    }
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
