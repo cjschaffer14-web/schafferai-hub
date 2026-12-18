@@ -1,0 +1,90 @@
+/* SchafferAI Prompt Builder. Builds on ../tools/site.css variables. */
+.header-actions { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; }
+.login-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.login-btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+.pb-hero h1 { margin-bottom: 10px; }
+.pb-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.pb-compare div { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface-alt); font-size: 14px; }
+.pb-compare strong { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.pb-compare .pb-after { background: var(--accent-soft); border-color: #bae6fd; }
+
+#pb-app { margin: 24px 0; }
+#pb-app noscript p { padding: 16px; background: var(--amber-soft); border-radius: var(--radius-sm); }
+.pb-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.pb-task {
+  text-align: left; cursor: pointer; font: inherit; color: inherit;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px;
+  transition: border-color .15s, transform .15s;
+}
+.pb-task:hover, .pb-task:focus-visible { border-color: var(--accent); transform: translateY(-1px); outline: none; }
+.pb-task:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }
+.pb-task-title { font-weight: 700; font-size: 16px; }
+.pb-task-naive { font-size: 13px; color: var(--muted); font-style: italic; }
+.pb-task-blurb { font-size: 14px; color: var(--text-secondary); }
+
+.pb-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+.pb-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.pb-panel-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.pb-panel-top strong { color: var(--text); font-size: 15px; }
+.pb-linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 13px; padding: 0; }
+.pb-track { height: 6px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+#pb-progress { height: 100%; width: 0; background: linear-gradient(90deg, #0369a1, #0f766e); transition: width .3s; }
+#pb-question h3 { font-size: 19px; margin: 0 0 12px; outline: none; }
+.pb-hint { font-size: 14px; color: var(--muted); margin: -4px 0 12px; }
+.pb-options { display: flex; flex-direction: column; gap: 8px; }
+.pb-option {
+  text-align: left; cursor: pointer; font: inherit; font-size: 15px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  padding: 11px 14px; min-height: 44px;
+}
+.pb-option:hover { border-color: var(--accent); }
+.pb-option:focus-visible { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+.pb-option.is-selected { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.pb-option.pb-unsure { border-style: dashed; color: var(--text-secondary); }
+.pb-why { font-size: 13px; color: var(--teal); background: var(--teal-soft); border-radius: var(--radius-sm); padding: 8px 12px; margin: 14px 0 0; }
+.pb-nav { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.pb-btn {
+  cursor: pointer; font: inherit; font-weight: 600; font-size: 14px;
+  border-radius: 999px; padding: 9px 18px; min-height: 40px;
+  background: var(--accent); color: #fff; border: 1px solid var(--accent);
+}
+.pb-btn:hover { background: var(--accent-hover); }
+.pb-btn-quiet { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.pb-btn-quiet:hover { background: var(--surface-alt); }
+#pb-extra { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); resize: vertical; }
+
+.pb-preview-panel { position: sticky; top: 76px; }
+.pb-preview-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.pb-preview-head h2 { font-size: 16px; margin: 0; }
+.pb-toggle { font-size: 13px; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+#pb-meter { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+#pb-preview {
+  font-family: var(--mono); font-size: 13px; line-height: 1.55; color: var(--text);
+  background: #0f172a0a; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px; max-height: 460px; overflow: auto; white-space: pre-wrap;
+}
+#pb-preview.pb-grew { animation: pbGrow .6s ease; }
+@keyframes pbGrow { from { box-shadow: 0 0 0 3px #7dd3fc; } to { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { #pb-preview.pb-grew { animation: none; } .pb-task { transition: none; } }
+.pb-sec { margin: 0 0 12px; }
+.pb-sec p { margin: 0; }
+.pb-sec-h { font-weight: 700; }
+.pb-sec-known .pb-line, .pb-sec-unsure .pb-line, .pb-sec-extra .pb-line { color: var(--accent-hover); }
+.pb-sec-why { font-family: var(--font); font-size: 12px; color: var(--teal); margin-top: 4px !important; }
+.pb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pb-actions a.pb-btn { text-decoration: none; display: inline-flex; align-items: center; }
+#pb-status { font-size: 13px; color: var(--teal); min-height: 18px; margin: 8px 0 0; }
+.pb-private { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+@media (max-width: 820px) {
+  .pb-flow { grid-template-columns: 1fr; }
+  .pb-preview-panel { position: static; }
+  .pb-compare { grid-template-columns: 1fr; }
+}
