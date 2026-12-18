@@ -3,285 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prompt Builder — SchafferAI</title>
-  <meta name="description" content="Refine high-performing AI prompts step by step with simple multiple-choice selections, then copy and open straight in Gemini for a complete, ready-to-use output." />
+  <title>Free AI Prompt Builder: answer a few taps, get a complete prompt | SchafferAI</title>
+  <meta name="description" content="Free prompt builder. Pick what you want AI to do, tap through simple multiple-choice questions, and copy a complete prompt that gets Gemini to deliver the finished result with no questions back." />
   <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
-  <meta name="prompt-builder-api" content="" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962"
        crossorigin="anonymous"></script>
   <link rel="canonical" href="https://schafferai.com/" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218c" />
+  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218d" />
 </head>
 <body>
+  <div class="bg-light" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
   <header class="site-header">
-    <div class="header-inner">
-      <a class="brand-link" href="./">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span>SchafferAI</span>
-      </a>
-      <div class="header-actions">
-        <nav class="site-nav" aria-label="Main navigation">
-          <a href="./" aria-current="page">Prompt Builder</a>
-          <a href="./tools/">Tools</a>
-          <a href="./about/">About</a>
-          <a href="./contact/">Contact</a>
-          <a href="./privacy/">Privacy</a>
-        </nav>
-        <a class="login-btn" href="./me/" rel="nofollow">Login</a>
-      </div>
-    </div>
+    <a class="brand-link" href="./"><span class="brand-mark" aria-hidden="true">S</span><span>SchafferAI</span></a>
+    <a class="login-btn" href="./me/" rel="nofollow">Login</a>
   </header>
 
-  <div class="page-shell">
-    <div class="workspace-grid">
-      <main class="workspace-main">
-        <section id="pb-intro" class="pb-intro">
-          <h1>Build a sharper Gemini prompt in seconds.</h1>
-          <p>Pick a starter, tap through crisp follow-up choices as far as you like, and copy a complete prompt built to deliver finished work on the first reply.</p>
-        </section>
+  <main class="page-wrap" id="pb-app">
+    <noscript><p>The prompt builder needs JavaScript. The guide and questions below work without it.</p></noscript>
 
-        <div id="pb-app">
-          <noscript>
-            <p>The interactive Prompt Builder requires JavaScript. The guide, example prompts, and FAQ below remain available without it.</p>
-          </noscript>
+    <section id="pb-prompt" class="pb-prompt glass" aria-labelledby="pb-prompt-title" hidden>
+      <div class="pb-prompt-head">
+        <strong id="pb-prompt-title">Your prompt</strong>
+        <span id="pb-meter" aria-live="off"></span>
+      </div>
+      <div id="pb-text" class="pb-text" tabindex="0" aria-label="Your prompt so far"></div>
+      <div class="pb-actions">
+        <a id="pb-gemini" class="pb-primary" href="https://gemini.google.com/app" target="_blank" rel="noopener">Copy and open Gemini</a>
+        <button id="pb-copy" class="pb-secondary" type="button">Copy</button>
+        <span class="pb-also">Also:<a id="pb-claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a id="pb-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></span>
+      </div>
+      <p id="pb-status" class="pb-status" role="status" aria-live="polite"></p>
+    </section>
 
-          <!-- Step 0: Most Popular Starter Prompts -->
-          <section id="pb-starter-screen" class="pb-panel glass-card pb-starter-card" aria-labelledby="pb-starter-heading">
-            <div class="pb-panel-head">
-              <div>
-                <p class="pb-panel-eyebrow">Popular starters</p>
-                <h2 id="pb-starter-heading" class="pb-question-title">What would you like Gemini to produce?</h2>
-              </div>
-              <span class="pb-sort-note">Sorted by popularity</span>
-            </div>
+    <section class="pb-ask glass" aria-labelledby="pb-q">
+      <p id="pb-count" class="pb-count"></p>
+      <h1 id="pb-q" class="pb-q" tabindex="-1">What do you want AI to do?</h1>
+      <p id="pb-hint" class="pb-hint">Tap one. Each answer adds to your prompt. Copy it whenever it looks right.</p>
+      <div id="pb-options" class="pb-options pb-tasks" role="group" aria-label="Choices"></div>
+      <div id="pb-own" class="pb-own" hidden>
+        <input id="pb-own-input" type="text" maxlength="300" autocomplete="off" aria-label="Type your own answer" placeholder="Type your answer" />
+        <button id="pb-own-add" class="pb-btn" type="button">Add</button>
+      </div>
+      <div id="pb-nav" class="pb-nav"></div>
+    </section>
 
-            <div id="pb-starter-grid" class="pb-starter-grid" role="group" aria-label="Popular prompt starters"></div>
+    <aside class="ad-section" aria-label="Sponsored content">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-slot">
+        <ins class="adsbygoogle" style="display:block;width:100%;min-height:100px;" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </div>
+    </aside>
 
-            <form id="pb-starter-custom-form" class="pb-custom-form" autocomplete="off">
-              <input
-                id="pb-starter-custom-input"
-                class="pb-custom-input"
-                type="text"
-                placeholder="Or describe your own goal..."
-                aria-label="Or describe your own goal"
-                maxlength="240"
-              />
-              <button type="submit" class="pb-custom-submit">Start</button>
-            </form>
-          </section>
+    <div class="info">
+      <section class="glass">
+        <h2>How it works</h2>
+        <p>Most AI answers disappoint for one reason: the request leaves out who it is for, what it should look like and what to avoid. So the AI guesses, or asks you a string of questions. This builder asks those questions for you, one tap at a time, and writes the answers into a single prompt.</p>
+        <ol>
+          <li><strong>Pick what you want done.</strong> The list starts with what people use AI for most: writing, advice and looking things up.</li>
+          <li><strong>Answer as many questions as you like.</strong> There is no last question. Each answer makes the prompt more specific. Tap "Not sure, AI decides" when you have no preference.</li>
+          <li><strong>Copy and open Gemini.</strong> Paste the prompt and send. It tells the AI to deliver the finished result in its first reply, with blanks in [square brackets] for anything only you know.</li>
+        </ol>
+      </section>
 
-          <!-- Step 1..∞: Sticky Live Prompt Card + Infinite Multiple Choice Question Window -->
-          <div id="pb-flow" class="pb-flow" hidden>
-            <div class="pb-sticky-wrap">
-              <section class="pb-live-card" aria-labelledby="pb-live-heading">
-                <div class="pb-live-top">
-                  <div class="pb-live-meta">
-                    <h2 id="pb-live-heading" class="pb-live-label">Live Prompt</h2>
-                    <span class="pb-step-pill">
-                      <span class="pb-step-dot" aria-hidden="true"></span>
-                      <span id="pb-step-indicator">Refinement #1</span>
-                    </span>
-                  </div>
-                  <div class="pb-secondary-controls">
-                    <button type="button" id="pb-undo" class="pb-ghost-btn" disabled>Undo</button>
-                    <button type="button" id="pb-reset" class="pb-ghost-btn">Reset</button>
-                  </div>
-                </div>
+      <section class="glass">
+        <h2>What goes into each prompt</h2>
+        <p>Every prompt follows the same order, because that order is what helps an AI do the job in one pass.</p>
+        <ul>
+          <li><strong>A role.</strong> "You are a patient expert teacher" or "You are an experienced travel planner" sets the level of skill and the point of view.</li>
+          <li><strong>The goal, in your words.</strong> The one sentence you type, such as the topic of an email or where you are travelling.</li>
+          <li><strong>Your details.</strong> Each answer becomes a short line, such as who the message is to, how long it should be and what tone to use.</li>
+          <li><strong>What matters most.</strong> When two good things pull against each other, such as short versus complete, you say which wins.</li>
+          <li><strong>Rules.</strong> No questions back, no advice before the result, no invented facts, and the mistakes people most often make with that kind of task.</li>
+          <li><strong>What to hand back.</strong> The exact result to deliver now, such as a finished email with a subject line or a day-by-day itinerary.</li>
+        </ul>
+      </section>
 
-                <div id="pb-prompt-text" class="pb-prompt-box" tabindex="0" aria-label="Continuously evolving prompt"></div>
+      <section class="glass">
+        <h2>Tips for better results</h2>
+        <p>Type the one-sentence goal with real specifics. "Ask Dana for a 15-minute call about the analyst opening" gets a far better email than "networking email". Names, dates and numbers you add are used exactly as you give them.</p>
+        <p>If the AI's first answer is close but not right, reply in the same chat with one change, such as "shorter" or "warmer". That is quicker than starting again. If it is far off, come back here, answer a few more questions and copy the prompt again.</p>
+        <p>For anything you wrote yourself, such as a draft, a resume or notes to summarize, paste the text at the end of the prompt where it says [Paste it here].</p>
+      </section>
 
-                <div class="pb-live-footer">
-                  <div class="pb-cta-group">
-                    <button type="button" id="pb-copy-gemini" class="pb-primary-btn">
-                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                        <path d="M7 3.75h7.25A2 2 0 0 1 16.25 5.75V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        <rect x="3.75" y="6.75" width="9.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.6"/>
-                      </svg>
-                      <span>Copy &amp; Open in Gemini</span>
-                    </button>
-                    <span id="pb-toast" class="pb-toast" role="status" aria-live="polite"></span>
-                  </div>
-                  <p class="pb-directive-note">Always free · Copied with execution directive — just paste (⌘V / Ctrl+V) in Gemini.</p>
-                </div>
-              </section>
-            </div>
-
-            <section class="pb-panel glass-card" aria-labelledby="pb-question-title">
-              <p class="pb-panel-eyebrow">Refine further — keep going as deep as you want</p>
-              <h2 id="pb-question-title" class="pb-question-title" tabindex="-1"></h2>
-
-              <div id="pb-options-container"></div>
-
-              <form id="pb-custom-form" class="pb-custom-form" autocomplete="off">
-                <input
-                  id="pb-custom-input"
-                  class="pb-custom-input"
-                  type="text"
-                  placeholder="Or type your own direction..."
-                  aria-label="Or type your own direction"
-                  maxlength="280"
-                />
-                <button type="submit" id="pb-custom-submit" class="pb-custom-submit">Apply</button>
-              </form>
-
-              <div id="pb-trail" class="pb-trail" aria-label="Recent refinements"></div>
-            </section>
-          </div>
-        </div>
-
-        <!-- Primary Responsive Display Ad Slot (clean >= 40px whitespace below interactive options) -->
-        <aside class="ad-section" data-ad-placement="below" aria-label="Sponsored content">
-          <span class="ad-label">Advertisement</span>
-          <div class="ad-slot">
-            <ins class="adsbygoogle"
-                 style="display:block;width:100%;min-height:100px;"
-                 data-ad-client="ca-pub-3186388156350962"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-          </div>
-        </aside>
-
-        <!-- Below-the-Fold Editorial Guide, Example Outputs, and FAQ -->
-        <div class="below-fold">
-          <section class="content-card glass-card" id="how-it-works">
-            <h2>How the SchafferAI Prompt Builder Works</h2>
-            <p>
-              Most people get lukewarm AI responses because a one-sentence request leaves out the audience, stakes, format, and constraints. Instead of making you write a long specification from scratch, SchafferAI turns prompt engineering into calm, one-tap multiple-choice decisions that continuously rewrite a clean master prompt.
-            </p>
-            <div class="steps-grid">
-              <div class="step-box">
-                <span class="step-num">1</span>
-                <h3>Choose a popular starter</h3>
-                <p>Begin with a proven starter prompt—like a high-stakes email, phased plan, or technical fix—sorted by what visitors use most.</p>
-              </div>
-              <div class="step-box">
-                <span class="step-num">2</span>
-                <h3>Refine infinitely, one choice at a time</h3>
-                <p>Each tap rewrites your master prompt cohesively and surfaces a fresh angle you may not have considered—tone, objections, edge cases, or structure.</p>
-              </div>
-              <div class="step-box">
-                <span class="step-num">3</span>
-                <h3>Copy &amp; Open in Gemini</h3>
-                <p>Copy at Refinement #1 or Refinement #25. Every prompt appends our zero-follow-up execution directive so Gemini produces finished work immediately.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="content-card glass-card" id="example-outputs">
-            <h2>Example Prompt Transformations</h2>
-            <p>
-              Here is how a few clicks turn a vague one-liner into a structured, cohesive prompt that delivers a ready-to-use result on the very first turn in Gemini.
-            </p>
-            <div class="example-list">
-              <article class="example-item">
-                <div class="example-meta">
-                  <h3>High-Stakes Executive Email</h3>
-                  <span class="example-badge">After 3 refinements</span>
-                </div>
-                <p class="example-before"><strong>Typical prompt:</strong> "Write an email to my VP asking to push the launch date back."</p>
-                <p class="example-after">
-                  Act as a senior executive communications advisor. Draft a calm, BLUF-structured email to [VP Name] requesting a 10-day shift in the [Project Name] launch date from [Original Date] to [New Date]. Lead with the recommendation in the first two sentences, address schedule risk directly with a concrete QA mitigation plan, keep the body under 160 words, and close with a simple reply-by-[Day] approval check.
-                </p>
-              </article>
-
-              <article class="example-item">
-                <div class="example-meta">
-                  <h3>Step-by-Step Operational Plan</h3>
-                  <span class="example-badge">After 4 refinements</span>
-                </div>
-                <p class="example-before"><strong>Typical prompt:</strong> "Make a launch plan for my small business website."</p>
-                <p class="example-after">
-                  Act as a pragmatic operations strategist. Build a 30-day solo execution roadmap to launch [Business Name]'s new website on a low-cost stack. Format as a phase-by-phase table with Task, Effort Estimate, Dependency, and Definition of Done, include a top-5 pre-mortem risk table with fallback triggers, and end with a Day-1 two-hour quick-start checklist.
-                </p>
-              </article>
-
-              <article class="example-item">
-                <div class="example-meta">
-                  <h3>Technical &amp; Code Problem Solving</h3>
-                  <span class="example-badge">After 3 refinements</span>
-                </div>
-                <p class="example-before"><strong>Typical prompt:</strong> "Fix my API timeout bug in Node."</p>
-                <p class="example-after">
-                  Act as a staff software engineer specializing in Node.js edge services. Diagnose and fix intermittent upstream timeout failures in [Endpoint/Handler]. Deliver a concise root-cause breakdown followed by complete, dependency-free code with AbortController timeouts, bounded exponential backoff, idempotency guards, and runnable unit tests covering malformed responses and partial failures.
-                </p>
-              </article>
-            </div>
-          </section>
-
-          <section class="content-card glass-card" id="faq">
-            <h2>Frequently Asked Questions (FAQ)</h2>
-            <div class="faq-item">
-              <h3>Why is there no "Finish" button?</h3>
-              <p>
-                Your Live Prompt is complete and usable starting at Refinement #1. Instead of trapping you inside a rigid 10-step wizard, the exploratory loop lets you stop whenever the prompt looks right—or keep clicking through 5, 15, or 50+ refinements to sharpen edge cases, tone, and structure.
-              </p>
-            </div>
-            <div class="faq-item">
-              <h3>How does the Zero Follow-Up Guarantee work?</h3>
-              <p>
-                Every prompt generated here is written to be self-contained, and clicking <strong>Copy &amp; Open in Gemini</strong> automatically appends a concise execution directive telling Gemini not to ask clarifying questions and to insert sensible defaults in <code>[brackets]</code> for any minor unspecified details so you can edit inline.
-              </p>
-            </div>
-            <div class="faq-item">
-              <h3>What happens if I change direction mid-way?</h3>
-              <p>
-                Each refinement rewrites the full master prompt cohesively instead of blindly stapling conflicting sentences onto the end. You can type a brand-new direction in the inline input at any time, or click <strong>Undo</strong> to step back to any earlier state.
-              </p>
-            </div>
-            <div class="faq-item">
-              <h3>How are starter prompts sorted?</h3>
-              <p>
-                Starter prompts are ranked dynamically by popularity using lightweight anonymous click counts stored in your browser and aggregated on SchafferAI when available, so the highest-performing prompts rise naturally to the top.
-              </p>
-            </div>
-            <div class="faq-item">
-              <h3>Why do I paste after clicking "Copy &amp; Open in Gemini"?</h3>
-              <p>
-                For browser security, one website cannot inject text directly into another site's input box, and <code>gemini.google.com</code> does not natively read prompts from a URL parameter. Clicking <strong>Copy &amp; Open in Gemini</strong> copies the complete prompt to your clipboard and opens Gemini in one click—just press <code>Ctrl+V</code> / <code>⌘V</code> (or tap Paste) and send.
-              </p>
-            </div>
-            <div class="faq-item">
-              <h3>Is the Prompt Builder always free?</h3>
-              <p>
-                Yes—always 100% free with no account, no subscription, and no usage limits. The builder runs right in your browser using lightweight local storage for starter popularity rankings, supported by clearly separated, non-intrusive ads. See our <a href="./privacy/">Privacy Policy</a> and <a href="./terms/">Terms of Use</a> for details.
-              </p>
-            </div>
-          </section>
-        </div>
-      </main>
-
-      <!-- Optional Sticky Right-Rail Ad Slot on Desktop Viewports (>= 1280px) outside 720px center column -->
-      <aside class="right-rail" aria-label="Sidebar advertisement">
-        <div class="ad-section" data-ad-placement="rail">
-          <span class="ad-label">Advertisement</span>
-          <div class="ad-slot ad-slot-rail">
-            <ins class="adsbygoogle"
-                 style="display:block;width:100%;min-height:250px;"
-                 data-ad-client="ca-pub-3186388156350962"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-          </div>
-        </div>
-      </aside>
+      <section class="glass">
+        <h2>Questions people ask</h2>
+        <h3>Why does Gemini need me to paste?</h3>
+        <p>Gemini does not accept a prompt through a link, so the button copies the prompt and opens Gemini. Press Ctrl+V (Cmd+V on a Mac), or tap and hold then Paste on a phone, and send. Claude and ChatGPT links open with the prompt already filled in when it is short enough.</p>
+        <h3>Will the AI still ask me questions?</h3>
+        <p>The prompt tells it not to, and to make sensible choices instead. Anything only you can supply, like a name or a date, comes back in [square brackets] for you to fill in.</p>
+        <h3>When should I stop answering?</h3>
+        <p>Whenever the prompt looks right. A few answers already beat a one-line request. More answers make the result closer to what you have in mind.</p>
+        <h3>Is it free? What happens to my answers?</h3>
+        <p>It is free and needs no account. The builder runs in your browser and does not send or save your answers. The page shows ads from Google AdSense. See the <a href="./privacy/">Privacy Policy</a> and <a href="./terms/">Terms of Use</a>.</p>
+      </section>
     </div>
-  </div>
+  </main>
 
-  <footer class="site-footer-bar">
-    <div class="footer-inner">
-      <span>© 2026 SchafferAI · <a href="mailto:c@schafferai.com">c@schafferai.com</a></span>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="./about/">About</a>
-        <a href="./privacy/">Privacy</a>
-        <a href="./terms/">Terms</a>
-        <a href="./contact/">Contact</a>
-        <a href="./tools/">Tools</a>
-      </nav>
-    </div>
+  <footer class="site-footer">
+    <span>© 2026 SchafferAI · <a href="mailto:c@schafferai.com">c@schafferai.com</a></span>
+    <nav aria-label="Footer"><a href="./tools/">Tools</a><a href="./about/">About</a><a href="./contact/">Contact</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a></nav>
   </footer>
 
-  <script src="./prompt-builder/library.js?v=20261218c"></script>
-  <script src="./prompt-builder/builder.js?v=20261218c"></script>
+  <script src="./prompt-builder/library.js?v=20261218d"></script>
+  <script src="./prompt-builder/builder.js?v=20261218d"></script>
   <script defer src="/ads.js"></script>
 </body>
 </html>
