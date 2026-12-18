@@ -1,21 +1,25 @@
 /*
- * SchafferAI Prompt Builder: live ocean background (v3.8).
+ * SchafferAI Prompt Builder: live ocean background (v3.9), a front page of AI.
  *
- * A bright underwater scene drawn on one canvas: light rays from the surface,
- * a rippling surface band, tiny air bubbles, kelp and a sandy floor.
- *
- * The visual language:
- *   - Each strand of kelp is one kind of prompt (Write, Learn & plan, Build,
- *     Create), named on the sand at its foot. Its ideas bud from it.
- *   - A big glass bubble is a big idea (a task, such as "Plan a trip"). A short
- *     trail of smaller bubbles follows it with specific ideas within it (its
- *     topic choices). Tapping any of them starts the builder from that idea.
- *   - The bubbles are clear ocean glass with a soft deep-water core behind the
- *     words, so the white text reads over any water.
+ * One canvas draws a bright sea seen from just under the surface:
+ *   - At the surface, popular AI tools float by on the waterline, each drawn
+ *     here as a simple object with its name in plain text (a banana for Nano
+ *     Banana, a little fishing boat for Claude, a buoy for ChatGPT, a film
+ *     clapper for Veo and so on). They are not logos. Tapping one starts the
+ *     builder for that tool: a media tool starts its kind of prompt with the
+ *     tool already chosen, and a chat app becomes where the prompt opens.
+ *   - On the sea floor, each strand of seaweed is a popular prompt, named on
+ *     a sign in the sand ("Write an email", "Plan a trip"). Tapping the strand
+ *     or its sign starts that prompt.
+ *   - Glass bubbles drift up through the whole sea, in many sizes and tints
+ *     (blue for writing, teal for learning and planning, green for building,
+ *     pink for creating). Each holds an idea; tapping it starts the builder
+ *     from that idea.
  *   - Up to 5 amber "Ad" bubbles (2 on phones) open the page's own sponsored
  *     link in a new tab, only on a tap. Each is trailed by a violet "AI idea"
- *     bubble of the site's own, such as "Ask AI if an offer is worth it",
- *     which starts a prompt and never opens the ad.
+ *     bubble of the site's own, which starts a prompt and never opens the ad.
+ *   - A few fish, jellyfish, coral and a starfish add life. They are only
+ *     decoration and never cover the words in a bubble.
  * All words come from the builder's own library. Nothing is fetched and
  * nothing a visitor types is ever shown here.
  *
@@ -189,21 +193,56 @@
       return { kind: kind, lines: lines, tag: tag, icon: icon, lh: lh, top: top, tagH: tagH, lineTop: lineTop, r0: r, rMax: rMax, w: rMax * 2, h: rMax * 2 };
     }
 
-    // Kinds of prompt, one for each strand of kelp on the sea floor. Each
-    // strand grows ideas of its kind: a big bubble for the big idea (the task
-    // itself), then a short trail of smaller bubbles for specific ideas within
-    // it (the task's topic choices). The strand's name sits on the sand.
+    // Where the sea meets the sky, near the top of the screen.
+    function surf() { return small ? 40 : 44; }
+
+    // Each kind of idea has its own tint of glass, in two shades, so the sea
+    // has many colours while one kind still reads as one family.
     var KINDS = [
-      { name: 'Write', tasks: ['email', 'social', 'resume', 'edit'], leaf: '#2f8f5b' },
-      { name: 'Learn & plan', tasks: ['explain', 'summarize', 'plan', 'trip', 'meals', 'decide'], leaf: '#1f8a8a' },
-      { name: 'Build', tasks: ['website', 'code', 'business', 'ideas'], leaf: '#6b8f2f' },
-      { name: 'Create', tasks: ['image', 'video', 'music', 'photoedit', 'voice'], leaf: '#c2577a' }
+      { name: 'Write', tasks: ['email', 'social', 'resume', 'edit'], tints: [['147,197,253', '14,42,96'], ['165,180,252', '30,34,96']] },
+      { name: 'Learn & plan', tasks: ['explain', 'summarize', 'plan', 'trip', 'meals', 'decide'], tints: [['153,246,228', '4,56,62'], ['125,211,252', '6,48,80']] },
+      { name: 'Build', tasks: ['website', 'code', 'business', 'ideas'], tints: [['187,247,208', '8,58,34'], ['217,249,157', '40,60,8']] },
+      { name: 'Create', tasks: ['image', 'video', 'music', 'photoedit', 'voice'], tints: [['249,168,212', '84,14,54'], ['253,186,116', '90,40,8']] }
     ];
-    var byTask = {};
-    texts.forEach(function (s) { if (s.task) (byTask[s.task] = byTask[s.task] || []).push(s); });
-    KINDS.forEach(function (k) { k.tasks = k.tasks.filter(function (id) { return byTask[id]; }); k.next = Math.floor(Math.random() * 6); });
-    var kinds = KINDS.filter(function (k) { return k.tasks.length; });
-    if (!kinds.length) kinds = [{ name: 'Ideas', tasks: [], leaf: '#2f8f5b', next: 0 }];
+    var CLEAR = ['190,240,255', '6,46,74'];
+    var kindOf = {};
+    KINDS.forEach(function (k) { k.tasks.forEach(function (id) { kindOf[id] = k; }); });
+    function tintFor(idea) {
+      var k = idea && kindOf[idea.task];
+      if (!k || Math.random() < 0.15) return CLEAR;
+      return k.tints[Math.random() < 0.5 ? 0 : 1];
+    }
+
+    // Popular prompts, one for each strand of seaweed.
+    var PROMPTS = [
+      { text: 'Write an email', task: 'email' },
+      { text: 'Make an image', task: 'image' },
+      { text: 'Plan a trip', task: 'trip' },
+      { text: 'Explain anything', task: 'explain' },
+      { text: 'Fix my resume', task: 'resume' },
+      { text: 'Build a website', task: 'website' },
+      { text: 'Make a song', task: 'music' },
+      { text: 'Summarize this', task: 'summarize' },
+      { text: 'Plan my meals', task: 'meals' },
+      { text: 'Write some code', task: 'code' }
+    ];
+    var known = {};
+    if (lib && lib.tasks) lib.tasks.forEach(function (t) { known[t.id] = 1; });
+    var prompts = PROMPTS.filter(function (p) { return known[p.task]; });
+
+    // Popular AI tools that float at the surface. Each is drawn here as a
+    // plain object with its name written beside it; none is a logo.
+    var TOOLS = [
+      { name: 'Nano Banana', task: 'image', tool: 'Nano Banana', draw: 'banana' },
+      { name: 'Claude', task: null, tool: 'Claude', draw: 'boat' },
+      { name: 'Veo', task: 'video', tool: 'Veo', draw: 'clapper' },
+      { name: 'ChatGPT', task: null, tool: 'ChatGPT', draw: 'buoy' },
+      { name: 'Suno', task: 'music', tool: 'Suno', draw: 'lily' },
+      { name: 'Midjourney', task: 'image', tool: 'Midjourney', draw: 'sail' },
+      { name: 'ElevenLabs', task: 'voice', tool: 'ElevenLabs', draw: 'mic' },
+      { name: 'Gemini', task: null, tool: 'Gemini', draw: 'ring' }
+    ];
+    var tools = TOOLS.filter(function (x) { return !x.task || known[x.task]; });
 
     // What an AI could do with an ad, shown in its own small "AI idea"
     // bubble that trails each Ad bubble. It is the site's own content, kept
@@ -217,99 +256,132 @@
     ];
     var nextAdIdea = Math.floor(Math.random() * AD_IDEAS.length);
 
-    // The strands stand in evenly spaced lanes, far enough apart that the
-    // bubbles of two lanes never touch, even at their widest sway.
-    function makeLanes() {
-      var gapX = small ? 125 : 165, n = Math.max(2, Math.floor(W / gapX)), out = [];
-      var start = (W - (n - 1) * gapX) / 2;
-      for (var i = 0; i < n; i++) {
-        out.push({ x: start + i * gapX, kind: kinds[i % kinds.length], h: H * (0.12 + Math.random() * 0.12), w: 5 + Math.random() * 3, ph: Math.random() * 6.28, label: null });
-      }
-      return out;
+    var floats = [], weeds = [], decor = [], fish = [], jellies = [];
+
+    function nextIdea() {
+      var s = texts[order[nextText++ % order.length]];
+      return s;
     }
 
-    function pickTask(kind) {
-      if (!kind.tasks.length) return null;
-      var id = kind.tasks[kind.next++ % kind.tasks.length];
-      return id;
-    }
-
-    // One family: a big bubble and its trail, or an Ad bubble and its "AI
-    // idea" bubble. They rise together at one speed, one under the other.
-    function makeFamily(lane, li, y, forceAd) {
-      var fam = [], ad = !!adUrl && adsNow() < maxAds() && (forceAd || Math.random() < 0.16);
-      var speed = (small ? 12 : 14) + Math.random() * 7, z = Math.random() * 0.5;
-      var sway = small ? 2 + Math.random() * 3 : 3 + Math.random() * 4, phase = Math.random() * 6.28, freq = 0.35 + Math.random() * 0.3;
+    // One rising unit: a single idea bubble, or an Ad bubble with its "AI
+    // idea" bubble just under it. Sizes vary so the sea never looks uniform.
+    function makeUnit(forceAd) {
+      var unit = [], ad = !!adUrl && adsNow() < maxAds() && (forceAd || Math.random() < 0.1);
+      var speed = (small ? 11 : 13) + Math.random() * 9, z = Math.random() * 0.5;
+      var sway = small ? 2 + Math.random() * 4 : 3 + Math.random() * 6, phase = Math.random() * 6.28, freq = 0.3 + Math.random() * 0.35;
       if (ad) {
         var s = shape('ad', ['Sponsored'], 'Ad', small ? 16 : 20);
-        s.ad = true; s.idea = null; fam.push(s);
+        s.ad = true; s.idea = null; s.tint = ['255,196,92', '92,52,6']; unit.push(s);
         var tip = AD_IDEAS[nextAdIdea++ % AD_IDEAS.length];
         ctx.font = font('small');
         var c = shape('small', wrap(tip.text, small ? 60 : 68, 3), 'AI idea', 0);
-        c.ad = false; c.aiIdea = true; c.idea = { task: tip.task, opt: null, text: tip.answer }; fam.push(c);
+        c.ad = false; c.aiIdea = true; c.idea = { task: tip.task, opt: null, text: tip.answer }; c.tint = ['196,170,255', '44,30,96']; unit.push(c);
       } else {
-        var id = pickTask(lane.kind), list = id ? byTask[id] : texts;
-        var lead = null, rest = [];
-        list.forEach(function (it) { if (it.opt === null) lead = it; else rest.push(it); });
-        if (!lead) lead = list[0];
-        ctx.font = font('big');
-        var b = shape('big', wrap(lead.text, small ? 66 : 78, 3), null, small ? 16 : 20);
-        b.ad = false; b.idea = lead; fam.push(b);
-        for (var i = rest.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
-        var nSmall = small ? 2 : 3;
-        rest.slice(0, nSmall).forEach(function (it) {
-          var label = it.text.indexOf(': ') > 0 ? it.text.slice(it.text.indexOf(': ') + 2) : it.text;
-          label = label.charAt(0).toUpperCase() + label.slice(1);
-          ctx.font = font('small');
-          var sb = shape('small', wrap(shorten(label, 30), small ? 58 : 66, 3), null, 0);
-          sb.ad = false; sb.idea = it; fam.push(sb);
-        });
-        // The big idea always reads as the biggest bubble of its family.
-        var most = 0;
-        for (var f = 1; f < fam.length; f++) most = Math.max(most, fam[f].r0);
-        if (b.r0 < most * 1.12) { b.r0 = most * 1.12; b.rMax = b.r0 * 1.03; b.w = b.h = b.rMax * 2; }
+        var it = nextIdea(), big = it.opt === null;
+        var label = it.text;
+        if (!big && label.indexOf(': ') > 0) { label = label.slice(label.indexOf(': ') + 2); label = label.charAt(0).toUpperCase() + label.slice(1); }
+        ctx.font = font(big ? 'big' : 'small');
+        var b = big ? shape('big', wrap(it.text, small ? 66 : 78, 3), null, small ? 16 : 20)
+          : shape('small', wrap(shorten(label, 30), small ? 58 : 66, 3), null, Math.random() < 0.5 ? (small ? 14 : 16) : 0);
+        // Some ideas float in bigger bubbles than they need, for variety.
+        var grow = 1 + Math.pow(Math.random(), 2) * (big ? (small ? 0.35 : 0.6) : (small ? 0.15 : 0.3));
+        b.r0 *= grow; b.rMax = b.r0 * 1.03; b.w = b.h = b.rMax * 2;
+        b.ad = false; b.idea = it; b.tint = tintFor(it); unit.push(b);
       }
-      // Stack the family from the top down, each one a little smaller than
-      // the one before and nudged left or right, like a trail of bubbles.
-      var cy = y;
-      fam.forEach(function (m, k) {
-        m.lane = li; m.x = lane.x + (k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.min(10, 4 + k * 2));
-        m.y = cy; m.z = z; m.speed = speed; m.sway = sway * (1 - k * 0.15); m.phase = phase - k * 0.6; m.freq = freq;
-        m.born = y;
-        cy += m.h + (k === 0 ? 8 : 6);
-      });
-      return fam;
+      unit.forEach(function (m) { m.z = z; m.speed = speed; m.sway = sway; m.phase = phase; m.freq = freq; });
+      return unit;
     }
 
-    // How low the lowest bubble of a lane reaches.
-    function laneBottom(li) {
-      var low = -Infinity;
-      for (var i = 0; i < bubbles.length; i++) if (bubbles[i].lane === li) low = Math.max(low, bubbles[i].y + bubbles[i].h);
+    // How low the lowest bubble reaches among those that could touch a unit
+    // of this width at this x.
+    function lowestNear(x, w, sway) {
+      var s = reach(x, w, sway), low = -Infinity;
+      for (var i = 0; i < bubbles.length; i++) {
+        var o = bubbles[i];
+        if (o.dead) continue;
+        var so = span(o);
+        if (so[1] < s[0] || so[0] > s[1]) continue;
+        low = Math.max(low, o.y + o.h);
+      }
       return low;
     }
+
+    // Puts a unit in the water at a random x, under anything above it there.
+    // It goes no higher than top and no lower than bottom; if there is no
+    // room, it waits for another try.
+    function place(unit, top, bottom) {
+      var w = 0; unit.forEach(function (m) { w = Math.max(w, m.w); });
+      var sway = unit[0].sway, margin = 6 + sway;
+      // Of a few random spots, take the one with the most open water above
+      // it, so the sea fills evenly from edge to edge.
+      var x = 0, low = Infinity;
+      for (var c = 0; c < 5; c++) {
+        var cx = margin + w / 2 + Math.random() * Math.max(1, W - w - margin * 2), cl = lowestNear(cx, w, sway);
+        if (cl < low) { low = cl; x = cx; }
+      }
+      var y = Math.max(top, low + (small ? 10 + Math.random() * 14 : 14 + Math.random() * 30));
+      if (y > bottom) return false;
+      var pairId = Math.random();
+      unit.forEach(function (m, k) {
+        m.x = x + (k === 0 ? 0 : (k % 2 ? 1 : -1) * 6);
+        m.y = y; m.pair = unit.length > 1 ? pairId : 0;
+        y += m.h + 6;
+      });
+      // The second bubble of a pair sways the same way, so it stays in reach.
+      bubbles = bubbles.concat(unit);
+      return true;
+    }
+
+    function live() { var n = 0; for (var i = 0; i < bubbles.length; i++) if (!bubbles[i].dead) n++; return n; }
+    function wanted() { return Math.round(Math.max(18, Math.min(60, W * H / (small ? 15000 : 21000)))); }
 
     function makeDot(y) {
       var r = 1 + Math.pow(Math.random(), 2) * 3.5;
       return { x: Math.random() * W, y: y, r: r, speed: 18 + r * 12 + Math.random() * 20, phase: Math.random() * 6.28 };
     }
 
+    var WEED_COLORS = ['#2f8f5b', '#c2577a', '#6b8f2f', '#1f8a8a', '#9b5a2a', '#3f9f6f', '#b5446e', '#5f8f2f', '#2a7a8f', '#7a8f2f'];
+    function makeWeeds() {
+      var gap = small ? 120 : 160, n = Math.max(2, Math.min(prompts.length, Math.floor(W / gap)));
+      var start = (W - (n - 1) * gap) / 2, out = [], first = Math.floor(Math.random() * prompts.length);
+      for (var i = 0; i < n; i++) {
+        var p = prompts[(first + i) % prompts.length];
+        out.push({ x: start + i * gap, prompt: p, type: ['kelp', 'grass', 'fan'][i % 3], color: WEED_COLORS[(first + i) % WEED_COLORS.length], h: H * (0.14 + Math.random() * 0.14), w: 5 + Math.random() * 3, ph: Math.random() * 6.28 });
+      }
+      return out;
+    }
+    function makeDecor() {
+      var out = [];
+      for (var i = 0; i < weeds.length - 1; i++) {
+        var mid = (weeds[i].x + weeds[i + 1].x) / 2 + (Math.random() - 0.5) * 30;
+        out.push({ x: mid, kind: ['coral', 'rock', 'star', 'coral', 'shell'][i % 5], s: 0.8 + Math.random() * 0.5, c: ['#f97362', '#f6a04d', '#e879a6'][i % 3] });
+      }
+      return out;
+    }
+    function makeFish(i) {
+      var dir = Math.random() < 0.5 ? 1 : -1, size = (small ? 9 : 11) + Math.random() * 6;
+      var palettes = [['#f97316', '#ffffff'], ['#facc15', '#0ea5e9'], ['#38bdf8', '#fde047'], ['#f472b6', '#ffffff'], ['#a3e635', '#166534']];
+      return { x: Math.random() * W, y: surf() + 90 + Math.random() * (H * 0.75 - surf() - 90), dir: dir, size: size, speed: 18 + Math.random() * 22, ph: Math.random() * 6.28, pal: palettes[i % palettes.length] };
+    }
+    function makeJelly() {
+      return { x: Math.random() * W, y: H * (0.35 + Math.random() * 0.55), size: (small ? 14 : 18) + Math.random() * 10, ph: Math.random() * 6.28, c: Math.random() < 0.5 ? '236,72,153' : '167,139,250' };
+    }
+
     function populate() {
-      var nd = small ? 24 : 44, ads = maxAds();
-      bubbles = []; dots = []; kelp = makeLanes();
-      var fams = 0;
-      kelp.forEach(function (lane, li) {
-        var y = 20 + Math.random() * 90;
-        while (y < H + 10) {
-          // Spread the first Ad bubbles through the water instead of in a clump.
-          var forceAd = ads > 0 && fams % 4 === 2;
-          fams++;
-          var fam = makeFamily(lane, li, y, forceAd);
-          bubbles = bubbles.concat(fam);
-          var last = fam[fam.length - 1];
-          y = last.y + last.h + 30 + Math.random() * 50;
-        }
-      });
-      for (var k = 0; k < nd; k++) dots.push(makeDot(Math.random() * H));
+      var ads = maxAds(), want = wanted();
+      bubbles = []; dots = [];
+      weeds = makeWeeds(); decor = makeDecor();
+      fish = []; for (var f = 0; f < (small ? 2 : 4); f++) fish.push(makeFish(f));
+      jellies = []; for (var j = 0; j < (small ? 1 : 2); j++) jellies.push(makeJelly());
+      var units = 0, tries = 0;
+      while (bubbles.length < want && tries++ < want * 25) {
+        // Spread the first Ad bubbles through the water instead of in a clump.
+        var forceAd = ads > 0 && units % 6 === 3;
+        var unit = makeUnit(forceAd);
+        if (place(unit, surf() + 30 + Math.random() * 40, H + 300)) units++;
+      }
+      for (var k = 0; k < (small ? 24 : 44); k++) dots.push(makeDot(Math.random() * H));
+      floats = tools.map(function (tl, i) { return { tool: tl, slot: i, ph: Math.random() * 6.28 }; });
     }
 
     // The left and right edges a bubble can sway to, as drawn on screen.
@@ -318,6 +390,7 @@
       var hi = Math.max(4, Math.min(W - w - 4, x - w / 2 + sway)) + w;
       return [lo - 6, hi + 6];
     }
+    function span(b) { return reach(b.x, b.w, b.sway); }
     function roundRect(x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arc(x + w - r, y + r, r, -Math.PI / 2, 0);
@@ -327,18 +400,8 @@
       ctx.closePath();
     }
 
-    // Mixes two #rrggbb colours; t = 0 gives a, t = 1 gives b.
-    function mix(a, b, t) {
-      var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), out = '#';
-      for (var s = 16; s >= 0; s -= 8) {
-        var c = Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
-        out += (c < 16 ? '0' : '') + c.toString(16);
-      }
-      return out;
-    }
-
-    // Sunlit water: bright near the surface, deeper blue below, with soft
-    // slanting rays, drifting caustic light near the top and a sandy floor.
+    // Sunlit water under a pale sky: bright near the surface, deeper blue
+    // below, with soft slanting rays and drifting caustic light near the top.
     var caustics = [];
     for (var ci = 0; ci < 9; ci++) caustics.push({ x: Math.random(), y: Math.random() * 0.35, r: 0.08 + Math.random() * 0.1, sp: 0.03 + Math.random() * 0.05, ph: Math.random() * 6.28 });
     function ray(i, t) {
@@ -347,7 +410,7 @@
     // How much sunbeam light reaches a point, 0 to 1, so bubbles brighten as
     // they pass through a ray.
     function lightAt(x, y, t) {
-      var depth = y / (H * 0.8);
+      var depth = (y - surf()) / (H * 0.8);
       if (depth >= 1 || depth < 0) return 0;
       var best = 0;
       for (var i = 0; i < 4; i++) {
@@ -359,74 +422,232 @@
       }
       return Math.max(0, best) * (1 - depth);
     }
+    function waveY(x, t) { return surf() + Math.sin(x * 0.02 + t * 0.9) * 3 + Math.sin(x * 0.007 - t * 0.5) * 2; }
+
     function drawWater(t) {
-      var g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#cdeef8'); g.addColorStop(0.28, '#8fd0e8'); g.addColorStop(0.68, '#3f94c2'); g.addColorStop(1, '#1d5f88');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var top = surf();
+      var sky = ctx.createLinearGradient(0, 0, 0, top);
+      sky.addColorStop(0, '#f2fbff'); sky.addColorStop(1, '#d4effa');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, top + 6);
+      var g = ctx.createLinearGradient(0, top, 0, H);
+      g.addColorStop(0, '#9fdcf0'); g.addColorStop(0.25, '#73c3e3'); g.addColorStop(0.65, '#3a8fc0'); g.addColorStop(1, '#1b5a86');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+      for (var wx = 0; wx <= W + 20; wx += 20) ctx.lineTo(wx, waveY(wx, t));
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (var i = 0; i < 4; i++) {
         var rr = ray(i, t), cx = rr.cx, spread = rr.spread;
-        var rg = ctx.createLinearGradient(0, 0, 0, H * 0.8);
+        var rg = ctx.createLinearGradient(0, top, 0, H * 0.8);
         rg.addColorStop(0, 'rgba(255,255,255,0.14)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.moveTo(cx - spread * 0.4, 0); ctx.lineTo(cx + spread * 0.4, 0);
+        ctx.beginPath(); ctx.moveTo(cx - spread * 0.4, top); ctx.lineTo(cx + spread * 0.4, top);
         ctx.lineTo(cx + spread * 2.2 + W * 0.07, H * 0.8); ctx.lineTo(cx + spread * 0.6 + W * 0.07, H * 0.8); ctx.closePath(); ctx.fill();
       }
       var m = Math.min(W, H);
       for (var c = 0; c < caustics.length; c++) {
         var k = caustics[c];
-        var kx = ((k.x + Math.sin(t * k.sp + k.ph) * 0.06) % 1) * W, ky = (k.y + Math.cos(t * k.sp * 1.3 + k.ph) * 0.03) * H;
+        var kx = ((k.x + Math.sin(t * k.sp + k.ph) * 0.06) % 1) * W, ky = top + (k.y + Math.cos(t * k.sp * 1.3 + k.ph) * 0.03) * H;
         var kr = k.r * m * (0.85 + 0.15 * Math.sin(t * 0.7 + k.ph));
         var cg = ctx.createRadialGradient(kx, ky, 0, kx, ky, kr);
         cg.addColorStop(0, 'rgba(255,255,255,0.10)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(kx, ky, kr * 1.6, kr, 0, 0, 6.283); ctx.fill();
       }
       ctx.restore();
-      // The bright, rippling underside of the surface.
-      var sg = ctx.createLinearGradient(0, 0, 0, 70);
-      sg.addColorStop(0, 'rgba(255,255,255,0.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(0, 0);
-      for (var sx = 0; sx <= W; sx += 40) ctx.lineTo(sx, 18 + Math.sin(sx * 0.02 + t * 0.9) * 6);
-      ctx.lineTo(W, 70); ctx.lineTo(0, 70); ctx.closePath(); ctx.fill();
-      // Kelp: one strand for each kind of prompt, with leaves that sway in the
-      // current. Its ideas bud from its tip, and its name sits on the sand.
-      for (var q = 0; q < kelp.length; q++) {
-        var kp = kelp[q], base = H - 6, bend = Math.sin(t * 0.5 + kp.ph) * kp.h * 0.12;
-        var leaf = (kp.kind && kp.kind.leaf) || '#2f8f5b';
-        ctx.globalAlpha = 0.75;
-        ctx.beginPath(); ctx.moveTo(kp.x, base);
-        ctx.quadraticCurveTo(kp.x - bend, base - kp.h * 0.55, kp.x + bend * 1.4, base - kp.h);
-        ctx.strokeStyle = leaf; ctx.lineWidth = kp.w; ctx.lineCap = 'round'; ctx.stroke();
-        for (var lf = 1; lf <= 4; lf++) {
-          var f = lf / 5, lx = kp.x + (bend * 1.4) * f * f - bend * 2 * f * (1 - f), ly = base - kp.h * f;
-          var side = lf % 2 ? 1 : -1, sw = Math.sin(t * 0.8 + kp.ph + lf) * 0.25;
-          ctx.beginPath(); ctx.ellipse(lx + side * kp.h * 0.07, ly, kp.h * 0.08, kp.w * 0.9, side * (0.6 + sw), 0, 6.283);
-          ctx.fillStyle = leaf; ctx.fill();
+      // The bright line where the water meets the air.
+      ctx.beginPath();
+      for (var sx = 0; sx <= W + 20; sx += 20) { var yy = waveY(sx, t); if (sx) ctx.lineTo(sx, yy); else ctx.moveTo(sx, yy); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.stroke();
+      var sg = ctx.createLinearGradient(0, top, 0, top + 40);
+      sg.addColorStop(0, 'rgba(255,255,255,0.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, top, W, 40);
+    }
+
+    function floorY(x) { return H * 0.94 + Math.sin(x * 0.011) * 10 + Math.sin(x * 0.004 + 1) * 14; }
+
+    // The sea floor: seaweed of three kinds (tall kelp, sea grass and a red
+    // sea fan), coral, rocks, a shell and a starfish, then the sand.
+    function drawFloor(t) {
+      for (var q = 0; q < weeds.length; q++) {
+        var kp = weeds[q], base = H - 6, bend = Math.sin(t * 0.5 + kp.ph) * kp.h * 0.12;
+        ctx.globalAlpha = 0.85; ctx.strokeStyle = kp.color; ctx.fillStyle = kp.color; ctx.lineCap = 'round';
+        if (kp.type === 'grass') {
+          for (var b = -2; b <= 2; b++) {
+            var hh = kp.h * (0.75 + 0.1 * Math.abs(b) * -1 + 0.25), bx = kp.x + b * 5, bb = bend * (1 + b * 0.15);
+            ctx.beginPath(); ctx.moveTo(bx, base); ctx.quadraticCurveTo(bx - bb * 0.6, base - hh * 0.5, bx + bb * 1.3 + b * 6, base - hh);
+            ctx.lineWidth = 3; ctx.stroke();
+          }
+        } else if (kp.type === 'fan') {
+          var arms = [[-0.7, 0.8], [-0.35, 1], [0, 1.05], [0.35, 0.95], [0.7, 0.75]];
+          arms.forEach(function (a) {
+            var ex = kp.x + a[0] * kp.h * 0.45 + bend * 0.6, ey = base - kp.h * a[1] * 0.85;
+            ctx.beginPath(); ctx.moveTo(kp.x, base); ctx.quadraticCurveTo(kp.x + a[0] * kp.h * 0.15, base - kp.h * 0.45, ex, ey);
+            ctx.lineWidth = 3.2; ctx.stroke();
+            ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, 6.283); ctx.fill();
+          });
+        } else {
+          ctx.beginPath(); ctx.moveTo(kp.x, base);
+          ctx.quadraticCurveTo(kp.x - bend, base - kp.h * 0.55, kp.x + bend * 1.4, base - kp.h);
+          ctx.lineWidth = kp.w; ctx.stroke();
+          for (var lf = 1; lf <= 4; lf++) {
+            var f = lf / 5, lx = kp.x + (bend * 1.4) * f * f - bend * 2 * f * (1 - f), ly = base - kp.h * f;
+            var side = lf % 2 ? 1 : -1, sw = Math.sin(t * 0.8 + kp.ph + lf) * 0.25;
+            ctx.beginPath(); ctx.ellipse(lx + side * kp.h * 0.07, ly, kp.h * 0.08, kp.w * 0.9, side * (0.6 + sw), 0, 6.283); ctx.fill();
+          }
         }
         ctx.globalAlpha = 1;
       }
-      // The sandy floor in front of it.
       var fy = H * 0.94, fg = ctx.createLinearGradient(0, fy - 20, 0, H);
-      fg.addColorStop(0, '#5f9aa6'); fg.addColorStop(1, '#8e9f86');
+      fg.addColorStop(0, '#d9c9a0'); fg.addColorStop(1, '#b9a377');
       ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(0, H);
-      for (var fx = 0; fx <= W; fx += 30) ctx.lineTo(fx, fy + Math.sin(fx * 0.011) * 10 + Math.sin(fx * 0.004 + 1) * 14);
+      for (var fx = 0; fx <= W + 30; fx += 30) ctx.lineTo(fx, floorY(fx));
       ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      for (var d = 0; d < decor.length; d++) drawDecor(decor[d], t);
     }
 
-    // The name of each kelp strand's kind, on a small sign on the sand.
-    function drawLabels() {
-      ctx.font = '700 ' + (small ? 10 : 11) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    function drawDecor(o, t) {
+      var y = floorY(o.x) + 4, s = o.s * (small ? 0.8 : 1);
+      ctx.save(); ctx.translate(o.x, y); ctx.scale(s, s);
+      if (o.kind === 'coral') {
+        ctx.strokeStyle = o.c; ctx.lineCap = 'round'; ctx.lineWidth = 5;
+        [[0, -26, -10, -38], [0, -22, 12, -34], [0, -14, -18, -22], [0, -12, 18, -18]].forEach(function (a) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(a[0], a[1] * 0.5, a[2], a[3]); ctx.stroke();
+        });
+      } else if (o.kind === 'rock') {
+        ctx.fillStyle = '#7b8794'; ctx.beginPath(); ctx.ellipse(0, -6, 18, 10, 0, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#9aa5b1'; ctx.beginPath(); ctx.ellipse(-4, -9, 8, 4, -0.3, 0, 6.283); ctx.fill();
+      } else if (o.kind === 'star') {
+        ctx.rotate(Math.sin(t * 0.2 + o.x) * 0.05);
+        ctx.fillStyle = '#f97316'; ctx.beginPath();
+        for (var i = 0; i < 10; i++) { var a2 = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 5 : 13; ctx.lineTo(Math.cos(a2) * r, -8 + Math.sin(a2) * r); }
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(0, -24, 12, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 1.2;
+        for (var k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(k * 5, -12 + Math.abs(k) * 2); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+
+    // A few fish swim across, behind the bubbles.
+    function drawFish(f, t, dt) {
+      f.x += f.dir * f.speed * dt;
+      if (f.dir > 0 && f.x > W + 40) { f.x = -40; f.y = surf() + 90 + Math.random() * (H * 0.75 - surf() - 90); }
+      if (f.dir < 0 && f.x < -40) { f.x = W + 40; f.y = surf() + 90 + Math.random() * (H * 0.75 - surf() - 90); }
+      var y = f.y + Math.sin(t * 1.5 + f.ph) * 4, s = f.size, wag = Math.sin(t * 8 + f.ph) * 0.25;
+      ctx.save(); ctx.translate(f.x, y); ctx.scale(f.dir, 1); ctx.globalAlpha = 0.9;
+      ctx.fillStyle = f.pal[0];
+      ctx.beginPath(); ctx.moveTo(-s * 0.9, 0); ctx.lineTo(-s * 1.6, -s * (0.55 + wag)); ctx.lineTo(-s * 1.6, s * (0.55 - wag)); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.6, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = f.pal[1]; ctx.fillRect(-s * 0.2, -s * 0.55, s * 0.22, s * 1.1);
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 0.55, -s * 0.12, s * 0.12, 0, 6.283); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // Jellyfish pulse slowly upward, then come back from the deep.
+    function drawJelly(j, t, dt) {
+      var pulse = (Math.sin(t * 1.6 + j.ph) + 1) / 2;
+      j.y -= (4 + pulse * 10) * dt; j.x += Math.sin(t * 0.3 + j.ph) * 0.15;
+      if (j.y < surf() + 60) { j.y = H + 40; j.x = Math.random() * W; }
+      var s = j.size, w = s * (1 + 0.12 * pulse), h = s * (0.8 - 0.1 * pulse);
+      ctx.save(); ctx.translate(j.x, j.y); ctx.globalAlpha = 0.6;
+      var bg = ctx.createRadialGradient(0, -h * 0.3, 0, 0, 0, w);
+      bg.addColorStop(0, 'rgba(255,255,255,0.9)'); bg.addColorStop(1, 'rgba(' + j.c + ',0.8)');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(' + j.c + ',0.8)'; ctx.lineWidth = 1.5;
+      for (var k = -2; k <= 2; k++) {
+        ctx.beginPath(); ctx.moveTo(k * w * 0.32, 0);
+        for (var seg = 1; seg <= 4; seg++) ctx.lineTo(k * w * 0.32 + Math.sin(t * 2 + j.ph + seg + k) * 3, seg * s * 0.35);
+        ctx.stroke();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // Each strand's prompt, on a sign in the sand at its foot.
+    function drawSigns() {
+      ctx.font = '700 ' + (small ? 10.5 : 12) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      labelBoxes = [];
-      for (var i = 0; i < kelp.length; i++) {
-        var kp = kelp[i]; if (!kp.kind) continue;
-        var name = kp.kind.name, wd = ctx.measureText(name).width + 14, y = H - 14;
-        roundRect(kp.x - wd / 2, y - 9, wd, 18, 9);
-        ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fill();
-        ctx.fillStyle = '#0f3b55'; ctx.fillText(name, kp.x, y + 1);
-        labelBoxes.push({ x: kp.x - wd / 2, y: y - 9, w: wd, h: 18, text: name });
+      for (var i = 0; i < weeds.length; i++) {
+        var kp = weeds[i], name = kp.prompt.text, wd = ctx.measureText(name).width + 24, y = H - 15;
+        roundRect(kp.x - wd / 2, y - 10, wd, 20, 10);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(kp.x - wd / 2 + 10, y, 3.5, 0, 6.283); ctx.fillStyle = kp.color; ctx.fill();
+        ctx.fillStyle = '#0f3b55'; ctx.fillText(name, kp.x + 5, y + 1);
+        kp.sign = { x: kp.x - wd / 2, y: y - 10, w: wd, h: 20 };
+        labelBoxes.push({ x: kp.sign.x, y: kp.sign.y, w: wd, h: 20, text: name, kind: 'prompt' });
       }
       ctx.textAlign = 'left';
+    }
+
+    // The tools float on the waterline and drift slowly sideways, so on a
+    // narrow phone each one comes past in turn.
+    function floatSpacing() { return small ? 150 : Math.max(170, W / Math.max(1, floats.length)); }
+    function drawFloats(t) {
+      var gap = floatSpacing(), loopW = Math.max(W + gap, floats.length * gap), drift = t * (small ? 14 : 7);
+      ctx.font = '700 ' + (small ? 11 : 12) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      for (var i = 0; i < floats.length; i++) {
+        var fl = floats[i], x = ((fl.slot * gap + drift) % loopW) - gap * 0.5 + gap * 0.2;
+        var y = waveY(x, t) + Math.sin(t * 1.4 + fl.ph) * 1.5, tilt = Math.sin(t * 1.1 + fl.ph) * 0.07;
+        var tw = ctx.measureText(fl.tool.name).width, ow = 30, pillW = tw + 16;
+        fl.box = null;
+        if (x + ow + pillW < -10 || x > W + 10) continue;
+        ctx.save(); ctx.translate(x + ow / 2, y); ctx.rotate(tilt); drawTool(fl.tool.draw, t, fl.ph); ctx.restore();
+        roundRect(x + ow + 2, y - 2, pillW, 18, 9);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(14,59,85,0.18)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#0f3b55'; ctx.fillText(fl.tool.name, x + ow + 10, y + 7.5);
+        fl.box = { x: x - 2, y: y - 24, w: ow + pillW + 6, h: 42 };
+        labelBoxes.push({ x: x + ow + 2, y: y - 2, w: pillW, h: 18, text: fl.tool.name, kind: 'tool' });
+      }
+    }
+
+    // The objects that float at the surface, about 30 pixels across, drawn
+    // with plain shapes around the waterline (0, 0).
+    function drawTool(kind, t, ph) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (kind === 'banana') {
+        ctx.fillStyle = '#facc15'; ctx.beginPath();
+        ctx.moveTo(-14, -6); ctx.quadraticCurveTo(0, 10, 14, -10); ctx.quadraticCurveTo(2, 2, -14, -6); ctx.fill();
+        ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#713f12'; ctx.beginPath(); ctx.arc(14, -10, 1.8, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(-14, -6, 1.5, 0, 6.283); ctx.fill();
+      } else if (kind === 'boat') {
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(2, -24); ctx.stroke();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(4, -22); ctx.lineTo(22, -14);
+        ctx.quadraticCurveTo(24, 0, 23, 10 + Math.sin(t * 1.8 + ph) * 2); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(23, 11 + Math.sin(t * 1.8 + ph) * 2, 2.2, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(-9, -14, 9, 8);
+        ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(16, -6); ctx.lineTo(11, 3); ctx.lineTo(-12, 3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#92400e'; ctx.fillRect(-14, -3, 27, 2);
+      } else if (kind === 'clapper') {
+        ctx.fillStyle = '#1f2937'; ctx.fillRect(-12, -12, 24, 15);
+        ctx.save(); ctx.translate(-12, -12); ctx.rotate(-0.25 - Math.max(0, Math.sin(t * 2 + ph)) * 0.2);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, -6, 24, 6);
+        ctx.fillStyle = '#1f2937'; for (var s = 0; s < 4; s++) ctx.fillRect(2 + s * 6, -6, 3, 6);
+        ctx.restore();
+      } else if (kind === 'buoy') {
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -4, 11, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        for (var q = 0; q < 4; q++) { ctx.beginPath(); ctx.moveTo(0, -4); ctx.arc(0, -4, 11, q * Math.PI / 2, q * Math.PI / 2 + Math.PI / 4); ctx.closePath(); ctx.fill(); }
+        ctx.fillStyle = '#d4effa'; ctx.beginPath(); ctx.arc(0, -4, 5, 0, 6.283); ctx.fill();
+      } else if (kind === 'lily') {
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.ellipse(0, 0, 14, 5, 0, 0.3, 6.0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(3, -2); ctx.lineTo(3, -20); ctx.lineTo(10, -17); ctx.stroke();
+        ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.ellipse(0, -2, 3.5, 2.6, -0.4, 0, 6.283); ctx.fill();
+      } else if (kind === 'sail') {
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(14, -4); ctx.lineTo(9, 3); ctx.lineTo(-9, 3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(1, -26); ctx.lineTo(13, -6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(-1, -6); ctx.lineTo(-1, -20); ctx.lineTo(-10, -6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 0.8; ctx.stroke();
+      } else if (kind === 'mic') {
+        ctx.fillStyle = '#14b8a6'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 4.5, 0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -9); ctx.stroke();
+        ctx.fillStyle = '#334155'; roundRect(-4.5, -24, 9, 15, 4.5); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; for (var m = 0; m < 3; m++) { ctx.beginPath(); ctx.moveTo(-4, -21 + m * 3.5); ctx.lineTo(4, -21 + m * 3.5); ctx.stroke(); }
+      } else {
+        ctx.lineWidth = 6; ctx.strokeStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(0, -2, 12, 6, 0, 0, 6.283); ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        for (var r2 = 0; r2 < 4; r2++) { ctx.beginPath(); ctx.ellipse(0, -2, 12, 6, 0, r2 * Math.PI / 2, r2 * Math.PI / 2 + 0.5); ctx.stroke(); }
+      }
     }
 
     // Tiny air bubbles: clear, with a thin rim and a point of light.
@@ -437,38 +658,32 @@
       if (d.r > 2) { ctx.beginPath(); ctx.arc(d.x - d.r * 0.35, d.y - d.r * 0.35, d.r * 0.22, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); }
     }
 
-    // A glass bubble in the sea: clear in the middle with the water showing
-    // through, a bright rim, a sea-green tint at the edge, a curved highlight
-    // at the top left and light gathered at the bottom, as real bubbles do.
-    // Behind the words sits a soft deep-water core, so the white text reads
-    // clearly over any water. Ad bubbles have a warm amber rim and core so they
-    // never pass for an idea; "AI idea" bubbles have a violet rim.
+    // A tinted glass bubble: nearly clear in the middle, its tint gathering at
+    // the edge, a bright rim, a curved highlight and a soft deep core behind
+    // the words so the white text reads over any water. Ad bubbles are amber
+    // and "AI idea" bubbles violet, so neither passes for the other.
     function drawGlass(cx, cy, r, squash, light, z, b) {
-      var rim = b.ad ? '255,196,92' : b.aiIdea ? '196,170,255' : '190,240,255';
-      var core = b.ad ? '92,52,6' : b.aiIdea ? '44,30,96' : '6,46,74';
+      var rim = b.tint[0], core = b.tint[1];
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(1 + squash, 1 - squash);
-      // The body: nearly clear in the middle, tinted toward the edge.
       var body = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
       body.addColorStop(0, 'rgba(255,255,255,0.04)');
-      body.addColorStop(0.7, 'rgba(' + rim + ',0.10)');
-      body.addColorStop(0.92, 'rgba(' + rim + ',0.32)');
-      body.addColorStop(1, 'rgba(255,255,255,0.65)');
+      body.addColorStop(0.7, 'rgba(' + rim + ',0.14)');
+      body.addColorStop(0.92, 'rgba(' + rim + ',0.42)');
+      body.addColorStop(1, 'rgba(255,255,255,0.7)');
       ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fillStyle = body; ctx.fill();
-      // The soft dark core that keeps the words readable.
       var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.86);
-      var deep = 0.5 + z * 0.15;
+      var deep = 0.52 + z * 0.15;
       cg.addColorStop(0, 'rgba(' + core + ',' + deep.toFixed(2) + ')');
       cg.addColorStop(0.75, 'rgba(' + core + ',' + (deep * 0.85).toFixed(2) + ')');
       cg.addColorStop(1, 'rgba(' + core + ',0)');
       ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, r * 0.86, 0, 6.283); ctx.fill();
       if (light > 0.05) { ctx.fillStyle = 'rgba(255,255,255,' + (0.10 * light).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill(); }
-      // The rim and the light on it.
       ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283);
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0.4, 2.7);
-      ctx.strokeStyle = 'rgba(' + rim + ',0.55)'; ctx.lineWidth = Math.max(1, r * 0.05); ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + rim + ',0.7)'; ctx.lineWidth = Math.max(1.2, r * 0.06); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 3.6, 4.6);
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = Math.max(1.2, r * 0.06); ctx.lineCap = 'round'; ctx.stroke();
       ctx.beginPath(); ctx.ellipse(-r * 0.5, -r * 0.52, r * 0.1, r * 0.06, -0.7, 0, 6.283);
@@ -477,23 +692,20 @@
     }
 
     // A bubble: the glass, its picture, its tag, then its idea in white text
-    // inside the circle. Bubbles bud small from their kelp and grow as they
-    // rise, zig-zag gently, wobble and catch sunbeams.
+    // inside the circle. Bubbles rise from below the screen, zig-zag gently,
+    // wobble, catch sunbeams and pop when they reach the surface.
     function drawBubble(b, t) {
       var x = b.x + Math.sin(t * b.freq + b.phase) * b.sway - b.w / 2;
       var y = b.y;
-      var a = Math.max(0, Math.min(1, (H - y) / 80, (y - 20) / 120));
+      var a = Math.max(0, Math.min(1, (H - y) / 80, (y - surf()) / 90));
       x = Math.max(4, Math.min(W - b.w - 4, x));
       b.rx = x; b.ry = y; b.alpha = a;
       if (a <= 0) return;
       ctx.globalAlpha = a;
       var rise = Math.max(0, Math.min(1, 1 - y / H));
-      var bud = Math.max(0.55, Math.min(1, 0.55 + (H - y) / (H * 0.5)));
-      var r = b.r0 * (1 + 0.03 * rise) * bud;
+      var r = b.r0 * (1 + 0.03 * rise);
       var cx = x + b.w / 2, cy = y + b.h / 2;
       drawGlass(cx, cy, r, Math.sin(t * 3.4 + b.phase) * 0.025, lightAt(cx, cy, t), b.z, b);
-      // The words fade in once the bubble has grown to its full size.
-      ctx.globalAlpha = a * Math.max(0, Math.min(1, (bud - 0.8) / 0.2));
       var im = b.icon ? pic(b) : null;
       if (im) ctx.drawImage(im, cx - b.icon / 2, cy + b.top, b.icon, b.icon);
       ctx.textAlign = 'center';
@@ -513,7 +725,7 @@
       ctx.globalAlpha = 1;
     }
 
-    // A thin thread of tiny bubbles joins each idea to the one it trails.
+    // A thin thread of tiny bubbles joins an Ad bubble to its AI idea.
     function drawTrail(a, b) {
       if (!a.alpha || !b.alpha || a.rx === undefined) return;
       var x1 = a.rx + a.w / 2, y1 = a.ry + a.h / 2 + a.r0, x2 = b.rx + b.w / 2, y2 = b.ry + b.h / 2 - b.r0;
@@ -527,40 +739,51 @@
 
     function frame(now, dt) {
       var t = now / 1000;
+      labelBoxes = [];
       drawWater(t);
+      drawFloor(t);
+      for (var j = 0; j < jellies.length; j++) drawJelly(jellies[j], t, dt);
+      for (var f = 0; f < fish.length; f++) drawFish(fish[f], t, dt);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         d.y -= d.speed * dt; d.x += Math.sin(t * 2 + d.phase) * 0.25;
-        if (d.y < -10) { dots[i] = makeDot(H + 10); continue; }
+        if (d.y < surf()) { dots[i] = makeDot(H + 10); continue; }
         drawDot(d);
       }
       ctx.textBaseline = 'middle';
-      for (var k = 0; k < bubbles.length; k++) bubbles[k].y -= climb(bubbles[k], dt);
-      // Bubbles that have left the surface are gone; each lane then grows a
-      // new family from its kelp once there is room at the bottom.
-      bubbles = bubbles.filter(function (b) { return b.y >= -b.h - 10; });
-      for (var li = 0; li < kelp.length; li++) {
-        var low = laneBottom(li);
-        if (low < H - 10) bubbles = bubbles.concat(makeFamily(kelp[li], li, Math.max(H + 10, low + 30 + Math.random() * 40), false));
+      for (var k = 0; k < bubbles.length; k++) if (!bubbles[k].dead) bubbles[k].y -= climb(bubbles[k], dt);
+      // Bubbles pop at the surface; new ones come up from the deep wherever
+      // there is room below the screen.
+      // A popped bubble keeps its place in the list (so a bubble under the
+      // pointer keeps its place too) until enough have popped to tidy up.
+      var dead = 0;
+      for (var q = 0; q < bubbles.length; q++) {
+        var pb = bubbles[q];
+        if (!pb.dead && pb.y < surf() - 2) { pb.dead = true; pb.ad = false; pb.alpha = 0; }
+        if (pb.dead) dead++;
       }
+      if (dead > 40) bubbles = bubbles.filter(function (b) { return !b.dead; });
+      var want = wanted();
+      for (var n = 0; n < 6 && live() < want; n++) place(makeUnit(false), H + 10, H + 10 + 160);
       for (var m = 0; m < bubbles.length; m++) {
+        if (bubbles[m].dead) continue;
         drawBubble(bubbles[m], t);
         var nb = bubbles[m + 1];
-        if (nb && nb.lane === bubbles[m].lane && nb.born === bubbles[m].born) drawTrail(bubbles[m], nb);
+        if (nb && nb.pair && nb.pair === bubbles[m].pair) drawTrail(bubbles[m], nb);
       }
-      drawLabels();
+      drawSigns();
+      drawFloats(t);
     }
 
     // How far a bubble rises this frame. A bubble under the pointer holds
     // still so it is easy to tap, and a bubble never rises into the one
     // above it, so ideas never pile on top of each other.
-    function span(b) { return reach(b.x, b.w, b.sway); }
     function climb(b, dt) {
       if (pointer && b.rx !== undefined && pointer.x >= b.rx && pointer.x <= b.rx + b.w && pointer.y >= b.ry && pointer.y <= b.ry + b.h) return 0;
       var step = b.speed * dt, s = span(b);
       for (var i = 0; i < bubbles.length; i++) {
         var o = bubbles[i];
-        if (o === b || o.y >= b.y) continue;
+        if (o === b || o.dead || o.y >= b.y) continue;
         var so = span(o);
         if (so[1] < s[0] || so[0] > s[1]) continue;
         var room = b.y - (o.y + o.h) - 10;
@@ -580,44 +803,68 @@
     function play() { if (!raf && !reduce) { last = 0; raf = win.requestAnimationFrame(loop); } }
     function pause() { if (raf) { win.cancelAnimationFrame(raf); raf = 0; } }
 
-    // Tapping a bubble starts the builder from its idea. The canvas sits
-    // behind the page, so taps are read from the document and only count
-    // where no card, link or button is on top.
+    // What is under a point: a bubble first (it is in front), then a tool
+    // at the surface, then a strand of seaweed or its sign.
     function hit(cx, cy) {
       for (var i = bubbles.length - 1; i >= 0; i--) {
         var b = bubbles[i];
-        if (b.alpha > 0.3 && (b.ad || (b.idea && b.idea.task)) && cx >= b.rx && cx <= b.rx + b.w && cy >= b.ry && cy <= b.ry + b.h) return i;
+        if (!b.dead && b.alpha > 0.3 && (b.ad || (b.idea && b.idea.task)) && cx >= b.rx && cx <= b.rx + b.w && cy >= b.ry && cy <= b.ry + b.h) return i;
       }
       return -1;
     }
+    function inBox(r, x, y) { return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+    function hitFloat(x, y) {
+      for (var i = 0; i < floats.length; i++) if (inBox(floats[i].box, x, y)) return floats[i].tool;
+      return null;
+    }
+    function hitWeed(x, y, signOnly) {
+      for (var i = 0; i < weeds.length; i++) {
+        var kp = weeds[i];
+        if (inBox(kp.sign, x, y)) return kp.prompt;
+        if (!signOnly && Math.abs(x - kp.x) <= 22 && y >= H - 6 - kp.h && y <= H) return kp.prompt;
+      }
+      return null;
+    }
     function open(target) {
       return !(target && target.closest && target.closest('.glass, a, button, input, textarea, select, label, .ad-section, .site-footer'));
+    }
+    function started(ok) {
+      if (!ok) return;
+      if (win.scrollTo) win.scrollTo(0, 0);
+      if (reduce) frame(0, 0);
     }
     var doc = win.document;
     if (doc) {
       doc.addEventListener('click', function (e) {
         if (!open(e.target)) return;
+        var app = win.PromptBuilderApp;
+        // Tool names and seaweed signs are drawn in front of the bubbles, so
+        // they take the tap first.
+        var tl = hitFloat(e.clientX, e.clientY);
+        if (tl) { if (app && app.startTool) started(app.startTool(tl.task, tl.tool)); return; }
+        var sg = hitWeed(e.clientX, e.clientY, true);
+        if (sg) { if (app && app.startIdea) started(app.startIdea(sg.task, null)); return; }
         var i = hit(e.clientX, e.clientY);
-        if (i < 0) return;
-        // An Ad bubble opens the page's sponsored link in a new tab, only on a tap.
-        if (bubbles[i].ad) {
-          if (win.open) win.open(adUrl, '_blank', 'noopener');
+        if (i >= 0) {
+          // An Ad bubble opens the page's sponsored link in a new tab, only on a tap.
+          if (bubbles[i].ad) {
+            if (win.open) win.open(adUrl, '_blank', 'noopener');
+            return;
+          }
+          var idea = bubbles[i].idea;
+          if (!app || !app.startIdea) return;
+          // The tapped bubble pops: it leaves the water at once.
+          bubbles[i].y = -bubbles[i].h - 20;
+          started(app.startIdea(idea.task, idea.opt, idea.text));
           return;
         }
-        var idea = bubbles[i].idea;
-        var app = win.PromptBuilderApp;
-        if (!app || !app.startIdea) return;
-        // The tapped bubble pops: it leaves the water at once.
-        bubbles[i].y = -bubbles[i].h - 20;
-        if (app.startIdea(idea.task, idea.opt, idea.text)) {
-          if (win.scrollTo) win.scrollTo(0, 0);
-          if (reduce) frame(0, 0);
-        }
+        var p = hitWeed(e.clientX, e.clientY, false);
+        if (p && app && app.startIdea) started(app.startIdea(p.task, null));
       });
       doc.addEventListener('mousemove', function (e) {
         var free = open(e.target);
         pointer = free ? { x: e.clientX, y: e.clientY } : null;
-        var on = free && hit(e.clientX, e.clientY) >= 0;
+        var on = free && (hit(e.clientX, e.clientY) >= 0 || !!hitFloat(e.clientX, e.clientY) || !!hitWeed(e.clientX, e.clientY));
         doc.documentElement.style.cursor = on ? 'pointer' : '';
       });
       doc.addEventListener('mouseleave', function () { pointer = null; });
@@ -635,7 +882,14 @@
       if (reduce) frame(0, 0);
     });
     if (win.document) win.document.addEventListener('visibilitychange', function () { if (win.document.hidden) pause(); else play(); });
-    return { pause: pause, play: play, hit: hit, frame: frame, count: function () { return bubbles.length; }, labels: function () { return labelBoxes.slice(); }, rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha, ad: b.ad, kind: b.kind, aiIdea: !!b.aiIdea, lane: b.lane }; }); } };
+    return {
+      pause: pause, play: play, hit: hit, hitFloat: hitFloat, hitWeed: hitWeed, frame: frame,
+      count: live,
+      labels: function () { return labelBoxes.slice(); },
+      floats: function () { return floats.filter(function (f) { return f.box; }).map(function (f) { return { x: f.box.x, y: f.box.y, w: f.box.w, h: f.box.h, name: f.tool.name, task: f.tool.task, tool: f.tool.tool }; }); },
+      weeds: function () { return weeds.map(function (k) { return { x: k.x, h: k.h, text: k.prompt.text, task: k.prompt.task, sign: k.sign }; }); },
+      rects: function () { return bubbles.map(function (b) { return { x: b.rx, y: b.ry, w: b.w, h: b.h, a: b.alpha, ad: b.ad, kind: b.kind, aiIdea: !!b.aiIdea, tint: b.tint && b.tint[0] }; }); }
+    };
   }
 
   return { starters: starters, shorten: shorten, start: start, icons: ICONS };
