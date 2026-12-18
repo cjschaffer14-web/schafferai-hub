@@ -603,3 +603,23 @@ test('the open button can point at Claude or ChatGPT for chat prompts', () => {
   assert.equal(PB.openTarget(null, {}, 'hi', 'ChatGPT').name, 'ChatGPT');
   assert.equal(PB.openTarget(null, {}, 'hi').name, 'Gemini');
 });
+
+test('a surface tool fades behind the logo and Login link and cannot be tapped there', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const { canvas, win } = fakeOcean(1440, 900);
+  const logo = { left: 292, top: 18, width: 118, height: 30 }, login = { left: 1010, top: 18, width: 73, height: 30 };
+  win.document.querySelectorAll = () => [logo, login].map((r) => ({ getBoundingClientRect: () => r }));
+  const sea = OC.start(canvas, win, LIB, {});
+  let seen = 0;
+  for (let f = 1; f <= 3000; f += 10) {
+    sea.frame(f * 33, 0.033);
+    for (const fl of sea.floats()) {
+      seen++;
+      for (const r of [logo, login]) {
+        const clear = fl.x + fl.w <= r.left - 12 || fl.x >= r.left + r.width + 12;
+        assert(clear, fl.name + ' is tappable behind the header at x ' + Math.round(fl.x));
+      }
+    }
+  }
+  assert(seen > 100);
+});

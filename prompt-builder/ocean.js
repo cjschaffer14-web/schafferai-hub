@@ -145,7 +145,19 @@
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      keepOut = [];
+      // The logo and Login link sit on the waterline too. A tool floating past
+      // behind them fades out, so the two never read on top of each other.
+      var d = win.document;
+      if (d && d.querySelectorAll) {
+        var els = d.querySelectorAll('.site-header a, .site-header button');
+        for (var k = 0; k < els.length; k++) {
+          var r = els[k].getBoundingClientRect && els[k].getBoundingClientRect();
+          if (r && r.width) keepOut.push({ x: r.left - 12, y: r.top - 8, w: r.width + 24, h: r.height + 16 });
+        }
+      }
     }
+    var keepOut = [];
 
     function font(kind) {
       var px = kind === 'big' ? (small ? 13 : 14) : kind === 'ad' ? (small ? 12 : 13) : (small ? 11 : 12);
@@ -591,13 +603,20 @@
         var tw = ctx.measureText(fl.tool.name).width, ow = 30, pillW = tw + 16;
         fl.box = null;
         if (x + ow + pillW < -10 || x > W + 10) continue;
+        var area = { x: x - 2, y: y - 24, w: ow + pillW + 6, h: 42 }, hidden = false;
+        for (var k = 0; k < keepOut.length; k++) {
+          var r = keepOut[k];
+          if (area.x < r.x + r.w && area.x + area.w > r.x && area.y < r.y + r.h && area.y + area.h > r.y) hidden = true;
+        }
+        ctx.globalAlpha = hidden ? 0.12 : 1;
         ctx.save(); ctx.translate(x + ow / 2, y); ctx.rotate(tilt); drawTool(fl.tool.draw, t, fl.ph); ctx.restore();
         roundRect(x + ow + 2, y - 2, pillW, 18, 9);
         ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
         ctx.strokeStyle = 'rgba(14,59,85,0.18)'; ctx.lineWidth = 1; ctx.stroke();
         ctx.fillStyle = '#0f3b55'; ctx.fillText(fl.tool.name, x + ow + 10, y + 7.5);
-        fl.box = { x: x - 2, y: y - 24, w: ow + pillW + 6, h: 42 };
+        ctx.globalAlpha = 1;
         labelBoxes.push({ x: x + ow + 2, y: y - 2, w: pillW, h: 18, text: fl.tool.name, kind: 'tool' });
+        if (!hidden) fl.box = area;
       }
     }
 
