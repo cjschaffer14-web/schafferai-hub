@@ -93,7 +93,7 @@
     }
 
     function font() { return (small ? 12 : 13) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; }
-    function maxAds() { return adUrl ? (small ? 1 : 2) : 0; }
+    function maxAds() { return adUrl ? (small ? 1 : 3) : 0; }
     function adsNow() { var n = 0; for (var i = 0; i < bubbles.length; i++) if (bubbles[i].ad) n++; return n; }
 
     // A near bubble: a round air bubble with a label beside it. Its box (w, h)

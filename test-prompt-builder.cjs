@@ -319,7 +319,7 @@ test('a bubble holds still under the pointer so it is easy to tap', () => {
 test('Ad bubbles rise among the ideas, are few, and open the sponsored link only on a tap', () => {
   const OC = require('./prompt-builder/ocean.js');
   const AD = 'https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7';
-  for (const [w, h, most] of [[1440, 900, 2], [390, 700, 1]]) {
+  for (const [w, h, most] of [[1440, 900, 3], [390, 700, 1]]) {
     const { canvas, win, listeners } = fakeOcean(w, h);
     const opened = [];
     win.open = (...a) => { opened.push(a); return null; };
