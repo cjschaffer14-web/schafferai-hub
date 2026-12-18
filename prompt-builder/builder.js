@@ -312,6 +312,7 @@
       var target = openTarget(state.task, state.answers, text, state.prefer);
       var go = $('pb-gemini');
       go.href = target.url; go.textContent = 'Copy and open ' + target.name;
+      heading(target.name);
       state.target = target;
       var also = $('pb-also');
       if (also) also.hidden = !!state.task.media;
@@ -334,13 +335,28 @@
       qTitle.focus();
     }
 
+    // The builder is a ship: each answer turns its wheel, and the heading
+    // names the AI the prompt will open in.
+    var turn = 0;
+    function heading(name) {
+      var h = $('pb-heading');
+      if (h) h.textContent = 'Steering to ' + name;
+    }
+    function steer() {
+      var w = $('pb-wheel');
+      turn += (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 50);
+      if (w && w.style) w.style.transform = 'rotate(' + Math.round(turn) + 'deg)';
+    }
+
     function setAnswer(q, a) {
       if (a) state.answers[q.id] = a; else delete state.answers[q.id];
+      steer();
     }
 
     function renderTaskPicker() {
       qCount.textContent = 'Free prompt builder';
       qTitle.textContent = 'What do you want ' + (state.prefer || 'AI') + ' to do?';
+      heading(state.prefer || 'Gemini');
       qHint.textContent = state.prefer ? 'Pick one. Your prompt opens in ' + state.prefer + ', filled in where it can be.' : 'Pick one, or tap a bubble for a fresh idea.';
       optsEl.textContent = ''; optsEl.className = 'pb-options pb-tasks';
       ownEl.hidden = true; navEl.textContent = '';

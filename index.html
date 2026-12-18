@@ -10,7 +10,7 @@
        crossorigin="anonymous"></script>
   <link rel="canonical" href="https://schafferai.com/" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218q" />
+  <link rel="stylesheet" href="./prompt-builder/builder.css?v=20261218r" />
 </head>
 <body>
   <canvas id="pb-ocean" class="ocean" aria-hidden="true"></canvas>
@@ -38,6 +38,10 @@
     </section>
 
     <section class="pb-ask glass" aria-labelledby="pb-q">
+      <div class="ship-bridge">
+        <svg class="ship-wheel" id="pb-wheel" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M20 2v36M2 20h36M7.3 7.3l25.4 25.4M32.7 7.3L7.3 32.7"/></g><circle cx="20" cy="20" r="4" fill="#8a5a2b"/></svg>
+        <span id="pb-heading" class="ship-heading" aria-live="polite">Steering to Gemini</span>
+      </div>
       <p id="pb-count" class="pb-count"></p>
       <h1 id="pb-q" class="pb-q" tabindex="-1">What do you want AI to do?</h1>
       <p id="pb-hint" class="pb-hint">Tap one. Each answer adds to your prompt. Copy it whenever it looks right.</p>
@@ -48,6 +52,7 @@
       </div>
       <div id="pb-nav" class="pb-nav"></div>
     </section>
+    <div class="ship-hull" aria-hidden="true"><span class="ship-name">SchafferAI</span><span class="ship-tag">the ship for AI</span></div>
   </main>
   </div>
 
@@ -69,7 +74,7 @@
          here, below the first screen. Nothing pops up or redirects. -->
     <aside class="ad-rail" aria-label="Sponsored">
       <a class="ad-bubble" href="https://arwf.org/4/70e04dc8f1f4a2c34b86542c08fb2ef7" target="_blank" rel="sponsored nofollow noopener"><span class="ad-tag">Ad</span><span>Sponsored link</span></a>
-      <div class="ad-banner">
+      <div class="ad-banner ad-orb">
         <span class="ad-label">Advertisement</span>
         <div class="ad-frame">
           <script>
@@ -84,6 +89,7 @@
           <script data-cfasync="false" src="https://bicea.org/22/9488509fb8630251ee4b48b598158cd2"></script>
         </div>
       </div>
+      <button class="ad-ai-idea" type="button" id="pb-ad-idea"><span class="ad-ai-tag">AI idea</span><span id="pb-ad-idea-text">Ask AI if an offer is worth it</span></button>
     </aside>
 
     <div class="info">
@@ -136,9 +142,9 @@
     <nav aria-label="Footer"><a href="./tools/">Tools</a><a href="./about/">About</a><a href="./contact/">Contact</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a></nav>
   </footer>
 
-  <script src="./prompt-builder/library.js?v=20261218q"></script>
-  <script src="./prompt-builder/builder.js?v=20261218q"></script>
-  <script src="./prompt-builder/ocean.js?v=20261218q"></script>
+  <script src="./prompt-builder/library.js?v=20261218r"></script>
+  <script src="./prompt-builder/builder.js?v=20261218r"></script>
+  <script src="./prompt-builder/ocean.js?v=20261218r"></script>
   <script defer src="/ads.js"></script>
 </body>
 </html>

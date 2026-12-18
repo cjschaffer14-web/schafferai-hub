@@ -336,7 +336,7 @@ test('Ad bubbles rise among the ideas, are few, and open the sponsored link only
     assert.equal(opened.length, 0, 'an ad opened without a tap');
     const r = sea.rects();
     // Tool names and seaweed signs sit in front of the bubbles and take a tap first.
-    const clear = (b) => !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true);
+    const clear = (b) => !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true) && !sea.hitCritter(b.x + b.w / 2, b.y + b.h / 2);
     const i = r.findIndex((b) => b.ad && b.a > 0.5 && clear(b));
     if (i >= 0) {
       listeners.click({ target: { closest: () => null }, clientX: r[i].x + r[i].w / 2, clientY: r[i].y + r[i].h / 2 });
@@ -452,7 +452,8 @@ test('every bubble is ocean glass and writes its idea inside the circle', () => 
     assert(labels.filter((l) => l.kind === 'tool').length >= 2, 'tools float at the surface with their names');
     for (const l of labels) {
       if (l.kind === 'prompt') assert(l.y > h * 0.9, 'seaweed prompts sit on the sand');
-      else assert(l.y < 80, 'tool names float at the surface');
+      else if (l.kind === 'tool') assert(l.y < 80, 'tool names float at the surface');
+      else assert.equal(l.kind, 'critter', 'only sea creatures carry other banners');
     }
     const onSand = (tx) => labels.some((l) => tx.x >= l.x && tx.x <= l.x + l.w && tx.y >= l.y - 2 && tx.y <= l.y + l.h + 2);
     const inBubbles = texts.filter((tx) => !onSand(tx));
@@ -551,7 +552,7 @@ test('an AI idea bubble trails each Ad bubble, starts a prompt and never opens t
   for (let f = 1; f <= 1500 && idx < 0; f++) {
     sea.frame(f * 33, 0.033);
     rs = sea.rects();
-    idx = rs.findIndex((b) => b.aiIdea && b.a > 0.6 && !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true));
+    idx = rs.findIndex((b) => b.aiIdea && b.a > 0.6 && !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true) && !sea.hitCritter(b.x + b.w / 2, b.y + b.h / 2));
   }
   const ads = rs.filter((b) => b.ad), ideas = rs.filter((b) => b.aiIdea);
   assert(ads.length >= 1, 'ads are present');
@@ -622,4 +623,103 @@ test('a surface tool fades behind the logo and Login link and cannot be tapped t
     }
   }
   assert(seen > 100);
+});
+
+test('sea creatures tow specific popular prompts, and a tapped one is reeled into the ship', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  for (const [w, h] of [[1440, 900], [390, 700]]) {
+    const { canvas, win, listeners } = fakeOcean(w, h);
+    const started = [];
+    win.PromptBuilderApp = { startIdea: (task, opt, text) => { started.push({ task, opt, text }); return true; }, startTool: () => true };
+    const sea = OC.start(canvas, win, LIB, {});
+    const seen = new Map();
+    for (let f = 1; f <= 2400; f++) { sea.frame(f * 33, 0.033); for (const c of sea.critters()) seen.set(c.say, c); }
+    const now = sea.critters();
+    assert(now.length >= (w > 640 ? 6 : 4), now.length + ' creatures at ' + w);
+    assert(new Set(now.map((c) => c.kind)).size >= 3, 'different kinds of creature swim at once');
+    for (const c of seen.values()) {
+      const task = LIB.tasks.find((t) => t.id === c.task);
+      assert(task && task.fill, c.say + ' starts a real prompt');
+      assert(c.text && c.text.length > 8, c.say + ' fills in the topic');
+    }
+    const labels = sea.labels().filter((l) => l.kind === 'critter');
+    assert(labels.length >= now.length, 'each creature carries its banner');
+    // Tap one that nothing else is drawn over.
+    const c = now.find((x) => x.box && !sea.hitFloat(x.x, x.y) && !sea.hitWeed(x.x, x.y, true) && x.x > 0 && x.x < w);
+    assert(c, 'a creature is on screen');
+    listeners.click({ target: null, clientX: c.x, clientY: c.y });
+    assert.deepEqual(started[started.length - 1], { task: c.task, opt: null, text: c.text });
+    assert.equal(sea.catches(), 1, 'the creature is reeled up on a line');
+    assert.equal(sea.critters().length, now.length, 'a new creature takes its place');
+    for (let f = 1; f <= 40; f++) sea.frame(2400 * 33 + f * 33, 0.033);
+    assert.equal(sea.catches(), 0, 'the catch lands in the ship');
+  }
+  const src = fs.readFileSync(path.join(__dirname, 'prompt-builder/ocean.js'), 'utf8');
+  for (const [kind, say] of [['whale', 'Bitcoin'], ['shark', 'Tinder'], ['penguin', 'taxes'], ['octopus', 'Google Calendar']]) {
+    assert(new RegExp("say: '[^']*" + say + "[^']*', kind: '" + kind + "'").test(src), 'the ' + kind + ' carries ' + say);
+  }
+});
+
+test('the creatures\u2019 prompts start the builder with the topic written in', () => {
+  const { doc, ids } = fakePage();
+  const app = PB.mount(doc, LIB, { navigator: {} });
+  assert.equal(app.startIdea('trip', null, 'Tokyo for 3 days'), true);
+  assert.equal(app.state.task.id, 'trip');
+  assert.equal(app.state.n, 1, 'the topic is answered, so the builder moves on');
+  assert.match(ids['pb-text'].textContent, /Tokyo for 3 days/);
+});
+
+test('bubbles carry general ideas, each with a big picture of its own', () => {
+  const OC = require('./prompt-builder/ocean.js');
+  const ideas = OC.generalIdeas(LIB);
+  assert(ideas.length >= 30, ideas.length + ' general ideas');
+  for (const i of ideas) {
+    assert(OC.icons[i.icon], 'no picture for ' + i.text);
+    assert(i.text.split(' ').length <= 6, i.text + ' is a general idea');
+    assert(LIB.tasks.find((t) => t.id === i.task), i.text + ' starts a real task');
+  }
+  for (const n of ['Money', 'Health', 'Love', 'Travel']) assert(ideas.find((i) => i.text === n), n + ' floats by');
+  const { canvas, win, listeners } = fakeOcean(1440, 900);
+  const sizes = [];
+  win.Image = function () { this.complete = true; this.naturalWidth = 24; };
+  const started = [];
+  win.PromptBuilderApp = { startIdea: (task, opt, text) => { started.push({ task, opt, text }); return true; } };
+  const sea = OC.start(canvas, win, LIB, {});
+  canvas.getContext().drawImage = (im, x, y, w2) => { sizes.push(w2); };
+  for (let f = 1; f <= 100; f++) sea.frame(f * 33, 0.033);
+  assert(Math.max(...sizes) >= 30, 'pictures are big enough to see');
+  const rs = sea.rects();
+  const i = rs.findIndex((b) => !b.ad && !b.aiIdea && b.a > 0.6 && !sea.hitFloat(b.x + b.w / 2, b.y + b.h / 2) && !sea.hitWeed(b.x + b.w / 2, b.y + b.h / 2, true) && !sea.hitCritter(b.x + b.w / 2, b.y + b.h / 2));
+  assert(i >= 0);
+  const b = rs[i];
+  listeners.click({ target: null, clientX: b.x + b.w / 2, clientY: b.y + b.h / 2 });
+  assert.equal(started.length, 1, 'tapping a bubble starts a prompt');
+  assert.equal(sea.catches(), 1, 'the bubble is reeled up into the ship');
+});
+
+test('the builder is a ship: its heading names the AI and every answer turns the wheel', () => {
+  const { doc, ids } = fakePage();
+  const app = PB.mount(doc, LIB, { navigator: {} });
+  assert.equal(ids['pb-heading'].textContent, 'Steering to Gemini');
+  doc.getElementById('pb-wheel').style = {};
+  assert.equal(app.startTool(null, 'Claude'), true);
+  assert.equal(ids['pb-heading'].textContent, 'Steering to Claude');
+  app.startIdea('trip', null, 'Tokyo for 3 days');
+  assert.match(ids['pb-wheel'].style.transform, /rotate\(-?\d+deg\)/, 'the wheel turned');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /class="ship-hull"[^>]*>.*SchafferAI.*the ship for AI/);
+  assert.match(html, /id="pb-wheel"/);
+});
+
+test('the banner ad floats whole inside its own glass bubble, with an AI idea of ours beside it', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
+  assert.match(html, /class="ad-banner ad-orb"[\s\S]*'height' : 300,[\s\S]*'width' : 160/);
+  const orb = css.match(/\.ad-orb \{[^}]*\}/)[0];
+  const w = +orb.match(/width: (\d+)px/)[1], h = +orb.match(/height: (\d+)px/)[1];
+  // The 160x300 ad plus its label (320 tall) fits inside the oval, corners included.
+  assert((80 / (w / 2)) ** 2 + (160 / (h / 2)) ** 2 <= 1, 'the whole ad fits inside the oval');
+  assert.doesNotMatch(css, /\.ad-frame[^{]*\{[^}]*(border-radius|clip|mask|opacity)/, 'nothing crops or fades the ad');
+  assert.match(html, /<button class="ad-ai-idea"[^>]*>.*AI idea/);
+  assert.doesNotMatch(html, /ad-ai-idea"[^>]*href/, 'the AI idea is not a link to the ad');
 });
