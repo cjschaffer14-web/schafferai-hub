@@ -633,7 +633,12 @@ test('sea creatures tow specific popular prompts, and a tapped one is reeled int
     win.PromptBuilderApp = { startIdea: (task, opt, text) => { started.push({ task, opt, text }); return true; }, startTool: () => true };
     const sea = OC.start(canvas, win, LIB, {});
     const seen = new Map();
-    for (let f = 1; f <= 2400; f++) { sea.frame(f * 33, 0.033); for (const c of sea.critters()) seen.set(c.say, c); }
+    for (let f = 1; f <= 2400; f++) {
+      sea.frame(f * 33, 0.033);
+      const cs = sea.critters();
+      for (const c of cs) seen.set(c.say, c);
+      assert(cs.filter((c) => c.kind === 'crab').length <= 1, 'one crab at a time');
+    }
     const now = sea.critters();
     assert(now.length >= (w > 640 ? 6 : 4), now.length + ' creatures at ' + w);
     assert(new Set(now.map((c) => c.kind)).size >= 3, 'different kinds of creature swim at once');
@@ -720,6 +725,7 @@ test('the banner ad floats whole inside its own glass bubble, with an AI idea of
   // The 160x300 ad plus its label (320 tall) fits inside the oval, corners included.
   assert((80 / (w / 2)) ** 2 + (160 / (h / 2)) ** 2 <= 1, 'the whole ad fits inside the oval');
   assert.doesNotMatch(css, /\.ad-frame[^{]*\{[^}]*(border-radius|clip|mask|opacity)/, 'nothing crops or fades the ad');
+  assert.match(css, /\.ad-banner\.ad-orb \{ position: fixed;/, 'on wide screens the ad bubble floats in the side water');
   assert.match(html, /<button class="ad-ai-idea"[^>]*>.*AI idea/);
   assert.doesNotMatch(html, /ad-ai-idea"[^>]*href/, 'the AI idea is not a link to the ad');
 });

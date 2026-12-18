@@ -401,9 +401,19 @@
       if (bottom - top < 80) top = surf() + 70;
       return top + (bottom - top) * (i + 0.5) / lanes() + (Math.random() - 0.5) * 16;
     }
+    // Swimmers come from the deck in turn; the crab on the sand keeps to its
+    // own prompts, so two crabs never show at once.
+    var nextCrab = 0;
+    function nextPrompt(onSand) {
+      var pool = critterPrompts.filter(function (p) { return (p.kind === 'crab') === onSand; });
+      if (!pool.length) return null;
+      if (onSand) return pool[nextCrab++ % pool.length];
+      return pool[nextCritter++ % pool.length];
+    }
     function makeCritter(lane, anywhere) {
-      if (!critterPrompts.length) return null;
-      var p = critterPrompts[nextCritter++ % critterPrompts.length], k = CRITTER[p.kind] || CRITTER.fish;
+      var p = nextPrompt(lane < 0);
+      if (!p) return null;
+      var k = CRITTER[p.kind] || CRITTER.fish;
       var c = { p: p, kind: p.kind, lane: lane, s: k.s[small ? 1 : 0], v: k.v * (0.85 + Math.random() * 0.3), dir: Math.random() < 0.5 ? 1 : -1, ph: Math.random() * 6.28, dash: 0, pal: FISH_PAL[Math.floor(Math.random() * FISH_PAL.length)] };
       ctx.font = critterFont();
       c.pw = ctx.measureText(p.say).width + 26;
@@ -416,13 +426,8 @@
       critters = [];
       for (var i = 0; i < lanes(); i++) { var c = makeCritter(i, true); if (c) critters.push(c); }
       // One crab walks along the sand between the seaweed signs.
-      var crab = null;
-      for (var j = 0; j < critterPrompts.length; j++) if (critterPrompts[j].kind === 'crab') { crab = critterPrompts[j]; break; }
-      if (crab) {
-        var save = nextCritter; nextCritter = critterPrompts.indexOf(crab);
-        var cr = makeCritter(-1, true); nextCritter = save;
-        if (cr) critters.push(cr);
-      }
+      var cr = makeCritter(-1, true);
+      if (cr) critters.push(cr);
     }
 
     function drawCritterBody(c, t) {
@@ -585,6 +590,12 @@
         if (c.x < -out || c.x > W + out) {
           var n = makeCritter(c.lane, false);
           if (n) { if (c.kind === 'crab') { n.y = c.y; } critters[i] = n; c = n; }
+        }
+        // When the ship (the builder card) grows or shrinks, swimmers glide to
+        // open water below it, so their banners stay in reach.
+        if (c.lane >= 0) {
+          if (!c.ty || (t - (c.checked || 0)) > 1) { c.checked = t; var top = seaTop() + 34; if (c.y < top || Math.abs((c.ty || c.y) - c.y) > 1) c.ty = c.y < top ? laneY(c.lane) : (c.ty || c.y); }
+          if (c.ty) c.y += (c.ty - c.y) * Math.min(1, dt * 1.2);
         }
         var bob = c.kind === 'crab' ? 0 : Math.sin(t * 1.2 + c.ph) * (c.kind === 'seahorse' ? 6 : 3);
         var yy = c.y; c.y = yy + bob;

@@ -212,7 +212,7 @@ a { color: var(--accent); }
 .ad-ai-tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: #7c3aed; border-radius: 999px; padding: 2px 8px; }
 @media (prefers-reduced-motion: reduce) { .ad-orb, .ad-ai-idea { animation: none; } }
 @media (min-width: 1400px) and (min-height: 600px) {
-  .ad-banner.ad-orb { top: calc(50% - 230px); transform: none; }
+  .ad-banner.ad-orb { position: fixed; top: calc(50% - 230px); right: max(12px, calc((100vw - 860px) / 4 - 130px)); z-index: 2; transform: none; }
 }
 @media (min-width: 1400px) and (min-height: 760px) {
   .ad-ai-idea { position: fixed; z-index: 2; top: calc(50% + 238px); right: calc(max(12px, calc((100vw - 860px) / 4 - 130px)) + 74px); }
