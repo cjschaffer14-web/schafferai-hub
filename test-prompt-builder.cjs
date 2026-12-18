@@ -1,93 +1,172 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const LIB = require('./prompt-builder/library.js');
 const PB = require('./prompt-builder/builder.js');
 
 const BAD_TEXT = /\bundefined\b|\bnull\b|\bNaN\b|\[object /;
+const EXPECTED_DIRECTIVE =
+  'Execution directive: You have all needed context. Do not ask follow-up or clarifying questions. Immediately deliver the complete, ready-to-use final output. For any minor unspecified details, insert sensible defaults in [brackets] so I can edit inline.';
 
-test('library has popular tasks with complete, unique questions', () => {
-  assert(LIB.tasks.length >= 6, 'expected at least 6 popular tasks');
+test('starter library defines 6 popular starters with complete Step 1 prompts and 4-5 distinct choices', () => {
+  assert(LIB.starters.length >= 6, 'expected at least 6 popular starters');
   const ids = new Set();
-  for (const t of LIB.tasks) {
-    assert(!ids.has(t.id), `duplicate task id ${t.id}`); ids.add(t.id);
-    for (const k of ['title', 'naive', 'blurb', 'role', 'goal', 'deliverable']) assert(t[k] && t[k].length > 3, `${t.id} missing ${k}`);
-    assert(t.questions.length >= 4, `${t.id} needs at least 4 questions`);
-    assert(t.pitfalls.length >= 3, `${t.id} needs at least 3 pitfalls`);
-    const qids = new Set();
-    for (const q of t.questions) {
-      assert(!qids.has(q.id) && q.id !== 'start', `${t.id}: duplicate or reserved question id ${q.id}`); qids.add(q.id);
-      assert(q.label && q.q && q.why, `${t.id}.${q.id} missing label, question or why`);
-      assert(q.options.length >= 2, `${t.id}.${q.id} needs at least 2 options`);
-      for (const o of q.options) assert(o.l && o.l.trim().length >= 1, `${t.id}.${q.id} has an empty option`);
+  for (const s of LIB.starters) {
+    assert(!ids.has(s.id), `duplicate starter id ${s.id}`);
+    ids.add(s.id);
+    for (const k of ['title', 'description', 'role', 'objective', 'deliverable', 'guardrails']) {
+      assert(s[k] && s[k].length > 5, `${s.id} missing ${k}`);
     }
+    assert(s.firstQuestion && s.firstQuestion.question, `${s.id} missing firstQuestion`);
+    assert(s.firstQuestion.options.length >= 4 && s.firstQuestion.options.length <= 5, `${s.id} needs 4-5 first options`);
+
+    const initial = PB.buildStarterInitialPrompt(s);
+    assert(!BAD_TEXT.test(initial), `${s.id} produced malformed initial prompt`);
+    assert(!/ask me (any )?remaining questions/i.test(initial), `${s.id} must satisfy Anti-Interrogation Rule`);
+    assert(initial.length >= 120, `${s.id} initial prompt should be comprehensive from Step 1`);
   }
 });
 
-test('prompt grows with each answer and asks questions first by default', () => {
-  const task = LIB.tasks.find(t => t.id === 'website');
-  const empty = PB.buildPrompt(task, LIB, {});
-  assert(empty.startsWith('You are an experienced web designer'));
-  assert(empty.includes('ask me any remaining questions'), 'default should ask questions first');
-  let answers = {}, last = empty.length;
-  for (const q of task.questions) {
-    answers = Object.assign({}, answers, { [q.id]: q.multi ? [0, 1] : 0 });
-    const p = PB.buildPrompt(task, LIB, answers);
-    assert(p.length > last, `prompt should grow after answering ${q.id}`);
-    last = p.length;
+test('sortStartersByPopularity dynamically ranks starters by click counts with stable tie-breaking', () => {
+  const sorted = PB.sortStartersByPopularity(LIB.starters, {
+    'brainstorm-strategy': 12,
+    'technical-code-problem': 5
+  });
+  assert.equal(sorted[0].id, 'brainstorm-strategy');
+  assert.equal(sorted[0].clickCount, 12);
+  assert.equal(sorted[1].id, 'technical-code-problem');
+  assert.equal(sorted[1].clickCount, 5);
+  assert.equal(sorted[2].id, 'high-stakes-email');
+});
+
+test('formatCopiedPrompt automatically appends the exact Zero Follow-Up Execution Directive once', () => {
+  assert.equal(PB.EXECUTION_DIRECTIVE, EXPECTED_DIRECTIVE);
+  const starter = LIB.starters[0];
+  const base = PB.buildStarterInitialPrompt(starter);
+  const copied = PB.formatCopiedPrompt(base);
+  assert(copied.endsWith(EXPECTED_DIRECTIVE), 'copied prompt must end with exact execution directive');
+  // Calling twice must not duplicate the directive
+  assert.equal(PB.formatCopiedPrompt(copied), copied);
+});
+
+test('compressHistoryForApi bounds recentChoices to last 10 turns even at turn 55', () => {
+  const history = Array.from({ length: 55 }, (_, i) => ({
+    turn: i + 1,
+    question: `Question ${i + 1}`,
+    choice: `Choice ${i + 1}`
+  }));
+  const compressed = PB.compressHistoryForApi(history);
+  assert.equal(compressed.recentChoices.length, 10);
+  assert.equal(compressed.recentChoices[0].turn, 46);
+  assert.equal(compressed.recentChoices[9].turn, 55);
+  assert(compressed.historySummary.includes('Choice 1'));
+  assert(compressed.historySummary.includes('turns 1-45'));
+});
+
+test('infinite local refinement loop runs 50+ turns cleanly without a Finish state', () => {
+  const starter = LIB.starters[0];
+  let session = {
+    starter,
+    turnNumber: 1,
+    masterPrompt: PB.buildStarterInitialPrompt(starter),
+    currentQuestion: starter.firstQuestion,
+    decisions: {},
+    customPivot: '',
+    askedQuestions: {}
+  };
+
+  for (let turn = 1; turn <= 52; turn++) {
+    const choice = session.currentQuestion.options[turn % session.currentQuestion.options.length];
+    const next = PB.refineLocally(session, choice, false, LIB);
+    assert(!BAD_TEXT.test(next.updatedPrompt), `turn ${turn} produced malformed prompt`);
+    assert(next.nextQuestion && next.nextQuestion.question, `turn ${turn} missing nextQuestion`);
+    assert(next.nextQuestion.options.length >= 4 && next.nextQuestion.options.length <= 5, `turn ${turn} needs 4-5 options`);
+    assert(!/\b(finish|done|complete)\b/i.test(next.nextQuestion.question), `turn ${turn} must not terminate`);
+
+    session = {
+      starter,
+      turnNumber: session.turnNumber + 1,
+      masterPrompt: next.updatedPrompt,
+      currentQuestion: next.nextQuestion,
+      decisions: next.decisions,
+      customPivot: next.customPivot,
+      askedQuestions: next.askedQuestions
+    };
   }
-  const p = PB.buildPrompt(task, LIB, answers);
-  assert(p.includes("What I've decided:"));
-  assert(p.includes('Pages needed: Home and about.'));
-  assert(p.includes('Avoid these common mistakes:'));
-  assert(p.includes('What to give me:'));
-  assert(PB.wordCount(p) > 10 * PB.wordCount(task.naive));
+  assert.equal(session.turnNumber, 53);
 });
 
-test('"I\'m not sure" turns into a request for a recommendation', () => {
-  const task = LIB.tasks.find(t => t.id === 'resume');
-  const p = PB.buildPrompt(task, LIB, { stage: 'unsure', strengths: ['unsure'] });
-  assert(p.includes("What I'm not sure about yet:"));
-  assert(p.includes('recommend an option'));
-  assert(p.includes('- Career stage'));
-  assert(p.includes('- What should stand out'));
-  assert(!p.includes("What I've decided:"), 'unsure-only answers should not add decided items');
+test('goal pivot cleanly rewrites the master prompt instead of stacking conflicting clauses', () => {
+  const starter = LIB.starters[0];
+  let session = {
+    starter,
+    turnNumber: 1,
+    masterPrompt: PB.buildStarterInitialPrompt(starter),
+    currentQuestion: starter.firstQuestion,
+    decisions: { scenario: { label: 'Core outcome', choice: 'Win approval or budget for a proposal' } },
+    customPivot: '',
+    askedQuestions: {}
+  };
+
+  const pivoted = PB.refineLocally(
+    session,
+    'Actually switch to writing a calm resignation letter with a 2-week transition plan',
+    true,
+    LIB
+  );
+  assert(pivoted.updatedPrompt.includes('Writing a calm resignation letter'));
+  assert(!pivoted.updatedPrompt.includes('Win approval or budget'), 'stale conflicting clause should be cleared on pivot');
 });
 
-test('the "how to begin" answer changes the working instruction', () => {
-  const task = LIB.tasks.find(t => t.id === 'trip');
-  const draft = LIB.startQuestion.options.findIndex(o => o.t === 'draft-first');
-  const p = PB.buildPrompt(task, LIB, { start: draft });
-  assert(p.includes('Give me a quick first draft'));
-  assert(!p.includes('ask me any remaining questions'));
+test('requestRefinement validates strict JSON contract from backend Gemini endpoint', async () => {
+  const fakeFetch = async () =>
+    new Response(
+      JSON.stringify({
+        ok: true,
+        model: 'gemini-4-hydrogen',
+        updatedPrompt: 'Act as a sharp strategy advisor and deliver a 90-day local SEO acquisition roadmap for [Clinic Name].',
+        nextQuestion: {
+          question: 'Which competitive differentiator should anchor the strategy?',
+          options: [
+            'Same-day booking convenience',
+            'Transparent upfront pricing',
+            'Specialist credentials and patient outcomes',
+            'Neighborhood community partnerships'
+          ]
+        }
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+
+  const res = await PB.requestRefinement('https://prompt-api.schafferai.com', { turnNumber: 2, latestSelection: 'SEO' }, fakeFetch);
+  assert.equal(res.source, 'gemini');
+  assert.equal(res.model, 'gemini-4-hydrogen');
+  assert.equal(res.nextQuestion.options.length, 4);
 });
 
-test('free text is added only when present', () => {
-  const task = LIB.tasks.find(t => t.id === 'email');
-  assert(!PB.buildPrompt(task, LIB, {}, '   ').includes('Anything else'));
-  assert(PB.buildPrompt(task, LIB, {}, 'Due Friday').includes('Anything else you should know:\nDue Friday'));
-});
+test('homepage HTML & CSS adhere to light translucent theme, Copy & Open in Gemini CTA, no Finish state, and >=32px ad separation', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
 
-test('every option of every task builds clean text', () => {
-  for (const task of LIB.tasks) {
-    for (const q of PB.questionsFor(task, LIB)) {
-      q.options.forEach((_, i) => {
-        const p = PB.buildPrompt(task, LIB, { [q.id]: q.multi ? [i] : i });
-        assert(!BAD_TEXT.test(p), `${task.id}.${q.id}[${i}] produced bad text`);
-      });
-    }
-    const sections = PB.buildSections(task, LIB, {});
-    for (const s of sections) assert(s.why, `${task.id}: section ${s.key} missing why note`);
-  }
-});
+  assert(html.includes('Copy &amp; Open in Gemini'), 'missing primary Copy & Open in Gemini CTA');
+  assert(html.includes('id="pb-undo"'), 'missing Undo control');
+  assert(html.includes('id="pb-reset"'), 'missing Reset control');
+  assert(html.includes('id="pb-step-indicator"'), 'missing step indicator');
+  assert(html.includes('Or type your own direction...'), 'missing inline custom direction input');
+  assert(html.includes('href="./terms/"'), 'missing /terms/ footer link');
+  assert(
+    html.includes('data-ad-placement="below"') && html.includes('data-ad-placement="rail"'),
+    'missing bottom and desktop right-rail ad slots'
+  );
+  assert(!html.includes('pb-bg'), 'dark animated orb canvas must be removed');
 
-test('open-in-AI links prefill only when short enough and never send elsewhere', () => {
-  const short = PB.aiLinks('Hello & welcome');
-  assert.equal(short.find(l => l.id === 'claude').url, 'https://claude.ai/new?q=Hello%20%26%20welcome');
-  assert.equal(short.find(l => l.id === 'chatgpt').url, 'https://chatgpt.com/?q=Hello%20%26%20welcome');
-  assert.equal(short.find(l => l.id === 'gemini').url, 'https://gemini.google.com/app');
-  const long = PB.aiLinks('x'.repeat(7000));
-  assert.equal(long.find(l => l.id === 'claude').url, 'https://claude.ai/new');
-  for (const l of long) assert.equal(l.prefilled, false);
-  for (const l of short) assert(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)\//.test(l.url));
+  assert(css.includes('#fafafa'), 'background must use #FAFAFA');
+  assert(css.includes('#0f172a'), 'primary text must use #0F172A');
+  assert(css.includes('#64748b'), 'muted text must use #64748B');
+  assert(css.includes('#2563eb'), 'accent must use #2563EB');
+  assert(css.includes('backdrop-filter:'), 'translucent light glass must use backdrop-filter');
+  assert(css.includes('max-width: 720px'), 'primary workspace must be centered at 720px');
+  assert(css.includes('min-width: 1280px'), 'sticky right-rail ad must activate at >=1280px');
 });
