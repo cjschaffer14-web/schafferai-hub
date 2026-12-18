@@ -11,6 +11,7 @@ const ADSENSE_SCRIPT_URL = `https://pagead2.googlesyndication.com/pagead/js/adsb
 
 const PUBLIC_PAGES = [
   'index.html',
+  'me/index.html',
   'tools/index.html',
   'tools/repair-triage/index.html',
   'about/index.html',
@@ -74,6 +75,27 @@ test('pilot microsite meets content-plus-tool, ad container hygiene, and policy-
     assert(html.includes('href="../../privacy/"'), `${rel} missing Privacy Policy link`);
     assert(html.includes('Frequently Asked Questions') || html.includes('FAQ'), `${rel} missing FAQ section`);
   }
+});
+
+test('homepage prompt builder meets content, ad container, policy-link and login standards', () => {
+  const html = read('index.html');
+  assert(wordCount(html) >= 500, 'homepage should have substantive original content (>= 500 words)');
+  assert(html.includes('class="ad-section"'), 'homepage missing reserved ad container');
+  for (const href of ['./about/', './contact/', './privacy/', './tools/']) {
+    assert(html.includes(`href="${href}"`), `homepage missing ${href} link`);
+  }
+  assert(/Questions people ask|FAQ/.test(html), 'homepage missing FAQ section');
+  assert(/<a class="login-btn" href="\.\/me\/"[^>]*>Login<\/a>/.test(html), 'homepage missing top-right Login link to /me/');
+  assert(html.includes('src="./prompt-builder/library.js'), 'homepage missing prompt library');
+  assert(html.includes('src="./prompt-builder/builder.js'), 'homepage missing prompt builder');
+  assert(!/work-auth\.js|web-phone\.js|google-sip-client\.js/.test(html), 'private dashboard scripts must stay off the public homepage');
+});
+
+test('private dashboard at /me/ is kept out of search results and the sitemap', () => {
+  const html = read('me/index.html');
+  assert(/<meta name="robots" content="noindex, nofollow"/.test(html), 'me/index.html should be noindex');
+  assert(!read('sitemap.xml').includes('https://schafferai.com/me/'), '/me/ must not be in sitemap.xml');
+  assert(read('robots.txt').includes('Allow: /'), 'robots.txt still allows crawling');
 });
 
 test('privacy policy discloses Google AdSense cookies and user opt-out options', () => {
