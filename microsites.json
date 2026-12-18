@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-17T05:58:34.216Z",
+  "updated_at": "2026-12-18T05:58:28.279Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/guides/cafe-bakery-margin-analysis/",
+      "section": "guides",
+      "slug": "cafe-bakery-margin-analysis",
+      "title": "Cafe & Bakery Menu Margin Analysis & Food Cost Calculator",
+      "summary": "An interactive guide and margin calculator for cafes, bakeries, and small food businesses to optimize recipe costs, food waste tracking, and menu pricing.",
+      "archetype": "interactive_guide",
+      "domain": "small-retail-food",
+      "experiment_id": "exp-20261218-6791",
+      "sources": [
+        "https://restaurant.org/",
+        "https://www.sba.gov/business-guide/manage-your-business/manage-finances"
+      ],
+      "published_at": "2026-12-18T05:58:28.110Z",
+      "commit": "b64f12cb96cfb3b884ff4887498be787cc78fdd0"
+    },
     {
       "url": "https://schafferai.com/checklists/nonprofit-grant-readiness/",
       "section": "checklists",
