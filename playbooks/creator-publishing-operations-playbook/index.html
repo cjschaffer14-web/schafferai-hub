@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Creator Publishing Operations Playbook & Sponsor Rate Estimator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Role-based operational playbook, handoff checklists, and sponsor pricing calculator for independent newsletter publishers and digital creators.">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-heading: #0f172a;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #ca8a04;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: white;
+      text-decoration: none;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: white; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: #94a3b8;
+      max-width: 700px;
+      margin: 0 auto 2rem auto;
+    }
+    .container {
+      max-width: 1200px;
+      margin: -2rem auto 3rem auto;
+      padding: 0 1.5rem;
+      position: relative;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 2rem;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    h2 {
+      font-size: 1.5rem;
+      color: var(--text-heading);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+    h3 {
+      font-size: 1.2rem;
+      color: var(--text-heading);
+      margin: 1.5rem 0 0.75rem 0;
+    }
+    p { margin-bottom: 1rem; }
+    ul { margin-left: 1.5rem; margin-bottom: 1rem; }
+    li { margin-bottom: 0.5rem; }
+    
+    /* Role Selector Tabs */
+    .role-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .role-tab {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .role-tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .role-content { display: none; }
+    .role-content.active { display: block; }
+
+    /* Interactive Calculator */
+    .calc-group {
+      margin-bottom: 1.25rem;
+    }
+    .calc-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .calc-group input, .calc-group select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .calc-result {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .calc-result .big-number {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+
+    /* Checklist interactive items */
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist-item input[type="checkbox"] {
+      margin-top: 0.3rem;
+      width: 1.2rem;
+      height: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Ad Section */
+    .ad-section {
+      background: #f1f5f9;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .ad-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Conversion Box */
+    .conversion-box {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .conversion-box h3 { color: white; margin-top: 0; }
+    .conversion-box p { color: #94a3b8; font-size: 0.95rem; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 1rem;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+
+    footer {
+      background: var(--primary);
+      color: #94a3b8;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      margin-top: 4rem;
+      font-size: 0.9rem;
+    }
+    footer a { color: #cbd5e1; text-decoration: none; margin: 0 0.75rem; }
+    footer a:hover { color: white; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <a href="https://schafferai.com/" class="logo">SchafferAI Research & Playbooks</a>
+    <nav>
+      <a href="https://schafferai.com/">Home</a>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Creator Publishing Operations & Sponsor Pricing</h1>
+    <p>Role-based operational handoffs, production checklists, and revenue estimation models for independent digital publishers.</p>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      
+      <!-- Main Content Column -->
+      <main>
+        
+        <!-- Role-Based Playbook Section -->
+        <div class="card">
+          <h2>Role-Based Team Handoffs & Permissions</h2>
+          <p>Successful independent publications require tight coordination between content creators, editors, researchers, and sponsor managers. Select a role below to review the standard operating procedure (SOP) and permission matrix.</p>
+          
+          <div class="role-tabs">
+            <button class="role-tab active" onclick="switchRole('lead')">Editor-in-Chief / Creator</button>
+            <button class="role-tab tab-btn" onclick="switchRole('editor')">Managing Editor</button>
+            <button class="role-tab tab-btn" onclick="switchRole('sponsor')">Sponsor / Ops Manager</button>
+            <button class="role-tab tab-btn" onclick="switchRole('researcher')">Researcher / Fact-Checker</button>
+          </div>
+
+          <!-- Role 1 -->
+          <div id="role-lead" class="role-content active">
+            <h3>Editor-in-Chief / Creator (Permission Level: Full Admin)</h3>
+            <p><strong>Core Responsibilities:</strong> Final editorial stance, strategic publication calendar, subscriber monetization architecture, sponsor contract approval.</p>
+            <ul>
+              <li><strong>Handoff In:</strong> Pitch queue from Managing Editor and finalized sponsor copy assets.</li>
+              <li><strong>Handoff Out:</strong> Final locked draft to Managing Editor for formatting; financial terms to Sponsor Manager.</li>
+              <li><strong>Review Cycle:</strong> Weekly editorial planning meeting (Mondays 9 AM EST); Thursday final proofing lock.</li>
+            </ul>
+          </div>
+
+          <!-- Role 2 -->
+          <div id="role-editor" class="role-content">
+            <h3>Managing Editor (Permission Level: Publish & Edit)</h3>
+            <p><strong>Core Responsibilities:</strong> Copyediting, headline optimization, style guide enforcement, CMS staging, and scheduling broadcasts.</p>
+            <ul>
+              <li><strong>Handoff In:</strong> Raw draft from Researcher + Author outline.</li>
+              <li><strong>Handoff Out:</strong> Staged draft for Creator final approval; approved issue for subscriber distribution.</li>
+              <li><strong>Review Cycle:</strong> 24-hour turnaround on first drafts; 4-hour turnaround on final staging.</li>
+            </ul>
+          </div>
+
+          <!-- Role 3 -->
+          <div id="role-sponsor" class="role-content">
+            <h3>Sponsor / Ops Manager (Permission Level: Limited CMS / CRM)</h3>
+            <p><strong>Core Responsibilities:</strong> Sponsor intake, tracking insertion orders, creative asset collection, UTM link generation, and invoicing.</p>
+            <ul>
+              <li><strong>Handoff In:</strong> Signed contract from advertiser and tracking URLs.</li>
+              <li><strong>Handoff Out:</strong> Verified ad copy assets and disclosure tags to Managing Editor by Wednesday noon.</li>
+              <li><strong>Review Cycle:</strong> Weekly ad inventory audit and post-campaign performance reporting.</li>
+            </ul>
+          </div>
+
+          <!-- Role 4 -->
+          <div id="role-researcher" class="role-content">
+            <h3>Researcher / Fact-Checker (Permission Level: Contributor / Writer)</h3>
+            <p><strong>Core Responsibilities:</strong> Data gathering, statistic verification, primary source linking, and preliminary structuring.</p>
+            <ul>
+              <li><strong>Handoff In:</strong> Topic brief from Editor-in-Chief.</li>
+              <li><strong>Handoff Out:</strong> Annotated source document and draft skeleton to Managing Editor.</li>
+              <li><strong>Review Cycle:</strong> Completed 48 hours prior to publication lock.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Production Checklist -->
+        <div class="card">
+          <h2>Weekly Issue Production Checklist</h2>
+          <p>Check off items as your team completes each milestone in the publication cycle to prevent missed deadlines and broken links.</p>
+          
+          <div class="checklist-item">
+            <input type="checkbox" id="chk1">
+            <label for="chk1"><strong>Monday:</strong> Finalize editorial topic and confirm sponsor slot availability for current week.</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="chk2">
+            <label for="chk2"><strong>Tuesday:</strong> Complete initial draft, research verification, and fact-checking links.</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="chk3">
+            <label for="chk3"><strong>Wednesday:</strong> Collect sponsor ad creative, verify UTM tracking parameters, and conduct copyediting pass.</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="chk4">
+            <label for="chk4"><strong>Thursday:</strong> Stage issue in publishing platform (Substack/Beehiiv/Ghost) and send test preview.</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="chk5">
+            <label for="chk5"><strong>Friday:</strong> Final broadcast execution, social media snippet scheduling, and sponsor performance confirmation.</label>
+          </div>
+        </div>
+
+        <!-- Comprehensive Guide & Methodology -->
+        <div class="card">
+          <h2>Independent Publishing Methodology & Benchmarks</h2>
+          <p>Operating a sustainable independent media business requires rigorous workflow discipline and realistic monetization expectations. According to benchmarks across platforms like Substack and Beehiiv, active open rates consistently hover between 40% and 55% for niche business and technology newsletters, while standard primary sponsorship CPMs (Cost Per Mille / Thousand Subscribers) range from $35 to $75 depending on audience specificity.</p>
+          
+          <h3>Incident Response: Handling Broken Links or Errata</h3>
+          <p>When an error or broken link is discovered post-broadcast, follow this tiered incident response protocol:</p>
+          <ul>
+            <li><strong>Severity 1 (Broken Sponsor Link or Financial Misstatement):</strong> Pause email forwarding if possible, deploy web redirect immediately, and publish a corrected correction note at the top of the web archive within 30 minutes.</li>
+            <li><strong>Severity 2 (Typo or Minor Fact Error):</strong> Update web archive version immediately. Do not issue a second correction email unless reader comprehension was materially distorted.</li>
+          </ul>
+          
+          <h3>Frequently Asked Questions</h3>
+          <p><strong>How often should editorial roles be reviewed?</strong><br>We recommend quarterly syncs to adjust permissions as team members transition from contributors to editors.</p>
+          <p><strong>What is the best way to handle sponsor asset delays?</strong><br>Establish a strict Tuesday 5 PM hard cutoff in your insertion orders. If assets are delayed, substitute with a house ad or backlog sponsor.</p>
+        </div>
+
+      </main>
+
+      <!-- Sidebar / Calculator Column -->
+      <aside>
+        
+        <!-- Sponsor Rate Estimator Tool -->
+        <div class="card">
+          <h2>Sponsor Rate Estimator</h2>
+          <p style="font-size:0.9rem; color:#64748b;">Calculate your recommended newsletter sponsorship rates based on active subscriber count and open rate.</p>
+          
+          <div class="calc-group">
+            <label for="subscribers">Active Subscribers</label>
+            <input type="number" id="subscribers" value="10000" min="500" step="500" oninput="calculateSponsorship()">
+          </div>
+
+          <div class="calc-group">
+            <label for="openRate">Average Open Rate (%)</label>
+            <input type="number" id="openRate" value="45" min="10" max="100" step="1" oninput="calculateSponsorship()">
+          </div>
+
+          <div class="calc-group">
+            <label for="tier">Ad Placement Type</label>
+            <select id="tier" onchange="calculateSponsorship()">
+              <option value="primary">Primary Banner (Top Sponsor)</option>
+              <option value="secondary">Secondary / Classified Blurb</option>
+              <option value="bundle">Bundle (Primary + Secondary)</option>
+            </select>
+          </div>
+
+          <div class="calc-result">
+            <div style="font-size: 0.85rem; text-transform: uppercase; color: #475569; font-weight: 700;">Recommended Rate per Issue</div>
+            <div class="big-number" id="rateOutput">$315</div>
+            <div style="font-size: 0.85rem; color: #64748b;" id="cpmOutput">Based on ~$70 CPM on engaged opens</div>
+          </div>
+        </div>
+
+        <div class="ad-section">
+          <span class="ad-label">Advertisement</span>
+          <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        </div>
+
+        <!-- Conversion / Pro Kit Box -->
+        <div class="conversion-box">
+          <h3>Need a Custom Publisher Audit?</h3>
+          <p>Get our complete Notion Creator Ops template kit, legal sponsor contract templates, and automated editorial calendar workflows.</p>
+          <button class="btn" onclick="openBriefBuilder()">Request Pro Kit / Consultation</button>
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 SchafferAI Independent Publishing & Creator Ops. All rights reserved.</p>
+    <div style="margin-top: 1rem;">
+      <a href="https://schafferai.com/">Home</a>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+      <a href="https://schafferai.com/privacy/">Privacy</a>
+      <a href="https://schafferai.com/terms/">Terms</a>
+    </div>
+  </footer>
+
+  <script>
+    function switchRole(roleId) {
+      document.querySelectorAll('.role-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.role-tabs button').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById('role-' + roleId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function calculateSponsorship() {
+      const subs = parseFloat(document.getElementById('subscribers').value) || 0;
+      const openPct = parseFloat(document.getElementById('openRate').value) || 0;
+      const tier = document.getElementById('tier').value;
+
+      const engagedOpens = subs * (openPct / 100);
+      let cpm = 70; // Base CPM for primary
+      if (tier === 'secondary') cpm = 30;
+      if (tier === 'bundle') cpm = 95;
+
+      const calculatedRate = (engagedOpens / 1000) * cpm;
+      const finalRate = Math.max(50, Math.round(calculatedRate));
+
+      document.getElementById('rateOutput').innerText = '$' + finalRate.toLocaleString();
+      document.getElementById('cpmOutput').innerText = `Based on ~${cpm} CPM on ${Math.round(engagedOpens).toLocaleString()} engaged opens`;
+    }
+
+    function openBriefBuilder() {
+      const brief = {
+        tool: "Creator Publishing Operations Playbook",
+        subscribers: document.getElementById('subscribers').value,
+        openRate: document.getElementById('openRate').value,
+        tier: document.getElementById('tier').value,
+        timestamp: new Date().toISOString()
+      };
+      alert("Inquiry Brief generated successfully!\n\n" + JSON.stringify(brief, null, 2) + "\n\nIn a live implementation, this data is routed directly to c@schafferai.com for custom advisory.");
+    }
+
+    // Run initial calculation on load
+    calculateSponsorship();
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
