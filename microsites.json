@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-18T05:58:28.279Z",
+  "updated_at": "2026-12-19T05:58:18.862Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/playbooks/creator-publishing-operations-playbook/",
+      "section": "playbooks",
+      "slug": "creator-publishing-operations-playbook",
+      "title": "Creator Publishing Operations Playbook & Sponsor Rate Estimator",
+      "summary": "Role-based operational playbook, handoff checklists, and sponsor pricing calculator for independent publishers and creators.",
+      "archetype": "operational_playbook",
+      "domain": "creator-publishing",
+      "experiment_id": "exp-20261219-9129",
+      "sources": [
+        "https://substack.com/",
+        "https://beehive.com/"
+      ],
+      "published_at": "2026-12-19T05:58:18.709Z",
+      "commit": "7c0452dc741a12bcca033cd875385c91f9c189c7"
+    },
     {
       "url": "https://schafferai.com/guides/cafe-bakery-margin-analysis/",
       "section": "guides",
