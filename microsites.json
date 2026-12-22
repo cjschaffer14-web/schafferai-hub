@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-19T05:58:18.862Z",
+  "updated_at": "2026-12-22T05:58:34.664Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/explainers/hoa-maintenance-reserve-simulator/",
+      "section": "explainers",
+      "slug": "hoa-maintenance-reserve-simulator",
+      "title": "HOA Maintenance Reserve & Replacement Cost Simulator | SchafferAI",
+      "summary": "An interactive visual explainer and financial simulator for small landlords and community HOAs to model long-term component lifecycle degradation, special assessment risk, and optimal reserve funding schedules.",
+      "archetype": "visual_explainer",
+      "domain": "property-hoa",
+      "experiment_id": "exp-20261222-4901",
+      "sources": [
+        "https://www.caionline.org/Advocacy/Priorities/ReserveStudies/Pages/default.aspx",
+        "https://www.hud.gov/program_offices/housing/mfh/comp/mgnt/reserves"
+      ],
+      "published_at": "2026-12-22T05:58:34.477Z",
+      "commit": "30fe7437058ea7f68684a357276c90ec68dc895c"
+    },
     {
       "url": "https://schafferai.com/playbooks/creator-publishing-operations-playbook/",
       "section": "playbooks",
