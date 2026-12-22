@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOA Maintenance Reserve & Replacement Cost Simulator | SchafferAI</title>
+  <meta name="description" content="Interactive visual simulator and methodology guide for small landlords and community HOAs to calculate reserve funding percentages, replacement cost schedules, and mitigate special assessment risk.">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #1e293b;
+      --accent: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-light: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--primary-dark); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--accent); }
+    .logo { font-size: 1.25rem; font-weight: 700; color: white; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { color: var(--accent); }
+    nav { display: flex; gap: 1.5rem; font-size: 0.95rem; }
+    nav a { color: #cbd5e1; text-decoration: none; transition: color 0.2s; }
+    nav a:hover { color: white; }
+    .hero { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); color: white; padding: 3rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2.25rem; margin-bottom: 1rem; font-weight: 800; }
+    .hero p { font-size: 1.15rem; max-width: 800px; margin: 0 auto; color: #e2e8f0; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { font-size: 1.5rem; color: var(--primary-dark); margin-bottom: 1rem; border-bottom: 2px solid var(--bg); padding-bottom: 0.5rem; }
+    h3 { font-size: 1.2rem; color: var(--primary); margin: 1.2rem 0 0.5rem; }
+    p, ul { margin-bottom: 1rem; }
+    ul { padding-left: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.9rem; color: var(--primary-dark); }
+    input[type="number"], select { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; background: #fff; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider-val { font-weight: 700; color: var(--accent); float: right; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .stat-card { background: #f1f5f9; padding: 1.25rem; border-radius: 8px; border-left: 4px solid var(--accent); text-align: center; }
+    .stat-card.danger { border-left-color: var(--danger); }
+    .stat-card.success { border-left-color: var(--success); }
+    .stat-label { font-size: 0.85rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); margin-top: 0.25rem; }
+    .chart-container { background: #0f172a; border-radius: 8px; padding: 1.5rem; color: white; margin-top: 1rem; min-height: 280px; position: relative; }
+    .timeline-bar { display: flex; height: 36px; background: #334155; border-radius: 6px; overflow: hidden; margin: 1rem 0; }
+    .timeline-segment { display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; font-weight: bold; border-right: 1px solid #0f172a; transition: opacity 0.2s; cursor: pointer; }
+    .timeline-segment:hover { opacity: 0.8; }
+    .btn { background: var(--accent); color: white; border: none; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 600; border-radius: 6px; cursor: pointer; transition: background 0.2s; display: inline-block; text-decoration: none; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .ad-section { margin: 2rem 0; padding: 1rem; background: #e2e8f0; border-radius: 8px; text-align: center; min-height: 100px; }
+    .ad-label { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; display: block; margin-bottom: 0.25rem; }
+    footer { background: var(--primary-dark); color: #94a3b8; padding: 3rem 2rem; font-size: 0.9rem; }
+    .footer-content { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
+    .footer-col h4 { color: white; margin-bottom: 1rem; font-size: 1.05rem; }
+    .footer-col ul { list-style: none; padding: 0; }
+    .footer-col ul li { margin-bottom: 0.5rem; }
+    .footer-col a { color: #94a3b8; text-decoration: none; }
+    .footer-col a:hover { color: white; }
+    .footer-bottom { max-width: 1200px; margin: 2rem auto 0; padding-top: 1.5rem; border-top: 1px solid #334155; text-align: center; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+    th { background: #f1f5f9; color: var(--primary-dark); }
+    .badge { display: inline-block; padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 700; border-radius: 4px; text-transform: uppercase; }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <a href="https://schafferai.com/" class="logo">Schaffer<span>AI</span> Property & HOA</a>
+    <nav>
+      <a href="https://schafferai.com/">Home</a>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>HOA Maintenance Reserve & Replacement Cost Simulator</h1>
+    <p>Model multi-year component lifecycles, assess fractional funding risks, and prevent catastrophic special assessments for community associations and small landlords.</p>
+  </div>
+
+  <main class="container">
+
+    <!-- SIMULATOR WIDGET CARD -->
+    <div class="card">
+      <h2>Interactive Reserve Fund & Component Simulator</h2>
+      <p>Configure your community or property portfolio variables below. Observe how delayed maintenance or underfunding compounds into future special assessment exposure over a 20-year horizon.</p>
+
+      <div class="grid-2">
+        <div>
+          <h3>Community & Financial Parameters</h3>
+          <div class="form-group">
+            <label for="units">Total Units / Properties <span id="units-val" class="slider-val">24</span></label>
+            <input type="range" id="units" min="4" max="250" value="24" oninput="updateSimulation()">
+          </div>
+          <div class="form-group">
+            <label for="monthly-dues">Current Monthly Dues / Assessment per Unit ($) <span id="dues-val" class="slider-val">$250</span></label>
+            <input type="range" id="monthly-dues" min="50" max="1500" step="25" value="250" oninput="updateSimulation()">
+          </div>
+          <div class="form-group">
+            <label for="reserve-allocation">Percentage Allocated to Reserves (%) <span id="alloc-val" class="slider-val">30%</span></label>
+            <input type="range" id="reserve-allocation" min="10" max="80" value="30" oninput="updateSimulation()">
+          </div>
+          <div class="form-group">
+            <label for="starting-balance">Current Starting Reserve Balance ($)</label>
+            <input type="number" id="starting-balance" value="45000" step="1000" oninput="updateSimulation()">
+          </div>
+
+          <h3>Major Asset Profile</h3>
+          <div class="form-group">
+            <label for="roof-age">Current Roof Age (Years) <span id="roof-val" class="slider-val">12</span></label>
+            <input type="range" id="roof-age" min="1" max="25" value="12" oninput="updateSimulation()">
+          </div>
+          <div class="form-group">
+            <label for="paving-age">Asphalt Paving / Sealcoat Age (Years) <span id="paving-val" class="slider-val">5</span></label>
+            <input type="range" id="paving-age" min="1" max="15" value="5" oninput="updateSimulation()">
+          </div>
+        </div>
+
+        <div>
+          <h3>Simulated 20-Year Financial Health</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Annual Reserve Contribution</div>
+              <div class="stat-value" id="stat-annual-contrib">$21,600</div>
+            </div>
+            <div class="stat-card" id="card-min-balance">
+              <div class="stat-label">Lowest Projected Balance</div>
+              <div class="stat-value" id="stat-min-balance">$12,400</div>
+            </div>
+            <div class="stat-card" id="card-risk">
+              <div class="stat-label">Special Assessment Risk</div>
+              <div class="stat-value" id="stat-risk">Moderate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Suggested Monthly Dues</div>
+              <div class="stat-value" id="stat-sugg-dues">$290</div>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <h4 style="margin-bottom:0.5rem; font-size:0.95rem; color:#94a3b8;">Projected Reserve Balance Trajectory (20 Years)</h4>
+            <canvas id="reserveChart" width="500" height="200" style="width:100%; height:200px; display:block;"></canvas>
+          </div>
+
+          <div style="margin-top: 1rem;">
+            <span class="badge badge-success" id="funding-status-badge">Fully Funded Baseline</span>
+            <p id="simulation-notes" style="font-size:0.85rem; color:var(--text-light); margin-top:0.5rem;">
+              Your reserve funding rate maintains a positive balance across immediate major component replacements, complying with industry safety margins.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AD CONTAINER -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- METHODOLOGY & GUIDE -->
+    <div class="card">
+      <h2>Reserve Study Methodology & Best Practices for Small Associations</h2>
+      <p>Community associations and small landlords frequently face severe financial stress due to inadequate reserve funds. According to guidelines established by the Community Associations Institute (CAI) and federal mortgage underwriting standards (HUD/FHA), a professional reserve study is essential for maintaining asset value and avoiding unexpected five-figure special assessments.</p>
+
+      <h3>1. The Three Types of Reserve Studies</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Study Type</th>
+            <th>Scope & Description</th>
+            <th>Recommended Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Full Reserve Study</strong></td>
+            <td>Baseline inventory of all common elements, visual inspection of condition, remaining useful life (RUL) estimation, and full financial funding plan.</td>
+            <td>Initial development / Every 3–5 years</td>
+          </tr>
+          <tr>
+            <td><strong>Update with Site Visit</strong></td>
+            <td>Comprehensive review of component deterioration, adjusted useful life schedules, and inflation-indexed cost revisions.</td>
+            <td>Every 2–3 years</td>
+          </tr>
+          <tr>
+            <td><strong>Update Without Site Visit</strong></td>
+            <td>Financial-only review adjusting for inflation, interest earnings, actual expenditures, and membership changes.</td>
+            <td>Annually</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2. The Component Lifecycle Framework</h3>
+      <p>Every long-lived property asset has four vital metrics that determine financial health:</p>
+      <ul>
+        <li><strong>Useful Life (UL):</strong> The total expected lifespan of a component under normal operating and climatic conditions (e.g., architectural shingle roof: 20–25 years; asphalt slurry seal: 3–5 years; parking lot repaving: 20 years).</li>
+        <li><strong>Remaining Useful Life (RUL):</strong> How many years of functional service remain before complete replacement or major overhaul is required.</li>
+        <li><strong>Current Replacement Cost (CRC):</strong> The estimated expense to replace the asset in today's dollars, including contractor mobilization, permitting, and demolition.</li>
+        <li><strong>Fully Funded Balance (FFB):</strong> The theoretical fraction of the replacement cost that should be saved based on the aging of the asset ($\text{FFB} = \text{CRC} \times \frac{\text{Age}}{\text{Useful Life}}$).</li>
+      </ul>
+
+      <h3>3. Funding Models: Baseline vs. Threshold vs. Full Funding</h3>
+      <p>Associations typically utilize one of three reserve funding strategies:</p>
+      <ul>
+        <li><strong>Full Funding (100% Target):</strong> Maintaining reserve balances equal to the sum of all accumulated depreciation across all components. This offers maximum protection against special assessments.</li>
+        <li><strong>Threshold Funding:</strong> Setting a minimum safety floor (e.g., never letting reserves drop below 20% of total replacement cost or $10,000).</li>
+        <li><strong>Baseline Funding:</strong> Maintaining reserves just high enough to avoid a cash-flow deficit year over year. This carries high risk if multiple components fail prematurely.</li>
+      </ul>
+    </div>
+
+    <!-- CONVERSION / PRO KIT SECTION -->
+    <div class="card" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-left: 6px solid var(--accent);">
+      <h2>Need a Custom Reserve Audit or Ready-to-Use Property Operations Kit?</h2>
+      <p>Stop guessing your replacement schedules. Get our comprehensive <strong>Small Landlord & HOA Operational Kit</strong> featuring pre-built Excel reserve spreadsheets, vendor bid comparison matrices, and turn-key turnover checklists.</p>
+      
+      <div style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+        <a href="https://buy.stripe.com/" class="btn" target="_blank" rel="noopener">Buy Pro Kit ($49 USD)</a>
+        <button class="btn btn-secondary" onclick="generateInquiryBrief()">Request Custom Consultation Brief</button>
+      </div>
+
+      <div id="brief-output" style="display:none; margin-top: 1.5rem; background: white; padding: 1rem; border-radius: 6px; border: 1px solid var(--border);">
+        <h4>Generated Inquiry Brief (Ready to send to c@schafferai.com)</h4>
+        <pre id="brief-text" style="font-size: 0.85rem; white-space: pre-wrap; background: #f1f5f9; padding: 0.75rem; border-radius: 4px; margin-top: 0.5rem;"></pre>
+        <button class="btn" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1rem;" onclick="copyBrief()">Copy Brief to Clipboard</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>SchafferAI Property & HOA</h4>
+        <p>Advanced algorithmic tools and simulation models for real estate operators, property managers, and community associations.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="https://schafferai.com/">Home</a></li>
+          <li><a href="https://schafferai.com/tools/">Tools Directory</a></li>
+          <li><a href="https://schafferai.com/about/">About Us</a></li>
+          <li><a href="https://schafferai.com/contact/">Contact Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal & Privacy</h4>
+        <ul>
+          <li><a href="https://schafferai.com/privacy/">Privacy Policy</a></li>
+          <li><a href="https://schafferai.com/terms/">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 SchafferAI Autonomous Business Systems. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="/ads.js"></script>
+  <script>
+    function updateSimulation() {
+      const units = parseInt(document.getElementById('units').value);
+      const dues = parseInt(document.getElementById('monthly-dues').value);
+      const alloc = parseInt(document.getElementById('reserve-allocation').value);
+      const startingBalance = parseFloat(document.getElementById('starting-balance').value);
+      const roofAge = parseInt(document.getElementById('roof-age').value);
+      const pavingAge = parseInt(document.getElementById('paving-age').value);
+
+      document.getElementById('units-val').innerText = units;
+      document.getElementById('dues-val').innerText = '$' + dues;
+      document.getElementById('alloc-val').innerText = alloc + '%';
+
+      // Calculations
+      const annualIncome = units * dues * 12;
+      const annualContrib = annualIncome * (alloc / 100);
+      document.getElementById('stat-annual-contrib').innerText = '$' + Math.round(annualContrib).toLocaleString();
+
+      // Simulate 20 years with major events (Roof replacement at year 20 - roofAge; Paving every 10 years)
+      let balance = startingBalance;
+      let minBalance = balance;
+      let balances = [balance];
+
+      const roofCost = units * 3200; // Estimated roof replacement cost per unit allocation
+      const pavingCost = units * 650;
+
+      let roofTimeRemaining = Math.max(1, 22 - roofAge);
+      let pavingTimeRemaining = Math.max(1, 10 - pavingAge);
+
+      for (let yr = 1; yr <= 20; yr++) {
+        balance += annualContrib;
+        // Interest earned ~3%
+        balance += balance * 0.03;
+
+        if (yr === roofTimeRemaining) {
+          balance -= roofCost;
+        }
+        if (yr === pavingTimeRemaining || yr === pavingTimeRemaining + 10) {
+          balance -= pavingCost;
+        }
+
+        if (balance < minBalance) {
+          minBalance = balance;
+        }
+        balances.push(Math.round(balance));
+      }
+
+      document.getElementById('stat-min-balance').innerText = '$' + Math.round(minBalance).toLocaleString();
+      
+      const cardMin = document.getElementById('card-min-balance');
+      const cardRisk = document.getElementById('card-risk');
+      const riskEl = document.getElementById('stat-risk');
+      const badge = document.getElementById('funding-status-badge');
+      const notes = document.getElementById('simulation-notes');
+
+      if (minBalance >= 0) {
+        cardMin.className = 'stat-card success';
+        cardRisk.className = 'stat-card success';
+        riskEl.innerText = 'Low';
+        badge.className = 'badge badge-success';
+        badge.innerText = 'Healthy Reserve Trajectory';
+        notes.innerText = 'Your current allocation successfully covers projected major component replacements without negative cash flow or special assessments.';
+      } else {
+        cardMin.className = 'stat-card danger';
+        cardRisk.className = 'stat-card danger';
+        riskEl.innerText = 'Critical / Special Assessment Likely';
+        badge.className = 'badge badge-danger';
+        badge.innerText = 'Deficit Risk Detected';
+        notes.innerText = 'Projected reserve deficit during major component replacement years. Consider raising dues or increasing reserve allocation percentage immediately.';
+      }
+
+      const suggestedDues = Math.round(dues * (minBalance < 0 ? 1.25 : 1.05));
+      document.getElementById('stat-sugg-dues').innerText = '$' + suggestedDues;
+
+      drawChart(balances);
+    }
+
+    function drawChart(data) {
+      const canvas = document.getElementById('reserveChart');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const maxVal = Math.max(...data, 100000);
+      const minVal = Math.min(...data, -20000);
+      const range = maxVal - minVal;
+
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Draw zero line if minVal < 0
+      if (minVal < 0) {
+        const zeroY = h - ((0 - minVal) / range) * (h - 20) - 10;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, zeroY);
+        ctx.lineTo(w, zeroY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw line graph
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+
+      data.forEach((val, idx) => {
+        const x = (idx / (data.length - 1)) * (w - 20) + 10;
+        const y = h - ((val - minVal) / range) * (h - 20) - 10;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function generateInquiryBrief() {
+      const units = document.getElementById('units').value;
+      const dues = document.getElementById('monthly-dues').value;
+      const alloc = document.getElementById('reserve-allocation').value;
+      const startBal = document.getElementById('starting-balance').value;
+
+      const brief = `To: c@schafferai.com
+Subject: Custom Reserve Study & HOA Audit Inquiry
+---
+Property / Community Profile:
+- Total Units: ${units}
+- Monthly Dues per Unit: $${dues}
+- Current Reserve Allocation: ${alloc}%
+- Starting Reserve Balance: $${startBal}
+
+Requested Services:
+1. Professional Reserve Study & Component Audit
+2. Vendor Bid Comparison Matrix
+3. Custom Turnover & Maintenance Schedule Setup`;
+
+      document.getElementById('brief-text').innerText = brief;
+      document.getElementById('brief-output').style.display = 'block';
+    }
+
+    function copyBrief() {
+      const text = document.getElementById('brief-text').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Inquiry brief copied to clipboard! You can now paste and send to c@schafferai.com');
+      });
+    }
+
+    // Initial render
+    window.onload = function() {
+      updateSimulation();
+    };
+  </script>
+</body>
+</html>
