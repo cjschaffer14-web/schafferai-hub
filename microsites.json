@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-22T05:58:34.664Z",
+  "updated_at": "2026-12-23T05:58:35.267Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/trackers/workspace-governance-scorecard/",
+      "section": "trackers",
+      "slug": "workspace-governance-scorecard",
+      "title": "Google Workspace & Async Ops Governance Scorecard",
+      "summary": "Interactive local tracker and maturity scorecard for auditing Google Workspace permissions, shared drive governance, and async team operation workflows.",
+      "archetype": "local_tracker",
+      "domain": "workspace-productivity",
+      "experiment_id": "exp-20261223-8665",
+      "sources": [
+        "https://support.google.com/a/answer/7585043",
+        "https://workspace.google.com/resources/productivity-guides"
+      ],
+      "published_at": "2026-12-23T05:58:35.089Z",
+      "commit": "39e196fcd52ed84dc097ebb953f8ef0cd2cda04e"
+    },
     {
       "url": "https://schafferai.com/explainers/hoa-maintenance-reserve-simulator/",
       "section": "explainers",
