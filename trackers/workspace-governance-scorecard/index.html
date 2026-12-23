@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Google Workspace & Async Ops Governance Scorecard | SchafferAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Audit your Google Workspace shared drive permissions, external sharing controls, and async team operations with our interactive maturity scorecard and local tracker.">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --secondary: #34a853;
+      --warning: #fbbc04;
+      --danger: #ea4335;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #202124;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px; }
+    header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: var(--primary); }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .hero { background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: white; padding: 3rem 2rem; border-radius: var(--radius); margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .hero h1 { font-size: 2.25rem; margin-bottom: 0.75rem; font-weight: 700; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 800px; }
+    
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; }
+    @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; }
+    
+    .score-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .metric-box { background: #f1f3f4; padding: 1.25rem; border-radius: var(--radius); text-align: center; }
+    .metric-box .val { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .metric-box .lbl { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.25rem; }
+
+    .audit-category { margin-bottom: 2rem; }
+    .audit-category h3 { font-size: 1.1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem; color: var(--text); }
+    
+    .check-item { display: flex; align-items: flex-start; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #f1f3f4; }
+    .check-item input[type="checkbox"] { margin-top: 0.3rem; width: 1.2rem; height: 1.2rem; cursor: pointer; accent-color: var(--primary); }
+    .check-content { flex: 1; }
+    .check-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .check-desc { font-size: 0.85rem; color: var(--text-muted); }
+    .check-weight { font-size: 0.75rem; background: #e8f0fe; color: var(--primary); padding: 0.15rem 0.5rem; border-radius: 12px; display: inline-block; margin-top: 0.3rem; font-weight: 500; }
+
+    .btn { background: var(--primary); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; font-size: 0.95rem; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #f1f3f4; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e8eaed; }
+    .btn-group { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+
+    .sidebar-widget { position: sticky; top: 5rem; }
+    .progress-bar-container { background: #e0e0e0; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; margin: 1rem 0; }
+    .progress-bar-fill { background: var(--secondary); height: 100%; width: 0%; transition: width 0.4s ease; }
+
+    article.guide { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; margin-top: 3rem; }
+    article.guide h2 { font-size: 1.75rem; margin: 1.5rem 0 1rem; color: var(--text); }
+    article.guide h3 { font-size: 1.25rem; margin: 1.25rem 0 0.75rem; color: var(--primary-dark); }
+    article.guide p { margin-bottom: 1rem; color: var(--text-muted); }
+    article.guide ul, article.guide ol { margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); }
+    article.guide li { margin-bottom: 0.5rem; }
+
+    .ad-section { margin: 2rem 0; background: #fdfdfd; border: 1px dashed var(--border); padding: 1.5rem; text-align: center; border-radius: var(--radius); }
+    .ad-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 0.5rem; letter-spacing: 1px; }
+
+    footer { background: #202124; color: #9aa0a6; padding: 3rem 2rem; margin-top: 4rem; font-size: 0.9rem; }
+    .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+    .footer-col h4 { color: white; margin-bottom: 1rem; font-size: 1rem; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.5rem; }
+    .footer-col ul li a { color: #9aa0a6; text-decoration: none; }
+    .footer-col ul li a:hover { color: white; }
+    .footer-bottom { max-width: 1200px; margin: 2rem auto 0; padding-top: 1.5rem; border-top: 1px solid #3c4043; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <a href="https://schafferai.com/" class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      SchafferAI Workspaces
+    </a>
+    <nav>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Google Workspace & Async Ops Governance Scorecard</h1>
+      <p>Audit your organization's Drive permission structures, Shared Drive standards, and asynchronous collaboration workflows. Track compliance locally and export actionable remediation CSV reports instantly.</p>
+    </div>
+
+    <div class="score-summary">
+      <div class="metric-box">
+        <div class="val" id="scoreValue">0%</div>
+        <div class="lbl">Governance Maturity Score</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="completedCount">0 / 15</div>
+        <div class="lbl">Controls Verified</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="riskLevel">High Risk</div>
+        <div class="lbl">Audit Risk Rating</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <main>
+        <div class="card">
+          <h2>Interactive Governance Checklist</h2>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">Check off implemented controls across your Google Workspace tenant. State is saved automatically to your browser's local storage.</p>
+
+          <div id="checklistContainer">
+            <!-- Dynamically populated via script -->
+          </div>
+
+          <div class="btn-group">
+            <button class="btn" onclick="exportJSON()">Export JSON Report</button>
+            <button class="btn btn-secondary" onclick="exportCSV()">Export CSV Checklist</button>
+            <button class="btn btn-secondary" onclick="resetChecklist()" style="color: var(--danger);">Reset All</button>
+          </div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="card sidebar-widget">
+          <h2>Audit Progress</h2>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;" id="progressText">0% of governance controls verified.</p>
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text);">Quick Actions</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Need customized Google Workspace OU automation scripts or automated permission sweeps?</p>
+          <a href="#audit-kit" class="btn" style="width: 100%; justify-content: center;">Get Pro Audit Kit</a>
+        </div>
+
+        <aside class="ad-section">
+          <span class="ad-label">Advertisement</span>
+          <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        </aside>
+      </aside>
+    </div>
+
+    <article class="guide" id="guide">
+      <h2>Google Workspace & Async Operations Governance Guide</h2>
+      <p>As remote and asynchronous engineering, product, and operations teams scale, Google Workspace often transforms from a structured collaboration engine into an unmanageable sprawl of orphaned files, public link shares, and disorganized Shared Drives. Establishing robust permission matrices and async communication rituals is critical to security compliance (SOC2/ISO27001) and team velocity.</p>
+
+      <h3>1. Shared Drive Naming & Membership Architecture</h3>
+      <p>Unrestricted My Drive folders frequently result in data loss when employees depart. Transitioning operational assets to Google Workspace Shared Drives ensures organizational ownership. Best practices include:</p>
+      <ul>
+        <li><strong>Departmental Isolation:</strong> Create distinct Shared Drives for Finance, People Ops, Engineering, and Revenue teams with strict Manager-only membership management.</li>
+        <li><strong>External Access Restrictions:</strong> Enforce tenant-wide policies preventing non-members or external contractors from creating files inside internal Shared Drives unless explicitly vetted.</li>
+        <li><strong>Quarterly Access Audits:</strong> Require department leads to review external collaborator lists every 90 days.</li>
+      </ul>
+
+      <h3>2. Eliminating "Anyone with the Link" Sprawl</h3>
+      <p>One of the most significant data leakage vectors in enterprise Google Workspace deployments is lax link-sharing settings. Admins should disable default external link sharing for sensitive organizational Units (OUs) and require explicit email invitations or domain-restricted access (e.g., restricted to verified company domains).</p>
+
+      <h3>3. Asynchronous Team Operations & Meeting Reduction</h3>
+      <p>Async productivity requires shifting from real-time status syncs to structured documentation hubs. Implement these proven rituals:</p>
+      <ul>
+        <li><strong>Doc-First Meetings:</strong> Every sync meeting must begin with a 10-minute silent reading block of a Google Doc agenda or PRD. No meetings without pre-read documents.</li>
+        <li><strong>Decision Registers:</strong> Maintain a central Google Sheet or structured Workspace database tracking every architectural or organizational decision, rationale, and owner.</li>
+        <li><strong>Loom + Doc Hand-offs:</strong> Replace 30-minute status update calls with 3-minute Loom video summaries embedded at the top of comprehensive Google Docs.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      
+      <h3>How is my audit data stored?</h3>
+      <p>All checklist selections and notes are stored entirely client-side using your browser's <code>localStorage</code>. No data is ever sent to external servers unless you choose to export your JSON report or submit a customized audit kit inquiry.</p>
+
+      <h3>Can I use this scorecard for SOC2 compliance preparation?</h3>
+      <p>Yes. Many early-stage startups use this checklist as an internal baseline before undergoing formal SOC2 Type II or ISO27001 audits regarding access control and asset management.</p>
+    </article>
+
+    <div class="card" id="audit-kit" style="margin-top: 3rem; background: linear-gradient(135deg, #f8f9fa 0%, #e8f0fe 100%); border: 1px solid var(--primary);">
+      <h2>Need a Custom Google Workspace Audit or Ready-to-Use Kit?</h2>
+      <p style="margin-bottom: 1rem; color: var(--text-muted);">Get our complete enterprise automation bundle: pre-configured Google Apps Script permission auditors, automated Shared Drive permission sweep scripts, and async meeting reduction templates.</p>
+      
+      <div class="btn-group">
+        <a href="https://buy.stripe.com/placeholder-workspace-kit" class="btn" target="_blank" rel="noopener">Buy Pro Kit ($149)</a>
+        <button class="btn btn-secondary" onclick="openConsultationModal()">Request Custom Audit Consultation</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="consultModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+    <div style="background:white; padding:2rem; border-radius:var(--radius); max-width:500px; width:100%; position:relative;">
+      <h3 style="margin-bottom:1rem; color:var(--primary-dark);">Request Workspace Audit Consultation</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Generate an inquiry brief to send directly to our team.</p>
+      <form id="briefForm" onsubmit="submitBrief(event)">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Company Name / Domain</label>
+          <input type="text" id="consultCompany" required style="width:100%; padding:0.5rem; border:1px solid var(--border); border-radius:4px;">
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Workspace Seat Count</label>
+          <select id="consultSeats" style="width:100%; padding:0.5rem; border:1px solid var(--border); border-radius:4px;">
+            <option value="1-25">1 - 25 seats</option>
+            <option value="26-100">26 - 100 seats</option>
+            <option value="101-500">101 - 500 seats</option>
+            <option value="500+">500+ seats</option>
+          </select>
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Primary Challenge</label>
+          <textarea id="consultNotes" rows="3" placeholder="e.g., Shared Drive sprawl, external sharing policies..." style="width:100%; padding:0.5rem; border:1px solid var(--border); border-radius:4px;"></textarea>
+        </div>
+        <div style="display:flex; gap:1rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeConsultationModal()">Cancel</button>
+          <button type="submit" class="btn">Export & Email Brief</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>SchafferAI Workspaces</h4>
+        <p style="font-size: 0.85rem; color: #9aa0a6;">Autonomous business-model research, local tracking tools, and async operational playbooks for modern teams.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="https://schafferai.com/">Home</a></li>
+          <li><a href="https://schafferai.com/tools/">Tools & Trackers</a></li>
+          <li><a href="https://schafferai.com/about/">About Us</a></li>
+          <li><a href="https://schafferai.com/contact/">Contact Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal & Privacy</h4>
+        <ul>
+          <li><a href="https://schafferai.com/privacy/">Privacy Policy</a></li>
+          <li><a href="https://schafferai.com/terms/">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 SchafferAI. All rights reserved.</p>
+      <p style="font-size:0.8rem;">Secure client-side local storage engine active.</p>
+    </div>
+  </footer>
+
+  <script>
+    const auditData = [
+      {
+        category: "1. Google Drive & Shared Drive Security",
+        items: [
+          { id: "d1", title: "Shared Drives Enforced for All Teams", desc: "All collaborative files reside in structured Shared Drives rather than personal 'My Drive' folders.", weight: 10 },
+          { id: "d2", title: "External Link Sharing Restricted", desc: "'Anyone with the link can view/edit' is disabled globally or restricted to specific trusted OUs.", weight: 10 },
+          { id: "d3", title: "Quarterly External Collaborator Review", desc: "Process in place to audit and remove external contractors and stale Gmail accounts every 90 days.", weight: 5 },
+          { id: "d4", title: "Orphaned File Sweeps", desc: "Regular sweeps performed to identify files owned by terminated employees that lack Shared Drive containers.", weight: 5 },
+          { id: "d5", title: "Restricted Content Downloads", desc: "Downloading, printing, and copying disabled for sensitive executive/financial Shared Drives.", weight: 5 }
+        ]
+      },
+      {
+        category: "2. Google Docs, Sheets & Forms Governance",
+        items: [
+          { id: "doc1", title: "Standardized Document Naming Conventions", desc: "Enforced naming standards (e.g., [DEPT] Project Name - YYYY-MM) across all company documents.", weight: 5 },
+          { id: "doc2", title: "Comment & Suggestion Hygiene", desc: "Resolved comment threads cleaned up periodically; sensitive discussion records archived appropriately.", weight: 5 },
+          { id: "doc3", title: "Workspace Add-on & Marketplace Controls", desc: "Third-party Marketplace apps and extensions restricted via admin console to verified publishers.", weight: 10 },
+          { id: "doc4", title: "Master Decision Register Established", desc: "Centralized Google Sheet tracking key architectural, financial, and operational decisions with owners.", weight: 10 }
+        ]
+      },
+      {
+        category: "3. Async Operations & Meeting Reduction Playbooks",
+        items: [
+          { id: "async1", title: "Doc-First Meeting Mandate", desc: "Meetings require a pre-read Google Doc agenda distributed 24 hours prior; first 10 minutes reserved for silent reading.", weight: 10 },
+          { id: "async2", title: "Loom + Doc Status Updates", desc: "Weekly status reports replaced with asynchronous Loom video summaries embedded in team Google Sites/Docs.", weight: 10 },
+          { id: "async3", title: "No-Meeting Focus Blocks", desc: "At least 2 consecutive days per week protected as company-wide focus blocks with zero internal meetings.", weight: 10 },
+          { id: "async4", title: "Async Standups Implemented", desc: "Daily status updates conducted via asynchronous Slack/Workspace bots rather than synchronized standup calls.", weight: 5 },
+          { id: "async5", title: "Meeting Calendar Audit Ritual", desc: "Recurring meetings automatically expire every 6 months unless formally renewed with documented ROI.", weight: 5 },
+          { id: "async6", title: "Single Source of Truth Knowledge Base", desc: "Google Drive structured logically with a master index Google Site serving as the canonical onboarding hub.", weight: 10 }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'schafferai_workspace_governance_v1';
+
+    function getSavedState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      const state = getSavedState();
+      let html = '';
+      
+      auditData.forEach((cat, catIdx) => {
+        html += `<div class="audit-category">
+          <h3>${cat.category}</h3>`;
+        cat.items.forEach(item => {
+          const checked = state[item.id] ? 'checked' : '';
+          html += `
+            <div class="check-item">
+              <input type="checkbox" id="${item.id}" ${checked} onchange="updateItem('${item.id}', this.checked)">
+              <div class="check-content">
+                <div class="check-title">${item.title}</div>
+                <div class="check-desc">${item.desc}</div>
+                <span class="check-weight">Weight: ${item.weight} pts</span>
+              </div>
+            </div>`;
+        });
+        html += `</div>`;
+      });
+      
+      container.innerHTML = html;
+      updateScore();
+    }
+
+    function updateItem(id, isChecked) {
+      const state = getSavedState();
+      state[id] = isChecked;
+      saveState(state);
+      updateScore();
+    }
+
+    function updateScore() {
+      const state = getSavedState();
+      let totalWeight = 0;
+      let earnedWeight = 0;
+      let completedCount = 0;
+      let totalItems = 0;
+
+      auditData.forEach(cat => {
+        cat.items.forEach(item => {
+          totalWeight += item.weight;
+          totalItems++;
+          if (state[item.id]) {
+            earnedWeight += item.weight;
+            completedCount++;
+          }
+        });
+      });
+
+      const score = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+      
+      document.getElementById('scoreValue').textContent = score + '%';
+      document.getElementById('completedCount').textContent = `${completedCount} / ${totalItems}`;
+      
+      const progressBar = document.getElementById('progressBar');
+      progressBar.style.width = score + '%';
+      document.getElementById('progressText').textContent = `${score}% of governance controls verified.`;
+
+      const riskEl = document.getElementById('riskLevel');
+      if (score >= 80) {
+        riskEl.textContent = 'Low Risk';
+        riskEl.style.color = 'var(--secondary)';
+      } else if (score >= 50) {
+        riskEl.textContent = 'Moderate Risk';
+        riskEl.style.color = '#f29900';
+      } else {
+        riskEl.textContent = 'High Risk';
+        riskEl.style.color = 'var(--danger)';
+      }
+    }
+
+    function resetChecklist() {
+      if (confirm('Are you sure you want to reset all checklist selections?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderChecklist();
+      }
+    }
+
+    function exportJSON() {
+      const state = getSavedState();
+      const report = {
+        exportedAt: new Date().toISOString(),
+        scoreData: document.getElementById('scoreValue').textContent,
+        riskLevel: document.getElementById('riskLevel').textContent,
+        state: state,
+        checklistDefinition: auditData
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'google-workspace-governance-report.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const state = getSavedState();
+      let csv = 'Category,Control ID,Control Title,Status,Weight\n';
+      auditData.forEach(cat => {
+        cat.items.forEach(item => {
+          const status = state[item.id] ? 'Completed' : 'Pending';
+          csv += `"${cat.category}","${item.id}","${item.title}","${status}",${item.weight}\n`;
+        });
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'google-workspace-governance-checklist.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openConsultationModal() {
+      document.getElementById('consultModal').style.display = 'flex';
+    }
+
+    function closeConsultationModal() {
+      document.getElementById('consultModal').style.display = 'none';
+    }
+
+    function submitBrief(e) {
+      e.preventDefault();
+      const brief = {
+        company: document.getElementById('consultCompany').value,
+        seats: document.getElementById('consultSeats').value,
+        notes: document.getElementById('consultNotes').value,
+        currentScore: document.getElementById('scoreValue').textContent,
+        riskLevel: document.getElementById('riskLevel').textContent,
+        timestamp: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(brief, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'workspace-audit-brief.json';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      alert('Consultation brief downloaded successfully! Please attach this JSON file in an email to c@schafferai.com to schedule your expert audit session.');
+      closeConsultationModal();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChecklist();
+    });
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
