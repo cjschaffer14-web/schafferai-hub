@@ -1,7 +1,24 @@
 {
-  "updated_at": "2026-12-23T05:58:35.267Z",
+  "updated_at": "2026-12-24T05:58:23.908Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/benchmarks/ecommerce-fulfillment-benchmark-explorer/",
+      "section": "benchmarks",
+      "slug": "ecommerce-fulfillment-benchmark-explorer",
+      "title": "E-Commerce Fulfillment & Shipping Cost Benchmark Explorer",
+      "summary": "Interactive benchmark explorer and calculator comparing 3PL fulfillment costs, carrier rates, and picking/packing benchmarks for small e-commerce merchants.",
+      "archetype": "benchmark_explorer",
+      "domain": "ecommerce-fulfillment",
+      "experiment_id": "exp-20261224-3526",
+      "sources": [
+        "https://www.shipbob.com/blog/fulfillment-costs/",
+        "https://www.parcelindustry.com/",
+        "https://peps.usps.com/cpcs/Notice123/Notice123.pdf"
+      ],
+      "published_at": "2026-12-24T05:58:23.721Z",
+      "commit": "a3af2550b8346ed00ca226c11d88a776671a85e4"
+    },
     {
       "url": "https://schafferai.com/trackers/workspace-governance-scorecard/",
       "section": "trackers",
