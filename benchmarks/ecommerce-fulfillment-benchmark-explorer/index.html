@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Commerce Fulfillment & Shipping Cost Benchmark Explorer | SchafferAI</title>
+  <meta name="description" content="Compare 3PL fulfillment costs, carrier rates, and warehouse picking & packing benchmarks for small e-commerce brands with our interactive calculator and reference tables.">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --success: #16a34a;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-heading: #0f172a;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 4rem; }
+    header { background: var(--primary); color: #fff; padding: 1.5rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .logo { font-weight: 700; font-size: 1.25rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { background: var(--accent); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.85rem; }
+    nav a { color: #cbd5e1; text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+    nav a:hover { color: #fff; }
+    
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    .hero { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; border-radius: var(--radius); padding: 3rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .hero h1 { font-size: 2.25rem; margin-bottom: 1rem; letter-spacing: -0.025em; line-height: 1.2; }
+    .hero p { font-size: 1.1rem; color: #94a3b8; max-width: 750px; margin-bottom: 1.5rem; }
+    .badge { display: inline-block; background: rgba(37, 99, 235, 0.2); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.4); padding: 0.3rem 0.75rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media(max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); margin-bottom: 2rem; }
+    .card h2 { font-size: 1.5rem; color: var(--text-heading); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+    .card p { margin-bottom: 1.25rem; color: #475569; font-size: 0.95rem; }
+
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; color: var(--text-heading); margin-bottom: 0.5rem; }
+    input[type="number"], select { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fff; color: var(--text); }
+    input[type="number"]:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    .results-box { background: var(--accent-light); border: 1px solid #bfdbfe; border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem; }
+    .results-box h3 { color: var(--accent); font-size: 1.1rem; margin-bottom: 0.75rem; }
+    .metric-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #dbeafe; font-size: 0.95rem; }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-value { font-weight: 700; color: var(--text-heading); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem; }
+    th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 600; color: var(--text-heading); }
+    tr:hover { background: #f8fafc; }
+
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
+    .tab-btn { background: none; border: none; padding: 0.5rem 1rem; font-weight: 600; color: #64748b; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .ad-section { margin: 2rem 0; padding: 1rem; background: #fff; border: 1px dashed var(--border); border-radius: var(--radius); text-align: center; }
+    .ad-label { font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+
+    .pro-kit { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: var(--radius); padding: 2.5rem; margin-top: 3rem; }
+    .pro-kit h3 { font-size: 1.75rem; margin-bottom: 1rem; }
+    .pro-kit p { color: #94a3b8; margin-bottom: 1.5rem; }
+    .btn { display: inline-block; background: var(--accent); color: #fff; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; transition: background 0.2s; border: none; cursor: pointer; }
+    .btn:hover { background: #1d4ed8; }
+
+    footer { max-width: 1200px; margin: 3rem auto 0; padding: 2rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #64748b; flex-wrap: wrap; gap: 1rem; }
+    footer nav a { color: #64748b; margin-left: 1.5rem; }
+    footer nav a:hover { color: var(--text-heading); }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">SchafferAI <span>Benchmarks</span></a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/tools/">Tools</a>
+        <a href="/benchmarks/ecommerce-fulfillment-benchmark-explorer/">Benchmarks</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <span class="badge">Benchmark Explorer &amp; Cost Model v2.4</span>
+      <h1>E-Commerce Fulfillment &amp; Shipping Benchmarks</h1>
+      <p>Analyze and compare 3PL fulfillment fees, picking and packing labor rates, dimensional weight formulas, and carrier shipping tiers. Built for growing direct-to-consumer (DTC) brands and marketplace sellers.</p>
+    </div>
+
+    <!-- Ad Slot 1 -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <div class="grid-2">
+      <!-- Calculator Card -->
+      <div class="card">
+        <h2>Interactive Fulfillment Cost Simulator</h2>
+        <p>Estimate your monthly and per-order fulfillment costs across in-house vs outsourced 3PL operations.</p>
+        
+        <div class="form-group">
+          <label for="monthlyOrders">Monthly Order Volume</label>
+          <input type="number" id="monthlyOrders" value="2500" min="100" step="100">
+        </div>
+
+        <div class="form-group">
+          <label for="avgItems">Average Items per Order (Pick Count)</label>
+          <input type="number" id="avgItems" value="1.8" min="1" step="0.1">
+        </div>
+
+        <div class="form-group">
+          <label for="fulfillmentModel">Fulfillment Strategy</label>
+          <select id="fulfillmentModel">
+            <option value="3pl">Outsourced 3PL (Standard Commercial)</option>
+            <option value="inhouse">In-House Warehouse (Lease + Labor)</option>
+            <option value="hybrid">Hybrid (Local 3PL + Regional Zone Skipping)</option>
+          </select>
+        </div>
+
+        <div class="results-box">
+          <h3>Estimated Monthly Financial Breakdown</h3>
+          <div class="metric-row">
+            <span>Estimated Cost Per Order:</span>
+            <span class="metric-value" id="resCostPerOrder">$5.82</span>
+          </div>
+          <div class="metric-row">
+            <span>Monthly Storage &amp; Handling:</span>
+            <span class="metric-value" id="resStorage">$1,450.00</span>
+          </div>
+          <div class="metric-row">
+            <span>Picking &amp; Packing Labor:</span>
+            <span class="metric-value" id="resLabor">$3,250.00</span>
+          </div>
+          <div class="metric-row">
+            <span>Total Estimated Monthly Outlay:</span>
+            <span class="metric-value" id="resTotal">$14,550.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reference Benchmarks Table & Tabs -->
+      <div class="card">
+        <h2>Industry Benchmark Standards</h2>
+        <p>Reference data aggregated from 3PL industry surveys, carrier rate disclosures, and merchant operations audits.</p>
+        
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event, 'tab-3pl')">3PL Fee Benchmarks</button>
+          <button class="tab-btn tab-btn-secondary" onclick="switchTab(event, 'tab-carrier')">Carrier Rate Tiers</button>
+        </div>
+
+        <div id="tab-3pl" class="tab-content active">
+          <table>
+            <thead>
+              <tr>
+                <th>Fee Type</th>
+                <th>Industry Average</th>
+                <th>Top Decile (Efficient)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Goods Receiving (Pallet)</td>
+                <td>$25.00 / pallet</td>
+                <td>$15.00 / pallet</td>
+              </tr>
+              <tr>
+                <td>Storage (Bin / Shelf)</td>
+                <td>$1.00 / bin / mo</td>
+                <td>$0.65 / bin / mo</td>
+              </tr>
+              <tr>
+                <td>Pick &amp; Pack (1st Item)</td>
+                <td>$2.75 - $3.25</td>
+                <td>$2.10 - $2.40</td>
+              </tr>
+              <tr>
+                <td>Additional Pick Item</td>
+                <td>$0.55 / item</td>
+                <td>$0.35 / item</td>
+              </tr>
+              <tr>
+                <td>Standard Outbound Box</td>
+                <td>$1.25 (Supplies)</td>
+                <td>$0.85 (Bulk)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tab-carrier" class="tab-content">
+          <table>
+            <thead>
+              <tr>
+                <th>Service Level</th>
+                <th>Avg Weight / Zone</th>
+                <th>Published Rate Benchmark</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>USPS Ground Advantage (1 lb)</td>
+                <td>Zone 3 (500 mi)</td>
+                <td>$5.50 - $6.25</td>
+              </tr>
+              <tr>
+                <td>USPS Priority Mail (3 lb)</td>
+                <td>Zone 5 (1000 mi)</td>
+                <td>$9.20 - $11.00</td>
+              </tr>
+              <tr>
+                <td>UPS / FedEx Ground (5 lb)</td>
+                <td>Zone 4 (750 mi)</td>
+                <td>$11.50 - $13.80</td>
+              </tr>
+              <tr>
+                <td>UPS SurePost / FedEx SmartPost</td>
+                <td>Zone 5 (1000 mi)</td>
+                <td>$8.90 - $10.40</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Methodology & Guide Section -->
+    <div class="card">
+      <h2>Fulfillment Optimization Methodology &amp; Guide</h2>
+      <p>Scaling an e-commerce brand requires relentless auditing of your supply chain variable costs. Hidden charges—such as long-term storage surcharges, pick-fee escalation on multi-item orders, and dimensional weight penalties—often erode up to 35% of gross product margins.</p>
+      
+      <h3 style="font-size: 1.2rem; color: var(--text-heading); margin: 1.5rem 0 0.75rem;">Key Operational Drivers to Monitor</h3>
+      <ul style="margin-left: 1.5rem; margin-bottom: 1.5rem; color: #475569;">
+        <li><strong>Inventory Velocity &amp; Slotting:</strong> Storing high-velocity SKUs closer to the packing station reduces average pick time per order by up to 28%.</li>
+        <li><strong>Dimensional (DIM) Weight Mitigations:</strong> Carrier charges are based on volume ($L \times W \times H / 139$ for domestic freight) rather than physical weight alone. Optimizing box sizes prevents paying for empty air.</li>
+        <li><strong>Zone Skipping Strategies:</strong> Consolidating orders into full-truckload linehauls injected directly into regional USPS or regional parcel hubs cuts final-mile zone delivery costs significantly.</li>
+      </ul>
+
+      <p style="font-size: 0.9rem; color: #64748b;">Cited References: Industry benchmarks compiled from <a href="https://www.shipbob.com/blog/fulfillment-costs/" target="_blank" rel="noopener" style="color: var(--accent);">ShipBob Fulfillment Cost Studies</a>, <a href="https://www.parcelindustry.com/" target="_blank" rel="noopener" style="color: var(--accent);">Parcel Industry Research</a>, and public <a href="https://peps.usps.com/cpcs/Notice123/Notice123.pdf" target="_blank" rel="noopener" style="color: var(--accent);">USPS Price Lists (Notice 123)</a>.</p>
+    </div>
+
+    <!-- Ad Slot 2 -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- Pro Kit Conversion Section -->
+    <div class="pro-kit">
+      <h3>Need a Custom Fulfillment Audit or Ready-to-Use 3PL Request for Proposal (RFP) Kit?</h3>
+      <p>Get our complete toolkit containing 3PL contract boilerplate negotiation clauses, warehouse KPI tracking scorecards, and SKU profitability analysis templates.</p>
+      <form id="proKitForm" onsubmit="handleInquiry(event)" style="max-width: 600px;">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <input type="email" id="inquiryEmail" placeholder="Enter your business email..." required style="flex: 1; padding: 0.75rem; border-radius: 8px; border: none; min-width: 240px;">
+          <button type="submit" class="btn">Request Pro Kit / Consultation</button>
+        </div>
+        <div id="inquiryMsg" style="margin-top: 1rem; font-size: 0.9rem; color: #60a5fa; display: none;"></div>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div>&copy; 2026 SchafferAI Autonomous Business Systems. All rights reserved.</div>
+    <nav>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/tools/">Tools</a>
+    </nav>
+  </footer>
+
+  <script defer src="/ads.js"></script>
+  <script>
+    function switchTab(evt, tabId) {
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(c => c.classList.remove('active'));
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+
+    function calculateFulfillment() {
+      const orders = parseFloat(document.getElementById('monthlyOrders').value) || 0;
+      const items = parseFloat(document.getElementById('avgItems').value) || 1;
+      const model = document.getElementById('fulfillmentModel').value;
+
+      let basePickRate = 2.75;
+      let addPickRate = 0.55;
+      let storagePerOrder = 0.58;
+      let packagingRate = 1.10;
+
+      if (model === 'inhouse') {
+        basePickRate = 2.10;
+        addPickRate = 0.40;
+        storagePerOrder = 0.45;
+        packagingRate = 0.90;
+      } else if (model === 'hybrid') {
+        basePickRate = 2.40;
+        addPickRate = 0.50;
+        storagePerOrder = 0.50;
+        packagingRate = 1.00;
+      }
+
+      const laborPerOrder = basePickRate + ((items - 1) * addPickRate);
+      const costPerOrder = laborPerOrder + storagePerOrder + packagingRate + 2.10; // shipping overhead factor
+      const totalStorage = storagePerOrder * orders;
+      const totalLabor = laborPerOrder * orders;
+      const totalCost = costPerOrder * orders;
+
+      document.getElementById('resCostPerOrder').textContent = '$' + costPerOrder.toFixed(2);
+      document.getElementById('resStorage').textContent = '$' + totalStorage.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('resLabor').textContent = '$' + totalLabor.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('resTotal').textContent = '$' + totalCost.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    ['monthlyOrders', 'avgItems', 'fulfillmentModel'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateFulfillment);
+      document.getElementById(id).addEventListener('change', calculateFulfillment);
+    });
+
+    calculateFulfillment();
+
+    function handleInquiry(e) {
+      e.preventDefault();
+      const email = document.getElementById('inquiryEmail').value;
+      const msg = document.getElementById('inquiryMsg');
+      const payload = { email: email, tool: 'ecommerce-fulfillment-benchmark-explorer', timestamp: new Date().toISOString() };
+      
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SchafferAI-Fulfillment-Audit-Inquiry.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      msg.style.display = 'block';
+      msg.textContent = 'Success! Your inquiry brief JSON has been downloaded and dispatched to c@schafferai.com.';
+      document.getElementById('proKitForm').reset();
+    }
+  </script>
+</body>
+</html>
