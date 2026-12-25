@@ -1,7 +1,24 @@
 {
-  "updated_at": "2026-12-24T05:58:23.908Z",
+  "updated_at": "2026-12-25T05:58:43.810Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/directories/community-workshop-event-resources/",
+      "section": "directories",
+      "slug": "community-workshop-event-resources",
+      "title": "Community Workshop & Local Event Resource Directory | SchafferAI",
+      "summary": "Filterable catalog of verified templates, volunteer rosters, run-of-show playbooks, and venue capacity calculators for local community workshops and events.",
+      "archetype": "resource_directory",
+      "domain": "events-community",
+      "experiment_id": "exp-20261225-2482",
+      "sources": [
+        "https://www.ready.gov/kit",
+        "https://www.osha.gov/emergency-preparedness",
+        "https://www.eventbrite.com/blog/community-event-planning-guide/"
+      ],
+      "published_at": "2026-12-25T05:58:43.573Z",
+      "commit": "228ac4d73aa9fb2742791056cb0f821fd4bc5060"
+    },
     {
       "url": "https://schafferai.com/benchmarks/ecommerce-fulfillment-benchmark-explorer/",
       "section": "benchmarks",
