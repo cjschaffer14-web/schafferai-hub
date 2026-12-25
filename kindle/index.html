@@ -783,6 +783,11 @@ var PAGE_SIZE = 3;
 /* Live backend (Claude, 2026-12-25): Cloudflare Worker schafferai-kindle-api.
    The PIN is checked there (POST /auth -> token); the token goes in X-Kindle-Token. */
 var API_BASE = 'https://schafferai-kindle-api.schafferai.workers.dev/api/kindle';
+/* When this page is served by a Worker on its own host (for example the kindle-hub Worker),
+   use that host's own API and its cookie login instead. */
+if (/\.workers\.dev$/.test(window.location.hostname) && window.location.hostname.indexOf('schafferai-kindle-api.') !== 0) {
+  API_BASE = '/api/kindle';
+}
 var authToken = null;
 try { authToken = window.sessionStorage.getItem('schafferai_kindle_token'); } catch (tokErr) { authToken = null; }
 
@@ -1129,9 +1134,10 @@ function pinClear() {
 function serverUnlock(pin) {
   byId('pinError').innerHTML = 'CHECKING...';
   byId('pinError').className = 'inv-banner';
-  apiRequest('POST', '/auth', { pin: pin }, function (res) {
+  var authPath = (API_BASE.charAt(0) === '/') ? '/login' : '/auth';
+  apiRequest('POST', authPath, { pin: pin }, function (res) {
     authToken = res.token || (res.data && res.data.token) || null;
-    try { window.sessionStorage.setItem('schafferai_kindle_token', authToken); } catch (e1) {}
+    try { if (authToken) { window.sessionStorage.setItem('schafferai_kindle_token', authToken); } } catch (e1) {}
     byId('pinError').className = 'inv-banner hidden';
     state.apiMode = 'LIVE';
     unlockApp();
