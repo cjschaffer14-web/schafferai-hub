@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Kindle Hub</title>
+<!-- Placeholder. Replace this whole file with the finished Kindle page. -->
+<style>body{font:22px/1.4 serif;margin:16px;color:#000;background:#fff}button,input{font:inherit;width:100%;box-sizing:border-box;min-height:60px;margin:6px 0;border:2px solid #000;background:#fff;color:#000;padding:8px}#out{white-space:pre-wrap;border-top:2px solid #000;margin-top:12px;padding-top:12px}</style>
+</head><body><h1>Kindle Hub</h1>
+<div id="signin"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button id="go">Open</button></div>
+<div id="hub" style="display:none"><label for="task">Hermes task</label><input id="task" type="text"><button id="add">Save task</button><button id="list">Show tasks</button><button id="bye">Lock</button></div>
+<div id="out" role="status"></div>
+<script>
+(function(){
+function el(i){return document.getElementById(i);}
+function say(t){el('out').textContent=t;}
+function show(on){el('signin').style.display=on?'none':'block';el('hub').style.display=on?'block':'none';}
+function call(method,name,body,done){
+  var x=new XMLHttpRequest();x.open(method,'/api/kindle/'+name,true);
+  x.setRequestHeader('Content-Type','application/json');
+  x.onreadystatechange=function(){if(x.readyState!==4)return;var r;
+    try{r=JSON.parse(x.responseText);}catch(e){r={ok:false,error:{code:'OFFLINE',message:'No answer. Check Wi-Fi.'}};}
+    if(!r.ok){say(r.error.message);if(r.error.code==='SIGN_IN_REQUIRED')show(false);return;}done(r);};
+  x.send(body?JSON.stringify(body):null);
+}
+function list(){call('GET','hermes',null,function(d){var s=d.snapshots[0].text+'\n',i;for(i=0;i<d.queue.length;i++)s+='\n'+d.queue[i].title+' ('+d.queue[i].status+')';say(s);});}
+el('go').onclick=function(){call('POST','login',{pin:el('pin').value},function(){el('pin').value='';show(true);say('Open.');});};
+el('add').onclick=function(){call('POST','hermes',{title:el('task').value},function(){el('task').value='';list();});};
+el('list').onclick=list;
+el('bye').onclick=function(){call('POST','logout',{},function(){show(false);say('Locked.');});};
+call('GET','session',null,function(d){show(!!d.level);});
+})();
+</script></body></html>
