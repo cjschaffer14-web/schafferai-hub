@@ -291,9 +291,8 @@
     </div>
 
     <div class="notice">
-      <strong>HOST NOTE:</strong> LIVE mode works when served from
-      <strong>https://schafferai-kindle-hub.schafferai.workers.dev/kindle</strong>
-      (not schafferai.com/kindle).
+      <strong>HOST NOTE:</strong> LIVE mode works here on schafferai.com/kindle and at
+      <strong>https://schafferai-kindle-api.schafferai.workers.dev/kindle</strong>.
     </div>
 
     <table class="grid">
@@ -385,9 +384,7 @@
 
     <!-- MODE / GLOBAL ERROR BANNER -->
     <div id="mode-banner" class="notice">
-      LIVE mode uses <strong>/api/kindle</strong> at
-      <strong>https://schafferai-kindle-hub.schafferai.workers.dev/kindle</strong>
-      (not schafferai.com/kindle).
+      LIVE mode uses the SchafferAI Kindle API (schafferai-kindle-api).
     </div>
     <div id="global-err" class="notice-solid hidden"></div>
     <div id="global-msg" class="notice hidden"></div>
@@ -624,14 +621,20 @@
 
 <script>
 (function () {
-  var API_BASE = '/api/kindle';
+  /* Backend owner: schafferai-kindle-api Worker (owner's pick, 2026-12-25). On schafferai.com the page
+     calls it cross-site and sends the session token as X-Kindle-Token; on a workers.dev host it uses that host. */
+  var KINDLE_API = 'https://schafferai-kindle-api.schafferai.workers.dev/api/kindle';
+  var API_BASE = (window.location && /\.workers\.dev$/.test(window.location.hostname)) ? '/api/kindle' : KINDLE_API;
+  var authToken = '';
+  try { authToken = window.sessionStorage.getItem('kh_token') || ''; } catch (tokErr) { authToken = ''; }
+  function saveToken(t) { authToken = t || ''; try { if (authToken) { window.sessionStorage.setItem('kh_token', authToken); } else { window.sessionStorage.removeItem('kh_token'); } } catch (e) {} }
   var PAGE_SIZE = 3;
   var busy = false; /* E-ink is slow to respond; ignore repeat taps while a request runs */
 
   function isWorkersHost() {
     try {
       return window.location && window.location.hostname &&
-        window.location.hostname.indexOf('workers.dev') !== -1;
+        (window.location.hostname.indexOf('workers.dev') !== -1 || /(^|\.)schafferai\.com$/.test(window.location.hostname));
     } catch (e) {
       return false;
     }
@@ -676,7 +679,7 @@
       cloud: 'DEMO',
       mac: 'STANDBY',
       auth: 'MOCK',
-      detail: 'Offline preview mode. Switch to LIVE at https://schafferai-kindle-hub.schafferai.workers.dev/kindle.'
+      detail: 'Offline preview mode. Switch to LIVE to use the SchafferAI Kindle API.'
     },
     hermes: [
       { id: 'mock-1', title: 'HUC-01 Health Check', status: 'SAMPLE', priority: 'normal', detail: 'Sample snapshot while in MOCK mode.' },
@@ -788,10 +791,10 @@
     setText('btn-dark', state.dark ? 'LIGHT' : 'DARK');
 
     if (state.mode === 'live') {
-      setText('mode-banner', 'LIVE mode uses /api/kindle at https://schafferai-kindle-hub.schafferai.workers.dev/kindle (not schafferai.com/kindle).');
+      setText('mode-banner', 'LIVE mode: SchafferAI Kindle API.');
       show('gate-mock-box', false);
     } else {
-      setText('mode-banner', 'MOCK mode: Offline sample data only. Switch to LIVE at https://schafferai-kindle-hub.schafferai.workers.dev/kindle.');
+      setText('mode-banner', 'MOCK mode: Offline sample data only. Tap MODE to switch to LIVE.');
       show('gate-mock-box', true);
     }
   }
@@ -850,6 +853,7 @@
       xhr.open(method, API_BASE + path, true);
       xhr.withCredentials = true;
       xhr.setRequestHeader('Accept', 'application/json');
+      if (authToken) { xhr.setRequestHeader('X-Kindle-Token', authToken); }
       if (bodyObj !== null && typeof bodyObj !== 'undefined') {
         xhr.setRequestHeader('Content-Type', 'application/json');
       }
@@ -864,6 +868,8 @@
       var parsed = safeParseJson(raw);
 
       if (xhr.status >= 200 && xhr.status < 300) {
+        if (path === '/login' && parsed && parsed.token) { saveToken(parsed.token); }
+        if (path === '/logout') { saveToken(''); }
         cb({ ok: true, status: xhr.status, data: parsed, raw: raw });
         return;
       }
@@ -879,6 +885,7 @@
       }
 
       if (xhr.status === 401 && path !== '/login') {
+        saveToken('');
         showGate('Session expired or sign-in required. ' + msg);
       }
 

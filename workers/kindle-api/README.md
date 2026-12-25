@@ -1,62 +1,66 @@
 # SchafferAI Kindle hub API
 
-Small JSON API for the Kindle Paperwhite page at `https://schafferai.com/kindle/`.
+Backend for the Kindle Paperwhite page at `https://schafferai.com/kindle/`. Owns the Kindle deployment (Chris's pick, 2026-12-25 1:12 PM ET).
 
-- **Live URL (2026-12-25):** `https://schafferai-kindle-api.schafferai.workers.dev`
+- **Live URL:** `https://schafferai-kindle-api.schafferai.workers.dev` (page also served at `/kindle` on this host)
 - **Base path:** `/api/kindle`
-- **Host:** Cloudflare Worker `schafferai-kindle-api` in the personal Cloudflare account (the only Cloudflare account reachable on 2026-12-25; Cloud Run in `alert-maker-509913-m7` had no signed-in credentials). Move to the c@schafferai.com account when it is reachable.
-- **Source of truth:** this folder. Deployed with the Cloudflare API on 2026-12-25 (v0.3.0, `src/index.js` sha256 `1bf3902f…`).
+- **Host:** Cloudflare Worker `schafferai-kindle-api`, personal Cloudflare account (the only one reachable on 2026-12-25; Cloud Run had no sign-in). Move to the c@schafferai.com account when reachable.
+- **Deployed:** v0.4.0, 2026-12-25, `src/index.js` sha256 `e3c17f2a…`.
 
-## Response format
+## Format
 
-Every response is JSON:
+Success: `{ "ok": true, "live": true, "data": {...}, "text": "...", ...data fields copied to the top level }`.
+Failure: `{ "ok": false, "error": { "code": "UPPER_CASE", "message": "..." } }` with a 4xx/5xx status.
+CORS: echoes `https://schafferai.com` / `www` with credentials; any origin without credentials.
 
-```json
-{ "ok": true, "live": false, "data": { }, "text": "plain text to show" }
-{ "ok": false, "error": { "code": "auth_required", "message": "Unlock with the PIN first." } }
-```
+## Sign-in
 
-`live` is `false` when the data is sample data. Lists are paged: `data.items`, `data.page`, `data.pages`, `data.per`, `data.total`; ask with `page` and `per` (default 5, max 10).
+| Level | Request | Unlocks |
+|---|---|---|
+| `pin` | `POST /login {pin}` | summary, gemini, hermes, agenda, notes |
+| `owner` | `POST /login {password}` (the website's work password, checked by the existing work-account Apps Script `auth_login`) | everything, including email, messages, calls |
 
-POST bodies are JSON. Send them as `Content-Type: text/plain` to avoid a CORS preflight on old browsers. CORS allows any origin (the token is not a cookie).
+Response: `{ level, token, expires_at, ttl_seconds }` plus an HttpOnly cookie. Send the token as `X-Kindle-Token` (cross-site from schafferai.com) or rely on the cookie (same host). `GET /session`, `POST /logout`. Five wrong tries per IP lock sign-in for 15 minutes. A pin session gets `403 OWNER_REQUIRED` on private routes.
 
-## Auth (TEST ONLY)
+**AUTH-SWAP:** the PIN is test-only and is in public site history. Private data is owner-only already.
 
-`POST /api/kindle/auth` with `{"pin":"...."}` returns `data.token` (12 hours). Send the token as header `X-Kindle-Token`, query `t=`, or body field `token`. Five wrong PINs per IP lock that IP for 15 minutes; 30 wrong PINs overall lock the gate for an hour.
+## Endpoints
 
-**AUTH-SWAP:** before live private email, messages or any send, replace the PIN gate with real owner sign-in (Cloudflare Access or Google sign-in limited to the owner) and an HttpOnly, Secure, SameSite=Strict session cookie. Marked in `src/index.js`.
-
-## Endpoints (v0.2.0, matches the contract in `kindle/index.html`)
-
-Every success also copies `data`'s fields to the top level, so `res.items`, `res.reply`, `res.item` work directly.
-
-| Endpoint | Request | Response fields | Status 2026-12-25 |
+| Endpoint | Level | Request | Response |
 |---|---|---|---|
-| `GET /health` | no token | service, version, which parts are live | live |
-| `GET /status` | no token | `{cloud, mac, grid, updatedAt}` | live (mac and grid report NOT CONNECTED) |
-| `POST /auth` | `{pin}` | `{token, expires_at, ttl_seconds, mode}` | live |
-| `POST /gemini` | `{prompt, action}` | `{reply, prompt, time, model}` | live: Gemini if `GEMINI_API_KEY` is set, otherwise Google Gemma 4 on Cloudflare Workers AI (200 calls a day cap) |
-| `GET /gemini?mode=brief` | token | `{reply, prompt, time, model}` | live, same as above |
-| `GET /email?page=&per=` | token | `{items:[{id, from, subject, time, unread, urgent, body, replies}], page, pages}` | sample data |
-| `GET /email?action=thread&id=` | token | `{id, subject, messages:[{from, date, text}]}` | sample data |
-| `POST /email` | `{threadId, text}` | 403 `sending_disabled` | sending off on purpose |
-| `GET /hermes` | token | `{snapshots, queue:[{id, title, profile, priority, status, time}]}` | live cloud queue (KV) |
-| `POST /hermes` | `{title, profile, priority}` | `{item}` with `status: QUEUED_CLOUD` | live; Mac pickup not wired |
-| `GET /messages` | token | `{relayStatus, smsStatus, items}` | stub |
-| `POST /messages` | `{to, body}` | 403 `not_configured` | needs a texting provider |
-| `GET /agenda` / `POST /agenda` | `{time, title, note, urgent}` | `{items}` / `{item}` | live (KV) |
-| `GET /notes` / `POST /notes` | `{action: add/toggle/delete, id, type, text}` | `{items}` / `{ok, item}` | live (KV) |
+| `GET /status` | none | | `{cloud, mac, grid, updatedAt, level, version, ...}` |
+| `GET /summary` | pin | | `{status, brief:{reply,model,cached}, counts, hermes[3], agenda[3], notes[3], calls[3] (owner), email:{connected}}` — one call for first load; daily brief cached per day |
+| `GET /gemini` | pin | | daily brief `{reply, prompt, time, model}` |
+| `POST /gemini` | pin | `{prompt, action?, history?}` | `{reply, prompt, time, model}`. Owner: work-account Gemini (25 s timeout, then Gemma). Pin: Gemma 4 on Workers AI (15 s timeout, 200/day cap) |
+| `GET /hermes` | pin | | `{items, queue, tasks, snapshots}` |
+| `POST /hermes` | pin | `{title, profile, priority}` | `{item}` status `QUEUED_CLOUD` (not sent to the Mac yet) |
+| `GET/POST /agenda` | pin | `{time, title, note?, urgent?}` | `{items, events}` / `{item}` |
+| `GET/POST /notes` | pin | `{action: add/toggle/delete, kind, text, id}` | `{items, notes}` / `{item}` |
+| `GET /email` | owner | `?per=&pageToken=` | `{items:[{id(threadId), threadId, messageId, from, subject, snippet, body, time, unread, urgent, replies}], nextPageToken}` |
+| `GET /email?action=thread&id=` | owner | | `{id, subject, messages:[{id, from, to, date, text}]}` |
+| `POST /email` | owner | reply `{threadId, body, to?, subject?}` / new `{to, subject, body}` | `{sent:true, item}` |
+| `GET /google/start?return=` | owner | | redirects to Google approval (Gmail + Calendar); `?json=1` returns `{url}` |
+| `GET /messages` | owner | | `{relayStatus, smsStatus, items:[{id, to, body, channel, status, time, can_reply}]}` (Google Voice + Mac relay) |
+| `POST /messages` | owner | reply to a Voice text `{id, to, body}` / new text `{to, body}` | `{sent:true, item}` / `{queued:true, item}` (Mac relay) |
+| `GET /calls` | owner | | `{items:[{id, contact, phone, date, time, note, status, calendar}]}` |
+| `POST /calls` | owner | `{contact, phone, date: YYYY-MM-DD, time: "3:00 PM" or "15:00", note}` | `{item}`; `calendar` is `added` once Google is connected |
 
-All paths are under `/api/kindle`. The older `action=` forms (`action=list|thread|reply|status|submit|send`) still work.
+All email/Google failures say `GOOGLE_NOT_CONNECTED` until the owner approves Google once.
 
-## Not done yet
+## Mac relay (iMessage)
 
-- Real Gmail: needs a Google OAuth client and refresh token as Worker secrets, and AUTH-SWAP first. Sending stays off (`SEND_ENABLED = false`) until the owner approves.
-- Hermes pickup: tasks wait in the cloud queue; nothing moves them to the Hermes bridge yet.
-- Texting: needs a provider account (owner's decision). iMessage can't run without an awake Mac.
+Header `X-Relay-Key: <RELAY_KEY secret>`. 503 until the secret is set.
+
+- `GET /relay/imessage` → `{items:[{id, to, body, created_at}]}` (up to 10; marks them CLAIMED)
+- `POST /relay/imessage/ack` `{id, status: "SENT" | "FAILED", error?}`
+- `POST /relay/imessage/inbox` `{items:[{from, body, time}]}` (incoming texts shown on the Kindle)
+
+## Not done
+
+- Google approval: needs a Google OAuth client (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` secrets) and the owner's one-time approval at `/google/start`. `OWNER_EMAIL` is set.
+- `RELAY_KEY` not set and no Mac relay exists yet.
+- Hermes pickup from the cloud queue is not wired.
 
 ## Tests
 
-```sh
-npm test
-```
+`npm test` (7 tests; Apps Script, Gmail and Calendar are mocked).
