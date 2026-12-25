@@ -175,16 +175,10 @@ test('the homepage keeps AdSense, the Login link and the builder elements', () =
   assert(html.indexOf('class="ad-section"') > html.indexOf('id="pb-nav"'));
 });
 
-test('the Adsterra ads are labeled, sit below the builder, and never open on their own', () => {
+test('Adsterra is paused: no Adsterra link, banner or script on the homepage', () => {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-  const rail = html.slice(html.indexOf('class="ad-rail"'), html.indexOf('class="info"'));
-  assert(html.indexOf('class="ad-rail"') > html.indexOf('id="pb-nav"'), 'ads come after the question box');
-  assert.match(rail, /class="ad-bubble" href="https:\/\/arwf\.org\/4\/[0-9a-f]{32}" target="_blank" rel="sponsored nofollow noopener"><span class="ad-tag">Ad<\/span>/);
-  assert.match(rail, /<span class="ad-label">Advertisement<\/span>/);
-  assert.match(rail, /'width' : 160/);
-  // Only the banner unit's own script; no pop-under, social bar or redirect code.
-  const scripts = rail.match(/<script[^>]*src="[^"]+"/g) || [];
-  assert.equal(scripts.length, 1);
+  assert.doesNotMatch(html, /arwf\.org|bicea\.org|atOptions|class="ad-rail"|class="ad-bubble"/);
+  assert.doesNotMatch(html, /Adsterra\./);
   assert.doesNotMatch(html, /window\.location\s*=|location\.href\s*=|window\.open\(/);
 });
 
@@ -716,16 +710,10 @@ test('the builder is a ship: its heading names the AI and every answer turns the
   assert.match(html, /id="pb-wheel"/);
 });
 
-test('the banner ad floats whole inside its own glass bubble, with an AI idea of ours beside it', () => {
-  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+test('the banner bubble styles still fit a 160x300 ad, ready if Adsterra is turned back on', () => {
   const css = fs.readFileSync(path.join(__dirname, 'prompt-builder/builder.css'), 'utf8');
-  assert.match(html, /class="ad-banner ad-orb"[\s\S]*'height' : 300,[\s\S]*'width' : 160/);
   const orb = css.match(/\.ad-orb \{[^}]*\}/)[0];
   const w = +orb.match(/width: (\d+)px/)[1], h = +orb.match(/height: (\d+)px/)[1];
-  // The 160x300 ad plus its label (320 tall) fits inside the oval, corners included.
   assert((80 / (w / 2)) ** 2 + (160 / (h / 2)) ** 2 <= 1, 'the whole ad fits inside the oval');
   assert.doesNotMatch(css, /\.ad-frame[^{]*\{[^}]*(border-radius|clip|mask|opacity)/, 'nothing crops or fades the ad');
-  assert.match(css, /\.ad-banner\.ad-orb \{ position: fixed;/, 'on wide screens the ad bubble floats in the side water');
-  assert.match(html, /<button class="ad-ai-idea"[^>]*>.*AI idea/);
-  assert.doesNotMatch(html, /ad-ai-idea"[^>]*href/, 'the AI idea is not a link to the ad');
 });
