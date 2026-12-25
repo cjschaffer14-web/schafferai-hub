@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "schafferai-kindle-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": { "GEMINI_MODEL": "gemini-2.5-flash" },
+  "kv_namespaces": [
+    { "binding": "KINDLE_KV", "id": "e5a338484bd74fd78f7d916d19d48265" }
+  ]
+  // Secrets (set on the server, never committed): KINDLE_PIN, SESSION_SECRET, optional GEMINI_API_KEY.
+}
