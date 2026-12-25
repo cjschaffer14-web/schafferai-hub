@@ -1,9 +1,12 @@
 # SchafferAI Kindle Hub Worker
 
-Server side for the Kindle page at `https://schafferai.com/kindle` (`/kindle/index.html`, built by Gemini). **Not deployed.**
+Server side for the Kindle page (`/kindle/index.html`, built by Gemini). Deployed December 25, 2026 at `https://schafferai-kindle-hub.schafferai.workers.dev/kindle`.
 
 ## Account ownership
-The other Workers here deploy only under c@schafferai.com's Cloudflare account. This one waits for the same access or CJ's explicit exception.
+The other Workers here deploy only under the work Cloudflare account. This one runs in CJ's personal Cloudflare account by CJ's exception on December 25, 2026. Move it when the work account is reachable.
+
+## Page
+The Worker serves `/kindle` by fetching `PAGE_URL` (`https://schafferai.com/kindle/`), so page edits in this repo go live on both addresses. LIVE mode works only on the Worker address, where the page and API share a host.
 
 ## Access
 | Level | How | Opens |
@@ -11,7 +14,7 @@ The other Workers here deploy only under c@schafferai.com's Cloudflare account. 
 | `pin` | `KINDLE_PIN` secret, checked on the server; 5 wrong tries locks sign-in for 15 minutes | status, Hermes holding queue |
 | `owner` | existing website password through Apps Script `auth_login`, one hour | Gemini, Google Voice messages |
 
-Swap point for stronger auth: `handleLogin()` in `src/index.js`. Sessions use an HttpOnly, Secure, SameSite=Strict cookie, so the page must be served by this Worker or the same host.
+Swap point for stronger auth: `handleLogin()` in `src/index.js`. Sessions use an HttpOnly, Secure, SameSite=Strict cookie.
 
 ## Endpoints (`/api/kindle`)
 Bodies are flat JSON. Success has `ok: true`; errors are `{ ok: false, error: { code, message } }` with a 4xx/5xx status.
@@ -19,7 +22,7 @@ Bodies are flat JSON. Success has `ok: true`; errors are `{ ok: false, error: { 
 | Route | Request | Response |
 |---|---|---|
 | `POST /login` | `{ pin }` or `{ password }` | `{ level, expires_at }` + cookie |
-| `POST /logout`, `GET /session` | | `{ level, expires_at }` |
+| `POST /logout`, `GET /session` | | `{ level }` |
 | `GET /status` | | `{ cloud, mac, grid, updatedAt }` (`mac` and `grid` are `UNKNOWN`) |
 | `POST /gemini` | `{ prompt, history? }` | `{ reply, prompt, time }` |
 | `GET /gemini` | | daily brief, same shape |

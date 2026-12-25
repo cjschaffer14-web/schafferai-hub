@@ -13,10 +13,11 @@ async function setup() {
   const state = { expired: false };
   const mf = new Miniflare({
     modules: true, modulesRoot: root, scriptPath: path.join(root, 'index.js'),
-    modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }, { type: 'Text', include: ['**/*.html'] }],
-    compatibilityDate: '2026-06-01', bindings: { KINDLE_PIN: PIN, WORK_API_URL: 'https://work.test/exec' },
+    modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
+    compatibilityDate: '2026-06-01', bindings: { KINDLE_PIN: PIN, PAGE_URL: 'https://page.test/', WORK_API_URL: 'https://work.test/exec' },
     durableObjects: { STORE: { className: 'KindleStore', useSQLite: true } },
     outboundService: async (req) => {
+      if (req.url === 'https://page.test/') return new R('<!DOCTYPE html><title>page</title>');
       const b = JSON.parse(await req.text()); calls.push(b);
       const j = (v) => new R(JSON.stringify(v));
       if (b.action === 'auth_login') return j(b.password === PW ? { ok: true, token: 'upstream-token', expires_at: new Date(Date.now() + 3600000).toISOString() } : { ok: false, code: 'AUTH_REQUIRED' });
@@ -37,7 +38,7 @@ const t = (name, fn) => test(name, async () => { const s = await setup(); try { 
 
 t('page loads and holds no secret', async ({ mf }) => {
   const res = await mf.dispatchFetch(O + '/kindle'); const html = await res.text();
-  assert.equal(res.status, 200); assert.ok(!html.includes(PIN)); assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.equal(res.status, 200); assert.match(html, /<title>page/); assert.ok(!html.includes(PIN)); assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
 });
 t('every private endpoint refuses strangers and never reaches the work account', async ({ call, calls }) => {
   for (const r of ['status', 'gemini', 'email', 'hermes', 'messages', 'agenda', 'notes']) for (const m of ['GET', 'POST'])

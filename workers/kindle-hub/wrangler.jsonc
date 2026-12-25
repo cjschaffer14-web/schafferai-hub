@@ -3,10 +3,10 @@
   "name": "schafferai-kindle-hub",
   "main": "src/index.js",
   "compatibility_date": "2026-12-16",
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "KindleStore" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KindleStore"] }],
   "vars": {
+    "PAGE_URL": "https://schafferai.com/kindle/",
     "WORK_API_URL": "https://script.google.com/macros/s/AKfycby9xnYQnxcZdUWSpv3YXk6kMtGeYu6JlUOBei0PM8sSuiFHm9mCvPFCP41j8PTa1TcS/exec"
   }
   // Secret, set with `wrangler secret put` and never committed:

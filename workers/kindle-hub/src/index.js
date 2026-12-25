@@ -11,7 +11,6 @@
  * session from an identity provider; everything else checks session.level.
  */
 import { DurableObject } from 'cloudflare:workers';
-import PAGE from './kindle.html';
 
 const COOKIE = '__Host-kindle';
 const PIN_SESSION_MS = 12 * 3600 * 1000;
@@ -55,7 +54,7 @@ function readCookie(request) {
   return m ? m[1] : null;
 }
 const setCookie = (id, seconds) => ({
-  'Set-Cookie': `${COOKIE}=${id}; Path=/; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Strict`,
+  'Set-Cookie': COOKIE + '=' + id + '; Path=/; Max-Age=' + seconds + '; HttpOnly; Secure; SameSite=Strict',
 });
 async function readBody(request) {
   const raw = await request.text();
@@ -73,9 +72,10 @@ const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 export class KindleStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, level TEXT, token TEXT, expires INTEGER);
-      CREATE TABLE IF NOT EXISTS fails(ts INTEGER);
-      CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, body TEXT, profile TEXT, priority TEXT, level TEXT, state TEXT, created INTEGER);`);
+    const sql = ctx.storage.sql;
+    sql.exec('CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, level TEXT, token TEXT, expires INTEGER)');
+    sql.exec('CREATE TABLE IF NOT EXISTS fails(ts INTEGER)');
+    sql.exec('CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, body TEXT, profile TEXT, priority TEXT, level TEXT, state TEXT, created INTEGER)');
   }
   // Counts the attempt before it is checked, so parallel guesses cannot slip past.
   beginAttempt() {
@@ -163,7 +163,10 @@ export default {
     if (path === '' || path === '/kindle') {
       if (path === '') return Response.redirect(url.origin + '/kindle', 302);
       if (method !== 'GET' && method !== 'HEAD') return fail(405, 'METHOD_NOT_ALLOWED', 'Use GET.');
-      return new Response(method === 'HEAD' ? null : PAGE, { headers: {
+      // The page lives in this repo at /kindle/index.html. Serving it from here keeps the sign-in cookie on one host.
+      const src = await fetch(env.PAGE_URL, { cf: { cacheTtl: 60 } }).catch(() => null);
+      if (!src || !src.ok) return fail(502, 'PAGE_UNAVAILABLE', 'The page did not load. Try again.');
+      return new Response(method === 'HEAD' ? null : await src.text(), { headers: {
         ...SECURITY, 'Content-Type': 'text/html; charset=utf-8',
         'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       } });
