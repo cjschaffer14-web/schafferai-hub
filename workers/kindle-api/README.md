@@ -5,7 +5,7 @@ Small JSON API for the Kindle Paperwhite page at `https://schafferai.com/kindle/
 - **Live URL (2026-12-25):** `https://schafferai-kindle-api.schafferai.workers.dev`
 - **Base path:** `/api/kindle`
 - **Host:** Cloudflare Worker `schafferai-kindle-api` in the personal Cloudflare account (the only Cloudflare account reachable on 2026-12-25; Cloud Run in `alert-maker-509913-m7` had no signed-in credentials). Move to the c@schafferai.com account when it is reachable.
-- **Source of truth:** this folder. Deployed with the Cloudflare API on 2026-12-25 (v0.2.0, `src/index.js` sha256 `6f8fbdca…`).
+- **Source of truth:** this folder. Deployed with the Cloudflare API on 2026-12-25 (v0.3.0, `src/index.js` sha256 `1bf3902f…`).
 
 ## Response format
 
@@ -35,8 +35,8 @@ Every success also copies `data`'s fields to the top level, so `res.items`, `res
 | `GET /health` | no token | service, version, which parts are live | live |
 | `GET /status` | no token | `{cloud, mac, grid, updatedAt}` | live (mac and grid report NOT CONNECTED) |
 | `POST /auth` | `{pin}` | `{token, expires_at, ttl_seconds, mode}` | live |
-| `POST /gemini` | `{prompt, action}` | `{reply, prompt, time, model}` | stub until `GEMINI_API_KEY` secret is set |
-| `GET /gemini?mode=brief` | token | `{reply, prompt, time, model}` | stub until key is set |
+| `POST /gemini` | `{prompt, action}` | `{reply, prompt, time, model}` | live: Gemini if `GEMINI_API_KEY` is set, otherwise Google Gemma 4 on Cloudflare Workers AI (200 calls a day cap) |
+| `GET /gemini?mode=brief` | token | `{reply, prompt, time, model}` | live, same as above |
 | `GET /email?page=&per=` | token | `{items:[{id, from, subject, time, unread, urgent, body, replies}], page, pages}` | sample data |
 | `GET /email?action=thread&id=` | token | `{id, subject, messages:[{from, date, text}]}` | sample data |
 | `POST /email` | `{threadId, text}` | 403 `sending_disabled` | sending off on purpose |

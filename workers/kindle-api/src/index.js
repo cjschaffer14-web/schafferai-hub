@@ -14,7 +14,8 @@
  * >>> SameSite=Strict session cookie. Search this file for AUTH-SWAP.
  *
  * Live vs stub (2026-12-25):
- *   /gemini   live only when the GEMINI_API_KEY secret is set; otherwise a labelled stub.
+ *   /gemini   Gemini when the GEMINI_API_KEY secret is set; otherwise Google's open Gemma 4 model on
+ *             Cloudflare Workers AI (binding AI, capped at AI_DAILY_CAP calls a day); otherwise a stub.
  *   /email    stub data. Live Gmail needs a Google OAuth client and refresh token held
  *             as Worker secrets, and real auth first. Sending is hard-off (SEND_ENABLED).
  *   /hermes   live cloud queue in KV (works with the Mac off). Mac pickup is not wired yet.
@@ -28,7 +29,9 @@
  * No template literals in this file on purpose (it is pasted into an API upload).
  */
 
-var VERSION = '0.2.0';
+var VERSION = '0.3.0';
+var AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+var AI_DAILY_CAP = 200; // keeps use far inside Workers AI's free daily allowance
 var BASE = '/api/kindle';
 var TOKEN_TTL_SECONDS = 12 * 60 * 60;
 var PIN_FAILS_PER_IP = 5;
@@ -229,20 +232,46 @@ async function callGemini(env, prompt) {
   return text || '(no answer)';
 }
 
+async function callWorkersAI(env, prompt) {
+  var day = new Date().toISOString().slice(0, 10);
+  var key = 'ai:count:' + day;
+  var n = (await kvGetJson(env, key)) || 0;
+  if (n >= AI_DAILY_CAP) { throw { status: 429, code: 'daily_cap', message: 'Daily AI limit reached. Try again tomorrow.' }; }
+  await kvPutJson(env, key, n + 1, 2 * 24 * 60 * 60);
+  var r = await env.AI.run(AI_MODEL, {
+    messages: [
+      { role: 'system', content: 'You answer on a Kindle e-ink screen. Plain text only, no markdown, under 120 words.' },
+      { role: 'user', content: prompt }
+    ],
+    max_tokens: 400,
+    chat_template_kwargs: { enable_thinking: false }
+  });
+  var text = '';
+  if (r && r.choices && r.choices[0] && r.choices[0].message) { text = r.choices[0].message.content || ''; }
+  else if (r && typeof r.response === 'string') { text = r.response; }
+  text = String(text).trim();
+  return text || '(no answer)';
+}
+
+async function answer(env, prompt) {
+  if (env.GEMINI_API_KEY) { return { reply: await callGemini(env, prompt), model: env.GEMINI_MODEL || 'gemini-2.5-flash', live: true }; }
+  if (env.AI) { return { reply: await callWorkersAI(env, prompt), model: 'gemma-4 (Cloudflare Workers AI)', live: true }; }
+  return null;
+}
+
 async function handleGemini(request, env, url, body) {
   var prompt = clip(param(url, body, 'prompt'), MAX_TEXT).trim();
   var mode = param(url, body, 'mode') || (prompt ? 'prompt' : 'brief');
-  var live = !!env.GEMINI_API_KEY;
-  var model = live ? (env.GEMINI_MODEL || 'gemini-2.5-flash') : null;
-  var reply;
+  var a;
   if (mode === 'brief') {
-    reply = live ? await callGemini(env, 'Write a short, calm daily brief for ' + new Date().toDateString() + ': a greeting, one focus idea and one encouraging line.') : briefStub();
-    return ok({ mode: 'brief', prompt: 'Daily brief', reply: reply, model: model, time: clockET() }, reply, live);
+    a = await answer(env, 'Write a short, calm daily brief for ' + new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' }) + ': a greeting, one focus idea and one encouraging line.');
+    var br = a ? a.reply : briefStub();
+    return ok({ mode: 'brief', prompt: 'Daily brief', reply: br, model: a ? a.model : null, time: clockET() }, br, !!a);
   }
   if (!prompt) { return fail(400, 'missing_prompt', 'Send {"prompt":"..."}.'); }
-  reply = live ? await callGemini(env, prompt)
-    : 'Sample answer. Gemini is not connected on the server yet, so your prompt was not sent anywhere.';
-  return ok({ mode: 'prompt', prompt: prompt, reply: reply, model: model, time: clockET() }, reply, live);
+  a = await answer(env, prompt);
+  var rp = a ? a.reply : 'Sample answer. No AI model is connected on the server, so your prompt was not sent anywhere.';
+  return ok({ mode: 'prompt', prompt: prompt, reply: rp, model: a ? a.model : null, time: clockET() }, rp, !!a);
 }
 
 // ---------- email (stub) ----------
@@ -396,7 +425,7 @@ async function handleMessages(request, env, url, body) {
 
 function handleStatus(env) {
   return ok({ cloud: 'ONLINE', mac: 'NOT CONNECTED', grid: 'NOT CONNECTED', updatedAt: clockET() + ' ET',
-    gemini: env.GEMINI_API_KEY ? 'live' : 'stub', email: 'stub', hermes: 'cloud_queue', messages: 'stub', sending: SEND_ENABLED ? 'on' : 'off' },
+    gemini: env.GEMINI_API_KEY ? 'live' : (env.AI ? 'workers_ai_gemma' : 'stub'), email: 'stub', hermes: 'cloud_queue', messages: 'stub', sending: SEND_ENABLED ? 'on' : 'off' },
     'Cloud API online.', true);
 }
 
@@ -410,7 +439,7 @@ async function route(request, env) {
   if (path === '' || path === BASE || path === BASE + '/health') {
     return ok({
       service: 'schafferai-kindle-api', version: VERSION, time: new Date().toISOString(), base: BASE,
-      auth: 'test_pin', gemini: env.GEMINI_API_KEY ? 'live' : 'stub', email: 'stub',
+      auth: 'test_pin', gemini: env.GEMINI_API_KEY ? 'live' : (env.AI ? 'workers_ai_gemma' : 'stub'), email: 'stub',
       hermes: env.KINDLE_KV ? 'cloud_queue' : 'not_configured', messages: 'stub', sending: SEND_ENABLED ? 'on' : 'off'
     }, 'Kindle hub API is up.', true);
   }
