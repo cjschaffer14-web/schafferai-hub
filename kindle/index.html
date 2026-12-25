@@ -2,2012 +2,1620 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
-<title>SchafferAI Kindle Wi-Fi Phone Hub</title>
+<title>SchafferAI Kindle Hub</title>
 <style>
-  /* Strict 2020 Kindle Paperwhite (10th gen) E-Ink Stylesheet
-     Pure black & white, crisp 2px borders, zero gradients/shadows/animations */
-  * {
-    box-sizing: border-box;
-  }
   html, body {
     margin: 0;
     padding: 0;
-    background-color: #FFFFFF;
+    background: #FFFFFF;
     color: #000000;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 18px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 16px;
     line-height: 1.35;
+    -webkit-text-size-adjust: 100%;
   }
-  body.dark-mode {
-    background-color: #000000;
+  body.dark {
+    background: #000000;
     color: #FFFFFF;
   }
-  .app-shell {
-    max-width: 720px;
+  * {
+    box-sizing: border-box;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  a { color: #000000; text-decoration: underline; }
+  body.dark a { color: #FFFFFF; }
+
+  .wrap {
+    max-width: 760px;
     margin: 0 auto;
     padding: 8px;
   }
-  .sans {
-    font-family: Arial, Helvetica, sans-serif;
-  }
-  .mono {
-    font-family: "Courier New", Courier, monospace;
-  }
-
-  /* Buttons & Inputs: min 48px height for thumb-friendly 6-inch E-Ink */
-  button, .btn, input[type="text"], input[type="password"], input[type="url"], select, textarea {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    color: #000000;
-    background-color: #FFFFFF;
-    border: 2px solid #000000;
-    border-radius: 0;
-  }
-  body.dark-mode button,
-  body.dark-mode .btn,
-  body.dark-mode input[type="text"],
-  body.dark-mode input[type="password"],
-  body.dark-mode input[type="url"],
-  body.dark-mode select,
-  body.dark-mode textarea {
-    color: #FFFFFF;
-    background-color: #000000;
-    border-color: #FFFFFF;
-  }
-  button, .btn {
-    min-height: 48px;
-    padding: 8px 12px;
-    font-weight: bold;
-    cursor: pointer;
-    text-align: center;
-    display: inline-block;
-    vertical-align: middle;
-  }
-  button:active, .btn:active, button.active-tab {
-    background-color: #000000;
-    color: #FFFFFF;
-  }
-  body.dark-mode button:active,
-  body.dark-mode .btn:active,
-  body.dark-mode button.active-tab {
-    background-color: #FFFFFF;
-    color: #000000;
-  }
-  button:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-  input[type="text"], input[type="password"], input[type="url"], select {
-    min-height: 48px;
-    padding: 8px 10px;
-    width: 100%;
-  }
-  textarea {
-    width: 100%;
-    min-height: 92px;
-    padding: 8px 10px;
-    font-size: 16px;
-    line-height: 1.35;
-  }
-
-  /* Layout helpers (table/inline-block safe for older WebKit in Kindle 10th gen) */
   .box {
     border: 2px solid #000000;
-    padding: 10px;
-    margin-bottom: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: #FFFFFF;
   }
-  body.dark-mode .box {
+  body.dark .box {
     border-color: #FFFFFF;
+    background: #000000;
   }
-  .box-thin {
-    border: 1px solid #000000;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-  }
-  body.dark-mode .box-thin {
-    border-color: #FFFFFF;
-  }
-  .inv-banner {
-    background-color: #000000;
-    color: #FFFFFF;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 15px;
-    font-weight: bold;
-  }
-  body.dark-mode .inv-banner {
-    background-color: #FFFFFF;
-    color: #000000;
-  }
-  .row-table {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    margin-bottom: 8px;
-  }
-  .row-cell {
-    display: table-cell;
-    vertical-align: top;
-    padding-right: 6px;
-  }
-  .row-cell-last {
-    display: table-cell;
-    vertical-align: top;
-    padding-right: 0;
-  }
-  .full-btn {
-    width: 100%;
-    display: block;
-    margin-bottom: 8px;
-  }
-  .btn-row {
-    margin-bottom: 8px;
-  }
-  .btn-row button {
-    margin-right: 4px;
-    margin-bottom: 6px;
-  }
-  .hidden {
-    display: none;
-  }
-
-  /* Header & Navigation */
-  .topbar {
+  .hdr {
     border-bottom: 3px solid #000000;
-    padding-bottom: 8px;
+    padding-bottom: 6px;
     margin-bottom: 8px;
   }
-  body.dark-mode .topbar {
-    border-bottom-color: #FFFFFF;
-  }
-  .brand {
-    font-family: Arial, Helvetica, sans-serif;
+  body.dark .hdr { border-bottom-color: #FFFFFF; }
+  .title {
     font-size: 20px;
     font-weight: bold;
     letter-spacing: 0.5px;
-    margin: 0 0 6px 0;
+    margin: 0 0 2px 0;
   }
-  .meta-line {
-    font-family: "Courier New", Courier, monospace;
+  .sub {
     font-size: 13px;
-    margin-bottom: 6px;
+    margin: 0;
   }
-  .nav-grid {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-    margin-bottom: 6px;
-  }
-  .nav-cell {
-    display: table-cell;
-    padding: 0 2px;
-  }
-  .nav-cell button {
-    width: 100%;
-    padding: 6px 4px;
-    font-size: 14px;
-  }
-
-  /* PIN Gate */
-  .pin-wrap {
-    max-width: 420px;
-    margin: 16px auto;
-    border: 3px solid #000000;
-    padding: 14px;
-  }
-  body.dark-mode .pin-wrap {
-    border-color: #FFFFFF;
-  }
-  .pin-display {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 28px;
-    font-weight: bold;
-    letter-spacing: 10px;
-    text-align: center;
-    border: 2px solid #000000;
-    padding: 10px;
-    margin-bottom: 10px;
-    min-height: 54px;
-  }
-  body.dark-mode .pin-display {
-    border-color: #FFFFFF;
-  }
-  .keypad-row {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-    margin-bottom: 6px;
-  }
-  .keypad-cell {
-    display: table-cell;
-    padding: 0 3px;
-  }
-  .keypad-cell button {
-    width: 100%;
-    min-height: 54px;
-    font-size: 20px;
-  }
-
-  /* Status Strip & Stats */
-  .stat-cell {
-    display: table-cell;
-    border: 2px solid #000000;
-    padding: 6px 4px;
-    text-align: center;
-    font-family: Arial, Helvetica, sans-serif;
-  }
-  body.dark-mode .stat-cell {
-    border-color: #FFFFFF;
-  }
-  .stat-num {
-    font-size: 24px;
-    font-weight: bold;
-    display: block;
-    line-height: 1.1;
-  }
-  .stat-lbl {
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-  }
-
-  /* Lists & Cards */
-  .list-item {
-    border: 2px solid #000000;
-    padding: 10px;
-    margin-bottom: 8px;
-    width: 100%;
-    text-align: left;
-    display: block;
-    font-weight: normal;
-  }
-  body.dark-mode .list-item {
-    border-color: #FFFFFF;
-  }
-  .item-title {
-    font-family: Arial, Helvetica, sans-serif;
+  h2 {
     font-size: 16px;
     font-weight: bold;
-    display: block;
-    margin-bottom: 3px;
+    margin: 8px 0 6px 0;
+    padding-bottom: 3px;
+    border-bottom: 2px solid #000000;
+    text-transform: uppercase;
   }
-  .item-meta {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 13px;
-    display: block;
-    margin-bottom: 3px;
-  }
-  .item-snippet {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 15px;
-    display: block;
-  }
-  .tag {
-    display: inline-block;
-    border: 1px solid #000000;
-    padding: 1px 5px;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 12px;
+  body.dark h2 { border-bottom-color: #FFFFFF; }
+  h3 {
+    font-size: 14px;
     font-weight: bold;
-    margin-right: 4px;
+    margin: 6px 0 4px 0;
   }
-  body.dark-mode .tag {
+
+  button, input[type="text"], input[type="password"], select, textarea {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    color: #000000;
+    background: #FFFFFF;
+    border: 2px solid #000000;
+    border-radius: 0;
+    min-height: 48px;
+    padding: 6px 8px;
+    vertical-align: middle;
+  }
+  body.dark button,
+  body.dark input[type="text"],
+  body.dark input[type="password"],
+  body.dark select,
+  body.dark textarea {
+    color: #FFFFFF;
+    background: #000000;
     border-color: #FFFFFF;
   }
-  .tag-inv {
-    background-color: #000000;
+  button {
+    font-weight: bold;
+    cursor: pointer;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  button:active, button.active {
+    background: #000000;
     color: #FFFFFF;
   }
-  body.dark-mode .tag-inv {
-    background-color: #FFFFFF;
+  body.dark button:active, body.dark button.active {
+    background: #FFFFFF;
     color: #000000;
   }
-  .section-title {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 17px;
+  button.primary {
+    background: #000000;
+    color: #FFFFFF;
+  }
+  body.dark button.primary {
+    background: #FFFFFF;
+    color: #000000;
+  }
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    display: block;
+    margin-bottom: 6px;
+  }
+  textarea {
+    min-height: 76px;
+    resize: vertical;
+  }
+
+  table.grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-bottom: 6px;
+  }
+  table.grid td {
+    padding: 2px;
+    vertical-align: top;
+  }
+  table.grid button {
+    width: 100%;
+  }
+
+  .stat-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 6px;
+  }
+  .stat-table td {
+    border: 2px solid #000000;
+    padding: 6px;
+    text-align: center;
+    font-size: 13px;
+    width: 33.33%;
+  }
+  body.dark .stat-table td { border-color: #FFFFFF; }
+  .stat-val {
+    display: block;
+    font-size: 16px;
     font-weight: bold;
-    text-transform: uppercase;
-    border-bottom: 2px solid #000000;
-    padding-bottom: 4px;
-    margin: 0 0 8px 0;
+    margin-top: 2px;
   }
-  body.dark-mode .section-title {
-    border-bottom-color: #FFFFFF;
-  }
+
   .notice {
     border: 2px dashed #000000;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    font-family: Arial, Helvetica, sans-serif;
+    padding: 8px;
+    margin-bottom: 8px;
     font-size: 14px;
   }
-  body.dark-mode .notice {
-    border-color: #FFFFFF;
+  body.dark .notice { border-color: #FFFFFF; }
+  .notice-solid {
+    border: 3px solid #000000;
+    padding: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
   }
-  .pre-plain {
+  body.dark .notice-solid { border-color: #FFFFFF; }
+
+  .item {
+    border: 2px solid #000000;
+    padding: 8px;
+    margin-bottom: 6px;
+  }
+  body.dark .item { border-color: #FFFFFF; }
+  .item-title {
+    font-weight: bold;
+    font-size: 15px;
+    margin: 0 0 2px 0;
+  }
+  .item-meta {
+    font-size: 12px;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+  }
+  .item-body {
+    font-size: 14px;
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .pin-display {
+    border: 3px solid #000000;
+    padding: 10px;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    text-align: center;
+    margin-bottom: 8px;
+    min-height: 52px;
+  }
+  body.dark .pin-display { border-color: #FFFFFF; }
+
+  .pre-out {
+    border: 2px solid #000000;
+    padding: 8px;
+    margin: 6px 0;
     font-family: "Courier New", Courier, monospace;
     font-size: 14px;
     white-space: pre-wrap;
     word-wrap: break-word;
-    margin: 0;
+    min-height: 70px;
   }
-  .pager-bar {
-    display: table;
+  body.dark .pre-out { border-color: #FFFFFF; }
+
+  .pager {
     width: 100%;
-    table-layout: fixed;
-    margin-top: 8px;
-    margin-bottom: 8px;
+    border-collapse: collapse;
+    margin-top: 6px;
   }
-  .pager-cell {
-    display: table-cell;
-    vertical-align: middle;
+  .pager td {
+    padding: 2px;
     text-align: center;
-  }
-  .footer-note {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 12px;
-    border-top: 1px solid #000000;
-    padding-top: 6px;
-    margin-top: 10px;
-  }
-  body.dark-mode .footer-note {
-    border-top-color: #FFFFFF;
-  }
-  label.field-label {
-    display: block;
-    font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
     font-weight: bold;
-    margin-bottom: 4px;
   }
+  .pager button {
+    width: 100%;
+  }
+
+  .badge {
+    display: inline-block;
+    border: 2px solid #000000;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  body.dark .badge { border-color: #FFFFFF; }
+
+  .hidden { display: none !important; }
+  .small { font-size: 12px; }
+  .center { text-align: center; }
+  .mb6 { margin-bottom: 6px; }
+  .footer {
+    border-top: 2px solid #000000;
+    padding-top: 6px;
+    margin-top: 10px;
+    font-size: 11px;
+    text-align: center;
+  }
+  body.dark .footer { border-top-color: #FFFFFF; }
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div class="wrap">
 
-  <!-- PROTOTYPE PIN GATE -->
-  <div id="pinGate" class="pin-wrap">
-    <h1 class="brand" style="text-align:center;">SCHAFFERAI // KINDLE HUB</h1>
-    <div class="meta-line" style="text-align:center;">Wi-Fi Phone Console &bull; schafferai.com/kindle</div>
+  <!-- GLOBAL OWNER PASSWORD PROMPT (SHOWN IMMEDIATELY ON HTTP 403 OWNER_REQUIRED) -->
+  <div id="owner-modal" class="box hidden" style="border-width:4px;">
+    <h2 style="margin-top:0;">OWNER PASSWORD REQUIRED</h2>
+    <p id="owner-modal-msg" class="small mb6">This action requires owner authentication (Gemini or Google Voice messages).</p>
+    <label for="owner-modal-pw" class="small"><strong>Owner Password</strong> (never stored):</label>
+    <input type="password" id="owner-modal-pw" autocomplete="off" placeholder="Enter owner password">
+    <table class="grid">
+      <tr>
+        <td><button type="button" class="primary" onclick="submitOwnerModal()">UNLOCK OWNER</button></td>
+        <td><button type="button" onclick="hideOwnerModal()">CANCEL</button></td>
+      </tr>
+    </table>
+    <div id="owner-modal-err" class="small hidden" style="font-weight:bold;margin-top:4px;"></div>
+  </div>
 
-    <div id="pinDisplay" class="pin-display" aria-label="PIN display">_ _ _ _</div>
-    <div id="pinError" class="inv-banner hidden">INVALID PIN.</div>
-
-    <div class="keypad-row">
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('1')">1</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('2')">2</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('3')">3</button></div>
-    </div>
-    <div class="keypad-row">
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('4')">4</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('5')">5</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('6')">6</button></div>
-    </div>
-    <div class="keypad-row">
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('7')">7</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('8')">8</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('9')">9</button></div>
-    </div>
-    <div class="keypad-row">
-      <div class="keypad-cell"><button type="button" onclick="pinClear()">CLR</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinAppend('0')">0</button></div>
-      <div class="keypad-cell"><button type="button" onclick="pinSubmit()">OK</button></div>
+  <!-- LOGIN GATE -->
+  <div id="gate-view" class="box">
+    <div class="hdr">
+      <p class="title">SCHAFFERAI // KINDLE HUB</p>
+      <p class="sub">Wi-Fi Phone Console &bull; E-Ink Edition</p>
     </div>
 
-    <div style="margin-top:8px;">
-      <label class="field-label" for="pinTextInput">Or type PIN (keyboard):</label>
-      <div class="row-table">
-        <div class="row-cell" style="width:68%;"><input type="password" id="pinTextInput" maxlength="4" placeholder="4-digit PIN"></div>
-        <div class="row-cell-last" style="width:32%;"><button type="button" class="full-btn" style="margin-bottom:0;" onclick="pinSubmitFromInput()">UNLOCK</button></div>
-      </div>
+    <div class="notice">
+      <strong>HOST NOTE:</strong> LIVE mode works when served from
+      <strong>https://schafferai-kindle-hub.schafferai.workers.dev/kindle</strong>
+      (not schafferai.com/kindle).
     </div>
 
-    <div class="notice" style="margin-top:10px; margin-bottom:0;">
-      <strong>SECURITY NOTE:</strong> The PIN is checked on the server (rate limited) and is for testing only. Replace this gate with strong server-side auth (OAuth, HTTPS, HTTP-only session cookies, and rate limiting) before connecting live private Gmail, messages, or Hermes execution on the public internet.
+    <table class="grid">
+      <tr>
+        <td><button type="button" id="gate-tab-pin" class="active" onclick="setGateTab('pin')">PIN SIGN-IN</button></td>
+        <td><button type="button" id="gate-tab-owner" onclick="setGateTab('owner')">OWNER PASSWORD</button></td>
+        <td><button type="button" id="gate-mode-btn" onclick="toggleMode()">MODE: LIVE</button></td>
+      </tr>
+    </table>
+
+    <!-- PIN PANEL -->
+    <div id="gate-pin-panel">
+      <p class="small mb6">Sign in with your PIN for <strong>Status</strong> and <strong>Hermes queue</strong> access.</p>
+      <div id="pin-display" class="pin-display">&nbsp;</div>
+      <table class="grid">
+        <tr>
+          <td><button type="button" onclick="pinKey('1')">1</button></td>
+          <td><button type="button" onclick="pinKey('2')">2</button></td>
+          <td><button type="button" onclick="pinKey('3')">3</button></td>
+        </tr>
+        <tr>
+          <td><button type="button" onclick="pinKey('4')">4</button></td>
+          <td><button type="button" onclick="pinKey('5')">5</button></td>
+          <td><button type="button" onclick="pinKey('6')">6</button></td>
+        </tr>
+        <tr>
+          <td><button type="button" onclick="pinKey('7')">7</button></td>
+          <td><button type="button" onclick="pinKey('8')">8</button></td>
+          <td><button type="button" onclick="pinKey('9')">9</button></td>
+        </tr>
+        <tr>
+          <td><button type="button" onclick="pinClear()">CLR</button></td>
+          <td><button type="button" onclick="pinKey('0')">0</button></td>
+          <td><button type="button" class="primary" onclick="submitPinLogin()">OK</button></td>
+        </tr>
+      </table>
+      <label for="pin-input" class="small">Or type PIN (keyboard):</label>
+      <input type="password" id="pin-input" autocomplete="off" placeholder="Enter PIN">
+      <button type="button" class="primary" style="width:100%;" onclick="submitPinLogin()">SIGN IN WITH PIN</button>
+    </div>
+
+    <!-- OWNER PASSWORD PANEL -->
+    <div id="gate-owner-panel" class="hidden">
+      <p class="small mb6">Sign in with the <strong>owner password</strong> for <strong>Gemini</strong> and <strong>Google Voice messages</strong> access. Passwords are cleared immediately on submit and never stored.</p>
+      <label for="owner-input" class="small">Owner Password:</label>
+      <input type="password" id="owner-input" autocomplete="off" placeholder="Enter owner password">
+      <button type="button" class="primary" style="width:100%;" onclick="submitOwnerLogin()">SIGN IN AS OWNER</button>
+    </div>
+
+    <div id="gate-err" class="notice-solid hidden" style="margin-top:8px;"></div>
+
+    <div id="gate-mock-box" class="notice hidden" style="margin-top:8px;">
+      <strong>MOCK MODE ACTIVE:</strong> Offline preview with sample data. Tap below to open without contacting the backend.<br>
+      <button type="button" class="primary" style="width:100%;margin-top:6px;" onclick="enterMockMode()">OPEN MOCK PREVIEW</button>
     </div>
   </div>
 
   <!-- MAIN APP -->
-  <div id="mainApp" class="hidden">
-
-    <!-- Persistent Top Bar -->
-    <div class="topbar">
-      <div class="brand">SCHAFFERAI // KINDLE PHONE</div>
-      <div id="statusMeta" class="meta-line">MODE: PROTOTYPE DEMO | SYNC: MANUAL | LAST: --:--</div>
-      <div class="nav-grid" style="margin-bottom:6px;">
-        <div class="nav-cell"><button type="button" onclick="manualRefresh()">REFRESH</button></div>
-        <div class="nav-cell"><button type="button" id="alertFilterBtn" onclick="toggleUrgentOnly()">ALERTS: ALL</button></div>
-        <div class="nav-cell"><button type="button" id="modeToggleBtn" onclick="toggleApiMode()">MODE: MOCK</button></div>
-        <div class="nav-cell"><button type="button" id="polarityBtn" onclick="togglePolarity()">DARK</button></div>
-        <div class="nav-cell"><button type="button" onclick="lockApp()">LOCK</button></div>
-      </div>
-      <div class="nav-grid">
-        <div class="nav-cell"><button type="button" id="nav-home" onclick="switchView('home')">HOME</button></div>
-        <div class="nav-cell"><button type="button" id="nav-gemini" onclick="switchView('gemini')">GEMINI</button></div>
-        <div class="nav-cell"><button type="button" id="nav-hermes" onclick="switchView('hermes')">HERMES</button></div>
-      </div>
-      <div class="nav-grid" style="margin-bottom:0;">
-        <div class="nav-cell"><button type="button" id="nav-email" onclick="switchView('email')">EMAIL</button></div>
-        <div class="nav-cell"><button type="button" id="nav-imsg" onclick="switchView('imsg')">iMSG</button></div>
-        <div class="nav-cell"><button type="button" id="nav-extras" onclick="switchView('extras')">EXTRAS</button></div>
-      </div>
+  <div id="app-view" class="hidden">
+    <div class="hdr">
+      <p class="title">SCHAFFERAI // KINDLE PHONE</p>
+      <p class="sub" id="status-line">MODE: LIVE | SYNC: MANUAL | LAST: --:--</p>
     </div>
 
-    <!-- Non-blocking Inline Toast Banner -->
-    <div id="toastBar" class="inv-banner hidden"></div>
+    <!-- TOP CONTROLS -->
+    <table class="grid">
+      <tr>
+        <td><button type="button" onclick="refreshAll()">REFRESH</button></td>
+        <td><button type="button" id="btn-alerts" onclick="toggleAlerts()">ALERTS: ALL</button></td>
+        <td><button type="button" id="btn-mode" onclick="toggleMode()">MODE: LIVE</button></td>
+        <td><button type="button" id="btn-dark" onclick="toggleDark()">DARK</button></td>
+        <td><button type="button" onclick="lockApp()">LOCK</button></td>
+      </tr>
+    </table>
 
-    <!-- VIEW: HOME / WI-FI PHONE DASHBOARD -->
+    <!-- NAV TABS -->
+    <table class="grid">
+      <tr>
+        <td><button type="button" id="tab-home" class="active" onclick="showTab('home')">HOME</button></td>
+        <td><button type="button" id="tab-gemini" onclick="showTab('gemini')">GEMINI</button></td>
+        <td><button type="button" id="tab-hermes" onclick="showTab('hermes')">HERMES</button></td>
+      </tr>
+      <tr>
+        <td><button type="button" id="tab-email" onclick="showTab('email')">EMAIL</button></td>
+        <td><button type="button" id="tab-messages" onclick="showTab('messages')">MESSAGES</button></td>
+        <td><button type="button" id="tab-extras" onclick="showTab('extras')">EXTRAS</button></td>
+      </tr>
+    </table>
+
+    <!-- MODE / GLOBAL ERROR BANNER -->
+    <div id="mode-banner" class="notice">
+      LIVE mode uses <strong>/api/kindle</strong> at
+      <strong>https://schafferai-kindle-hub.schafferai.workers.dev/kindle</strong>
+      (not schafferai.com/kindle).
+    </div>
+    <div id="global-err" class="notice-solid hidden"></div>
+    <div id="global-msg" class="notice hidden"></div>
+
+    <!-- HOME TAB -->
     <div id="view-home">
-      <div class="notice">
-        <strong>PROTOTYPE PREVIEW:</strong> This standalone hub runs locally in your browser with sample data and cannot connect directly to your private Cloud Run, Gmail, or Mac services from this preview. API wiring templates are included in the deployment package.
-      </div>
+      <h2>Connection Status</h2>
+      <table class="stat-table">
+        <tr>
+          <td>CLOUD<span class="stat-val" id="stat-cloud">--</span></td>
+          <td>CHRIS MAC<span class="stat-val" id="stat-mac">--</span></td>
+          <td>AUTH LEVEL<span class="stat-val" id="stat-auth">--</span></td>
+        </tr>
+      </table>
+      <div id="status-detail" class="box small">Tap REFRESH to load live status.</div>
 
-      <h2 class="section-title">Connection Status Strip</h2>
-      <div class="row-table">
-        <div class="stat-cell">
-          <span class="stat-lbl">CLOUD</span>
-          <span class="stat-num" style="font-size:15px; padding-top:4px;">DEMO</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-lbl">CHRIS MAC</span>
-          <span class="stat-num" style="font-size:15px; padding-top:4px;">SLEEP/N.A.</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-lbl">iMAC GRID</span>
-          <span class="stat-num" style="font-size:15px; padding-top:4px;">STANDBY</span>
-        </div>
-      </div>
+      <h2>Quick Navigation</h2>
+      <table class="grid">
+        <tr>
+          <td><button type="button" onclick="showTab('email')">EMAIL (<span id="cnt-email">0</span>)</button></td>
+          <td><button type="button" onclick="showTab('gemini')">GEMINI AGENT</button></td>
+        </tr>
+        <tr>
+          <td><button type="button" onclick="showTab('hermes')">HERMES QUEUE (<span id="cnt-hermes">0</span>)</button></td>
+          <td><button type="button" onclick="showTab('messages')">GV MESSAGES (<span id="cnt-messages">0</span>)</button></td>
+        </tr>
+        <tr>
+          <td colspan="2"><button type="button" onclick="showTab('extras')">EXTRAS: AGENDA / NOTES</button></td>
+        </tr>
+      </table>
 
-      <h2 class="section-title">Unread &amp; Queue Counts</h2>
-      <div id="homeCounts" class="row-table"></div>
-
-      <h2 class="section-title">Quick Navigation</h2>
-      <div class="row-table">
-        <div class="row-cell"><button type="button" class="full-btn" onclick="switchView('email')">EMAIL INBOX (<span id="btnUnreadEmail">0</span>)</button></div>
-        <div class="row-cell-last"><button type="button" class="full-btn" onclick="switchView('gemini')">GEMINI AGENT</button></div>
-      </div>
-      <div class="row-table">
-        <div class="row-cell"><button type="button" class="full-btn" onclick="switchView('hermes')">HERMES QUEUE (<span id="btnHermesCount">0</span>)</button></div>
-        <div class="row-cell-last"><button type="button" class="full-btn" onclick="switchView('imsg')">iMSG / SMS RELAY</button></div>
-      </div>
-      <button type="button" class="full-btn" onclick="switchView('extras')">EXTRAS: AGENDA / NOTES / CONTACTS / CLIP</button>
-
-      <div class="box">
-        <h2 class="section-title">Quick-Reply / Canned Compose</h2>
-        <label class="field-label" for="quickTarget">Send canned reply to:</label>
-        <select id="quickTarget" style="margin-bottom:8px;">
-          <option value="notes">Quick Notes Log (Local)</option>
-          <option value="imsg">SMS / Relay Draft Log</option>
-          <option value="email">Email Outbox Draft</option>
-        </select>
-        <div class="row-table">
-          <div class="row-cell"><button type="button" class="full-btn" onclick="sendQuickReply('On my way')">On my way</button></div>
-          <div class="row-cell-last"><button type="button" class="full-btn" onclick="sendQuickReply('Call you later')">Call you later</button></div>
-        </div>
-        <div class="row-table" style="margin-bottom:0;">
-          <div class="row-cell"><button type="button" class="full-btn" style="margin-bottom:0;" onclick="sendQuickReply('Yes')">Yes</button></div>
-          <div class="row-cell-last"><button type="button" class="full-btn" style="margin-bottom:0;" onclick="sendQuickReply('Got it')">Got it</button></div>
-        </div>
-      </div>
+      <h2>Quick Canned Reply</h2>
+      <label for="quick-to" class="small">Replying to (pick a text in MESSAGES):</label>
+      <input type="text" id="quick-to" readonly placeholder="No text picked">
+      <table class="grid">
+        <tr>
+          <td><button type="button" onclick="sendCanned('On my way')">On my way</button></td>
+          <td><button type="button" onclick="sendCanned('Call you later')">Call you later</button></td>
+        </tr>
+        <tr>
+          <td><button type="button" onclick="sendCanned('Yes')">Yes</button></td>
+          <td><button type="button" onclick="sendCanned('Got it')">Got it</button></td>
+        </tr>
+      </table>
     </div>
 
-    <!-- VIEW: GEMINI AGENT -->
+    <!-- GEMINI TAB -->
     <div id="view-gemini" class="hidden">
-      <div class="notice">
-        <strong>CLOUD ENDPOINT TARGET:</strong> <span class="mono">POST /api/kindle/gemini</span> &rarr; Cloud Run <span class="mono">gemini-orchestrator</span> / <span class="mono">portal</span> (<span class="mono">alert-maker-509913-m7</span>). Running offline prototype responses here.
+      <div class="notice small">
+        <strong>ENDPOINT:</strong> POST /api/kindle/gemini (owner password required).
       </div>
+      <h2>Quick Actions</h2>
+      <table class="grid">
+        <tr>
+          <td><button type="button" onclick="runGeminiQuick('daily_brief', 'Give me a concise daily brief of my priorities.')">DAILY BRIEF</button></td>
+          <td><button type="button" onclick="runGeminiQuick('draft_reply', 'Draft a brief, clear reply I can send quickly.')">DRAFT REPLY</button></td>
+          <td><button type="button" onclick="runGeminiQuick('summarize', 'Summarize the latest status and open tasks.')">SUMMARIZE</button></td>
+        </tr>
+      </table>
 
-      <h2 class="section-title">Quick Actions</h2>
-      <div class="row-table">
-        <div class="row-cell"><button type="button" class="full-btn" onclick="runGeminiQuick('brief')">DAILY BRIEF</button></div>
-        <div class="row-cell"><button type="button" class="full-btn" onclick="runGeminiQuick('draft')">DRAFT REPLY</button></div>
-        <div class="row-cell-last"><button type="button" class="full-btn" onclick="runGeminiQuick('inbox')">SUMMARIZE</button></div>
-      </div>
+      <label for="gemini-prompt" class="small">Ask Gemini (plain text):</label>
+      <textarea id="gemini-prompt" placeholder="Type your prompt..."></textarea>
+      <table class="grid">
+        <tr>
+          <td><button type="button" class="primary" onclick="sendGeminiPrompt()">SEND PROMPT</button></td>
+          <td><button type="button" onclick="clearGeminiPrompt()">CLEAR</button></td>
+        </tr>
+      </table>
 
-      <div class="box">
-        <label class="field-label" for="geminiPrompt">Ask Gemini (plain text):</label>
-        <textarea id="geminiPrompt" placeholder="Type a short prompt for your assistant..."></textarea>
-        <div class="row-table" style="margin-top:8px; margin-bottom:0;">
-          <div class="row-cell" style="width:65%;"><button type="button" class="full-btn" style="margin-bottom:0;" onclick="sendGeminiPrompt()">SEND PROMPT</button></div>
-          <div class="row-cell-last" style="width:35%;"><button type="button" class="full-btn" style="margin-bottom:0;" onclick="clearGeminiPrompt()">CLEAR</button></div>
-        </div>
-      </div>
-
-      <h2 class="section-title">Response (<span id="geminiPageLabel">1 / 1</span>)</h2>
-      <div id="geminiOutput" class="box"><pre class="pre-plain">Ready. Tap a quick action above or enter a prompt.</pre></div>
-      <div class="pager-bar">
-        <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="geminiPrevBtn" onclick="geminiPageMove(-1)">&lt; PREV</button></div>
-        <div class="pager-cell" style="width:24%; font-family:'Courier New',monospace; font-size:14px;" id="geminiHistoryCount">1/1</div>
-        <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="geminiNextBtn" onclick="geminiPageMove(1)">NEXT &gt;</button></div>
-      </div>
+      <h2 id="gemini-resp-hdr">Response (1 / 1)</h2>
+      <div id="gemini-resp" class="pre-out">Ready. Tap a quick action above or enter a prompt.</div>
+      <table class="pager">
+        <tr>
+          <td><button type="button" onclick="geminiPage(-1)">&lt; PREV</button></td>
+          <td id="gemini-pager">1 / 1</td>
+          <td><button type="button" onclick="geminiPage(1)">NEXT &gt;</button></td>
+        </tr>
+      </table>
     </div>
 
-    <!-- VIEW: HERMES HUB -->
+    <!-- HERMES TAB -->
     <div id="view-hermes" class="hidden">
-      <div class="inv-banner">
-        EXECUTION MODEL: Hermes runs on Chris Mac when awake and queues in the cloud when asleep.
+      <div class="notice small">
+        <strong>ENDPOINT:</strong> GET / POST /api/kindle/hermes (PIN or owner auth).
       </div>
-
-      <h2 class="section-title">Queue Status</h2>
-      <div id="hermesStats" class="row-table"></div>
-
-      <h2 class="section-title">Latest Snapshots (Sample)</h2>
-      <div class="box-thin">
-        <div class="item-title"><span class="tag tag-inv">HUC-01</span> Health &amp; Uptime Check</div>
-        <div class="item-meta">SOURCE: Sample Snapshot | MAC: SLEEP/OFFLINE SIM</div>
-        <div class="item-snippet">Cloud endpoint reachable in deployment. Mac bridge heartbeat idle while asleep; queued tasks wait for next wake cycle.</div>
-      </div>
-      <div class="box-thin">
-        <div class="item-title"><span class="tag tag-inv">HUC-11</span> Task &amp; Worker Snapshot</div>
-        <div class="item-meta">SOURCE: Sample Snapshot | QUEUE: CLOUD READY</div>
-        <div class="item-snippet">No runaway workers detected in sample state. Ready to accept new queued tasks from Kindle hub.</div>
-      </div>
-
-      <div class="box">
-        <h2 class="section-title">One-Tap Queue Task</h2>
-        <label class="field-label" for="hermesTaskInput">Task description:</label>
-        <input type="text" id="hermesTaskInput" placeholder="e.g. Check disk space or run report" style="margin-bottom:8px;">
-        <div class="row-table" style="margin-bottom:8px;">
-          <div class="row-cell">
-            <label class="field-label" for="hermesProfile">Profile:</label>
-            <select id="hermesProfile">
+      <h2>One-Tap Queue Task</h2>
+      <label for="hermes-task" class="small">Task description:</label>
+      <textarea id="hermes-task" placeholder="Describe an atomic task for Chris Mac..."></textarea>
+      <table class="grid">
+        <tr>
+          <td>
+            <label for="hermes-profile" class="small">Profile:</label>
+            <select id="hermes-profile">
               <option value="default">default</option>
               <option value="ops">ops-health</option>
               <option value="files">local-files</option>
             </select>
-          </div>
-          <div class="row-cell-last">
-            <label class="field-label" for="hermesPriority">Priority:</label>
-            <select id="hermesPriority">
+          </td>
+          <td>
+            <label for="hermes-priority" class="small">Priority:</label>
+            <select id="hermes-priority">
               <option value="normal">Normal</option>
               <option value="urgent">Urgent</option>
             </select>
-          </div>
-        </div>
-        <button type="button" class="full-btn" style="margin-bottom:0;" onclick="queueHermesTask()">QUEUE TASK</button>
-      </div>
+          </td>
+        </tr>
+      </table>
+      <button type="button" class="primary" style="width:100%;" onclick="submitHermesTask()">QUEUE TASK</button>
 
-      <h2 class="section-title">Queued &amp; Recent Tasks</h2>
-      <div id="hermesList"></div>
-      <div class="pager-bar">
-        <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="hermesPrevBtn" onclick="hermesPageMove(-1)">&lt; PREV</button></div>
-        <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="hermesPageInfo">Page 1/1</div>
-        <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="hermesNextBtn" onclick="hermesPageMove(1)">NEXT &gt;</button></div>
-      </div>
+      <h2>Queued &amp; Recent Tasks</h2>
+      <div id="hermes-err" class="notice-solid hidden"></div>
+      <div id="hermes-list"></div>
+      <table class="pager">
+        <tr>
+          <td><button type="button" onclick="changePage('hermes', -1)">&lt; PREV</button></td>
+          <td id="hermes-pager">Page 1/1</td>
+          <td><button type="button" onclick="changePage('hermes', 1)">NEXT &gt;</button></td>
+        </tr>
+      </table>
     </div>
 
-    <!-- VIEW: EMAIL (GMAIL) -->
+    <!-- EMAIL TAB -->
     <div id="view-email" class="hidden">
-      <div class="notice">
-        <strong>CLOUD GMAIL BACKEND:</strong> Designed for server-side Gmail API OAuth so email works 24/7 with your Mac turned off. Showing sample plain-text messages.
+      <div class="notice small">
+        <strong>ENDPOINT:</strong> GET /api/kindle/email (returns 503 NOT_CONNECTED until Gmail OAuth is wired).
       </div>
-
-      <!-- Inbox List Mode -->
-      <div id="emailListPane">
-        <h2 class="section-title">Inbox <span id="emailFilterTag" class="tag">ALL</span></h2>
-        <div id="emailList"></div>
-        <div class="pager-bar">
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="emailPrevBtn" onclick="emailPageMove(-1)">&lt; PREV</button></div>
-          <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="emailPageInfo">Page 1/1</div>
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="emailNextBtn" onclick="emailPageMove(1)">NEXT &gt;</button></div>
-        </div>
-      </div>
-
-      <!-- Thread Reader Mode -->
-      <div id="emailReaderPane" class="hidden">
-        <div class="row-table">
-          <div class="row-cell"><button type="button" class="full-btn" onclick="closeEmailReader()">&lt; INBOX</button></div>
-          <div class="row-cell"><button type="button" class="full-btn" id="emailToggleReadBtn" onclick="toggleEmailRead()">MARK READ</button></div>
-          <div class="row-cell-last"><button type="button" class="full-btn" id="emailToggleUrgentBtn" onclick="toggleEmailUrgent()">URGENT</button></div>
-        </div>
-        <div id="emailReaderBody" class="box"></div>
-
-        <div class="box">
-          <h2 class="section-title">Reply (Plain Text)</h2>
-          <div class="row-table">
-            <div class="row-cell"><button type="button" class="full-btn" onclick="fillEmailReply('On my way.')">On my way</button></div>
-            <div class="row-cell-last"><button type="button" class="full-btn" onclick="fillEmailReply('Will call you later.')">Call later</button></div>
-          </div>
-          <div class="row-table">
-            <div class="row-cell"><button type="button" class="full-btn" onclick="fillEmailReply('Yes, sounds good.')">Yes</button></div>
-            <div class="row-cell-last"><button type="button" class="full-btn" onclick="fillEmailReply('Got it, thanks.')">Got it</button></div>
-          </div>
-          <textarea id="emailReplyText" placeholder="Write reply text..."></textarea>
-          <button type="button" class="full-btn" style="margin-top:8px; margin-bottom:0;" onclick="sendEmailReply()">SEND REPLY (DEMO)</button>
-        </div>
-      </div>
+      <h2>Inbox</h2>
+      <div id="email-err" class="notice-solid hidden"></div>
+      <div id="email-list"></div>
+      <table class="pager">
+        <tr>
+          <td><button type="button" onclick="changePage('email', -1)">&lt; PREV</button></td>
+          <td id="email-pager">Page 1/1</td>
+          <td><button type="button" onclick="changePage('email', 1)">NEXT &gt;</button></td>
+        </tr>
+      </table>
     </div>
 
-    <!-- VIEW: iMESSAGE STATUS / RELAY -->
-    <div id="view-imsg" class="hidden">
-      <div class="inv-banner">
-        iMESSAGE LIMIT: Apple has no public cloud iMessage API.
+    <!-- MESSAGES TAB (GOOGLE VOICE) -->
+    <div id="view-messages" class="hidden">
+      <div class="notice small">
+        <strong>ENDPOINT:</strong> GET / POST /api/kindle/messages (Google Voice &bull; owner password required).
       </div>
-      <div class="box">
-        <p style="margin:0 0 8px 0;">
-          Live iMessage cannot run purely in the cloud without a powered-on Apple relay. To keep iMessage working, run a Mac relay such as <strong>BlueBubbles</strong>, <strong>Beeper</strong>, or a local macOS daemon.
-        </p>
-        <p style="margin:0;">
-          <strong>Recommended Mac-free alternative:</strong> Use SMS/VoIP via <strong>Twilio</strong> or <strong>Google Voice</strong> backed by your Cloud Run endpoint for reliable 24/7 texting when your Mac is off.
-        </p>
-      </div>
+      <h2>Reply by Google Voice</h2>
+      <label for="msg-to" class="small">Replying to:</label>
+      <input type="text" id="msg-to" readonly placeholder="Tap REPLY on a text below">
+      <label for="msg-body" class="small">Message:</label>
+      <textarea id="msg-body" placeholder="Plain-text message..."></textarea>
+      <table class="grid">
+        <tr>
+          <td><button type="button" onclick="fillMsg('On my way')">On my way</button></td>
+          <td><button type="button" onclick="fillMsg('Call later')">Call later</button></td>
+          <td><button type="button" onclick="fillMsg('Yes')">Yes</button></td>
+          <td><button type="button" onclick="fillMsg('Got it')">Got it</button></td>
+        </tr>
+      </table>
+      <button type="button" class="primary" style="width:100%;" onclick="submitMessage()">SEND REPLY</button>
 
-      <h2 class="section-title">Relay Status</h2>
-      <div class="row-table">
-        <div class="stat-cell">
-          <span class="stat-lbl">MAC RELAY</span>
-          <span class="stat-num" style="font-size:15px; padding-top:4px;">OFFLINE</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-lbl">SMS / VOIP</span>
-          <span class="stat-num" style="font-size:15px; padding-top:4px;">NOT WIRED</span>
-        </div>
-      </div>
-
-      <div class="box">
-        <h2 class="section-title">Queue Relay / SMS Draft</h2>
-        <label class="field-label" for="imsgTo">Recipient (name or number):</label>
-        <input type="text" id="imsgTo" placeholder="e.g. +1-555-0100 or Contact" style="margin-bottom:8px;">
-        <div class="row-table">
-          <div class="row-cell"><button type="button" class="full-btn" onclick="fillImsg('On my way')">On my way</button></div>
-          <div class="row-cell-last"><button type="button" class="full-btn" onclick="fillImsg('Call you later')">Call later</button></div>
-        </div>
-        <div class="row-table">
-          <div class="row-cell"><button type="button" class="full-btn" onclick="fillImsg('Yes')">Yes</button></div>
-          <div class="row-cell-last"><button type="button" class="full-btn" onclick="fillImsg('Got it')">Got it</button></div>
-        </div>
-        <textarea id="imsgBody" placeholder="Draft SMS / relay message..."></textarea>
-        <button type="button" class="full-btn" style="margin-top:8px; margin-bottom:0;" onclick="queueImsgDraft()">QUEUE DRAFT (DEMO)</button>
-      </div>
-
-      <h2 class="section-title">Relay Log</h2>
-      <div id="imsgList"></div>
-      <div class="pager-bar">
-        <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="imsgPrevBtn" onclick="imsgPageMove(-1)">&lt; PREV</button></div>
-        <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="imsgPageInfo">Page 1/1</div>
-        <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="imsgNextBtn" onclick="imsgPageMove(1)">NEXT &gt;</button></div>
-      </div>
+      <h2>Recent Messages</h2>
+      <div id="messages-err" class="notice-solid hidden"></div>
+      <div id="messages-list"></div>
+      <table class="pager">
+        <tr>
+          <td><button type="button" onclick="changePage('messages', -1)">&lt; PREV</button></td>
+          <td id="messages-pager">Page 1/1</td>
+          <td><button type="button" onclick="changePage('messages', 1)">NEXT &gt;</button></td>
+        </tr>
+      </table>
     </div>
 
-    <!-- VIEW: EXTRAS (AGENDA / NOTES / CONTACTS / READ-LATER) -->
+    <!-- EXTRAS TAB (AGENDA / NOTES) -->
     <div id="view-extras" class="hidden">
-      <div class="nav-grid" style="margin-bottom:10px;">
-        <div class="nav-cell"><button type="button" id="sub-agenda" onclick="switchExtras('agenda')">AGENDA</button></div>
-        <div class="nav-cell"><button type="button" id="sub-notes" onclick="switchExtras('notes')">NOTES</button></div>
-        <div class="nav-cell"><button type="button" id="sub-contacts" onclick="switchExtras('contacts')">CONTACTS</button></div>
-        <div class="nav-cell"><button type="button" id="sub-reader" onclick="switchExtras('reader')">READ</button></div>
+      <table class="grid">
+        <tr>
+          <td><button type="button" id="ex-tab-agenda" class="active" onclick="showExtra('agenda')">AGENDA</button></td>
+          <td><button type="button" id="ex-tab-notes" onclick="showExtra('notes')">NOTES</button></td>
+        </tr>
+      </table>
+
+      <div id="ex-agenda">
+        <div class="notice small">
+          <strong>ENDPOINT:</strong> GET /api/kindle/agenda (returns 503 NOT_CONNECTED until calendar is wired).
+        </div>
+        <h2>Agenda</h2>
+        <div id="agenda-err" class="notice-solid hidden"></div>
+        <div id="agenda-list"></div>
+        <table class="pager">
+          <tr>
+            <td><button type="button" onclick="changePage('agenda', -1)">&lt; PREV</button></td>
+            <td id="agenda-pager">Page 1/1</td>
+            <td><button type="button" onclick="changePage('agenda', 1)">NEXT &gt;</button></td>
+          </tr>
+        </table>
+        <h2>Add Quick Event</h2>
+        <label for="ev-time" class="small">Time:</label>
+        <input type="text" id="ev-time" placeholder="e.g. 2:00 PM">
+        <label for="ev-title" class="small">Title:</label>
+        <input type="text" id="ev-title" placeholder="Event title">
+        <button type="button" class="primary" style="width:100%;" onclick="submitAgenda()">ADD EVENT</button>
       </div>
 
-      <!-- Sub: Agenda -->
-      <div id="extras-agenda">
-        <h2 class="section-title">Today's Agenda (Sample)</h2>
-        <div id="agendaList"></div>
-        <div class="pager-bar">
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="agendaPrevBtn" onclick="agendaPageMove(-1)">&lt; PREV</button></div>
-          <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="agendaPageInfo">Page 1/1</div>
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="agendaNextBtn" onclick="agendaPageMove(1)">NEXT &gt;</button></div>
+      <div id="ex-notes" class="hidden">
+        <div class="notice small">
+          <strong>ENDPOINT:</strong> GET /api/kindle/notes (returns 503 NOT_CONNECTED until notes storage is wired).
         </div>
-        <div class="box">
-          <h2 class="section-title">Add Quick Event</h2>
-          <label class="field-label" for="agendaTime">Time:</label>
-          <input type="text" id="agendaTime" placeholder="e.g. 4:30 PM" style="margin-bottom:6px;">
-          <label class="field-label" for="agendaTitle">Title:</label>
-          <input type="text" id="agendaTitle" placeholder="Event title" style="margin-bottom:6px;">
-          <button type="button" class="full-btn" style="margin-bottom:0;" onclick="addAgendaEvent()">ADD EVENT</button>
-        </div>
-      </div>
-
-      <!-- Sub: Notes / Tasks -->
-      <div id="extras-notes" class="hidden">
-        <h2 class="section-title">Quick Notes / Tasks</h2>
-        <div class="box">
-          <label class="field-label" for="noteInput">Capture note or task:</label>
-          <input type="text" id="noteInput" placeholder="Write quick note or task..." style="margin-bottom:8px;">
-          <div class="row-table" style="margin-bottom:8px;">
-            <div class="row-cell">
-              <select id="noteType">
-                <option value="TASK">TASK</option>
-                <option value="NOTE">NOTE</option>
-              </select>
-            </div>
-            <div class="row-cell-last">
-              <button type="button" class="full-btn" style="margin-bottom:0;" onclick="addNoteItem()">SAVE</button>
-            </div>
-          </div>
-        </div>
-        <div id="notesList"></div>
-        <div class="pager-bar">
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="notesPrevBtn" onclick="notesPageMove(-1)">&lt; PREV</button></div>
-          <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="notesPageInfo">Page 1/1</div>
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="notesNextBtn" onclick="notesPageMove(1)">NEXT &gt;</button></div>
-        </div>
-      </div>
-
-      <!-- Sub: Contacts Speed-Dial -->
-      <div id="extras-contacts" class="hidden">
-        <h2 class="section-title">Speed-Dial / Quick Message</h2>
-        <div class="notice">Sample role entries only. Edit contacts via your cloud backend or local JSON when deployed.</div>
-        <div id="contactsList"></div>
-        <div class="pager-bar">
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="contactsPrevBtn" onclick="contactsPageMove(-1)">&lt; PREV</button></div>
-          <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="contactsPageInfo">Page 1/1</div>
-          <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="contactsNextBtn" onclick="contactsPageMove(1)">NEXT &gt;</button></div>
-        </div>
-      </div>
-
-      <!-- Sub: Read-Later / Plain-Text Web Clipper -->
-      <div id="extras-reader" class="hidden">
-        <div id="readerListPane">
-          <h2 class="section-title">Read-Later (Plain Text)</h2>
-          <div id="readerList"></div>
-          <div class="pager-bar">
-            <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="readerPrevBtn" onclick="readerPageMove(-1)">&lt; PREV</button></div>
-            <div class="pager-cell" style="width:28%; font-family:'Courier New',monospace; font-size:14px;" id="readerPageInfo">Page 1/1</div>
-            <div class="pager-cell"><button type="button" class="full-btn" style="margin-bottom:0;" id="readerNextBtn" onclick="readerPageMove(1)">NEXT &gt;</button></div>
-          </div>
-          <div class="box">
-            <h2 class="section-title">Clip Plain-Text Article</h2>
-            <label class="field-label" for="clipTitle">Title:</label>
-            <input type="text" id="clipTitle" placeholder="Article title" style="margin-bottom:6px;">
-            <label class="field-label" for="clipUrl">Source URL (optional):</label>
-            <input type="url" id="clipUrl" placeholder="https://example.com/article" style="margin-bottom:6px;">
-            <label class="field-label" for="clipBody">Plain text excerpt:</label>
-            <textarea id="clipBody" placeholder="Paste clean text for distraction-free E-Ink reading..."></textarea>
-            <button type="button" class="full-btn" style="margin-top:8px; margin-bottom:0;" onclick="addClipArticle()">SAVE CLIP</button>
-          </div>
-        </div>
-        <div id="readerArticlePane" class="hidden">
-          <button type="button" class="full-btn" onclick="closeReaderArticle()">&lt; BACK TO CLIPS</button>
-          <div id="readerArticleBody" class="box"></div>
-        </div>
+        <h2>Notes</h2>
+        <div id="notes-err" class="notice-solid hidden"></div>
+        <div id="notes-list"></div>
+        <table class="pager">
+          <tr>
+            <td><button type="button" onclick="changePage('notes', -1)">&lt; PREV</button></td>
+            <td id="notes-pager">Page 1/1</td>
+            <td><button type="button" onclick="changePage('notes', 1)">NEXT &gt;</button></td>
+          </tr>
+        </table>
+        <h2>Capture Quick Note</h2>
+        <label for="note-text" class="small">Note or task:</label>
+        <textarea id="note-text" placeholder="Short plain-text note..."></textarea>
+        <table class="grid">
+          <tr>
+            <td><button type="button" class="primary" onclick="submitNote('note')">SAVE NOTE</button></td>
+            <td><button type="button" onclick="submitNote('task')">SAVE TASK</button></td>
+          </tr>
+        </table>
       </div>
     </div>
 
-    <div class="footer-note">
-      SCHAFFERAI KINDLE HUB &bull; ES5 ZERO-DEPENDENCY E-INK EDITION &bull; NO AUTO-REFRESH &bull; NO SECRETS EMBEDDED
+    <div class="footer">
+      SCHAFFERAI KINDLE HUB &bull; ES5 ZERO-DEPENDENCY E-INK EDITION &bull; NO AUTO-REFRESH &bull; NO PASSWORDS STORED
     </div>
   </div>
+
 </div>
 
 <script>
-/* ES5-only JavaScript for 2020 Kindle Paperwhite (10th gen) Experimental Browser compatibility.
-   No let/const, no arrow functions, no template literals, no fetch/Promise, no external CDNs. */
+(function () {
+  var API_BASE = '/api/kindle';
+  var PAGE_SIZE = 3;
+  var busy = false; /* E-ink is slow to respond; ignore repeat taps while a request runs */
 
-var PAGE_SIZE = 3;
-/* Single configurable API base path for Cloud Run backend handoff.
-   Default is MOCK mode so the UI works offline/in preview with zero backend. */
-/* Live backend (Claude, 2026-12-25): Cloudflare Worker schafferai-kindle-api.
-   The PIN is checked there (POST /auth -> token); the token goes in X-Kindle-Token. */
-var API_BASE = 'https://schafferai-kindle-api.schafferai.workers.dev/api/kindle';
-/* When this page is served by a Worker on its own host (for example the kindle-hub Worker),
-   use that host's own API and its cookie login instead. */
-if (/\.workers\.dev$/.test(window.location.hostname) && window.location.hostname.indexOf('schafferai-kindle-api.') !== 0) {
-  API_BASE = '/api/kindle';
-}
-var authToken = null;
-try { authToken = window.sessionStorage.getItem('schafferai_kindle_token'); } catch (tokErr) { authToken = null; }
-
-/* API JSON CONTRACTS (ES5 XMLHttpRequest when state.apiMode === 'LIVE'):
-   GET  /api/kindle/status   -> { cloud, mac, grid, updatedAt }
-   POST /api/kindle/gemini   -> req: { prompt, action } | res: { reply, prompt, time }
-   GET  /api/kindle/email    -> res: { items: [{ id, from, subject, time, unread, urgent, body, replies }] }
-   POST /api/kindle/email    -> req: { threadId, text } | res: { ok, time, text }
-   GET  /api/kindle/hermes   -> res: { snapshots: [{ code, title, meta, text }], queue: [{ id, title, profile, priority, status, time }] }
-   POST /api/kindle/hermes   -> req: { title, profile, priority } | res: { item }
-   GET  /api/kindle/messages -> res: { relayStatus, smsStatus, items: [{ id, to, body, channel, time }] }
-   POST /api/kindle/messages -> req: { to, body } | res: { item }
-   GET  /api/kindle/agenda   -> res: { items: [{ id, time, title, note, urgent }] }
-   POST /api/kindle/agenda   -> req: { time, title, note, urgent } | res: { item }
-   GET  /api/kindle/notes    -> res: { items: [{ id, type, text, done, time }] }
-   POST /api/kindle/notes    -> req: { action, id, type, text } | res: { ok, item }
-*/
-
-var state = {
-  unlocked: false,
-  pinBuffer: '',
-  apiMode: 'MOCK',
-  darkMode: false,
-  urgentOnly: false,
-  currentView: 'home',
-  extrasTab: 'agenda',
-  lastSync: '--:--',
-  selectedEmailId: null,
-  selectedArticleId: null,
-  pages: {
-    gemini: 0,
-    hermes: 0,
-    email: 0,
-    imsg: 0,
-    agenda: 0,
-    notes: 0,
-    contacts: 0,
-    reader: 0
-  },
-  geminiHistory: [
-    {
-      prompt: 'System Ready',
-      time: 'Init',
-      text: 'Gemini Agent ready (offline prototype).\nTarget backend: POST /api/kindle/gemini -> Cloud Run gemini-orchestrator / portal (alert-maker-509913-m7).\nUse the quick-action buttons above to test summaries without typing.'
+  function isWorkersHost() {
+    try {
+      return window.location && window.location.hostname &&
+        window.location.hostname.indexOf('workers.dev') !== -1;
+    } catch (e) {
+      return false;
     }
-  ],
-  emails: [
-    {
-      id: 'em-1',
-      from: 'Cloud Operations <ops@example.com>',
-      subject: 'Daily Digest: Portal Route Ready for /kindle',
-      time: '12:15 PM',
-      unread: true,
-      urgent: true,
-      body: 'Summary: Static HTML prototype is prepared for deployment under schafferai.com/kindle.\n\nNext steps:\n1. Add server-side auth before connecting private Gmail OAuth.\n2. Confirm Cloud Run route changes before updating live DNS.\n\nNo production services were modified.',
-      replies: []
-    },
-    {
-      id: 'em-2',
-      from: 'Family Group <home@example.com>',
-      subject: 'Evening schedule check-in',
-      time: '10:40 AM',
-      unread: true,
-      urgent: false,
-      body: 'Quick note checking in on dinner timing and whether we need anything from the store on the way home.\n\nReply using a quick-reply button if you are reading on the Kindle.',
-      replies: []
-    },
-    {
-      id: 'em-3',
-      from: 'Security Notice <alerts@example.com>',
-      subject: 'Reminder: Replace 4-digit prototype PIN',
-      time: '09:05 AM',
-      unread: true,
-      urgent: true,
-      body: 'Reminder for public hosting: Do not expose live Gmail or private Hermes task submission behind a 4-digit PIN.\n\nUse OAuth, HTTPS, HTTP-only session cookies, and rate limiting before going live.',
-      replies: []
-    },
-    {
-      id: 'em-4',
-      from: 'Newsletter <digest@example.com>',
-      subject: 'Plain-text web tips for E-Ink displays',
-      time: 'Yesterday',
-      unread: false,
-      urgent: false,
-      body: 'Keep pages under 100 KB, avoid CSS gradients and transitions, use 2px solid borders, and paginate lists in groups of 3 to 5 items so E-Ink screens stay crisp without ghosting.',
-      replies: []
-    },
-    {
-      id: 'em-5',
-      from: 'VoIP Provider <info@example.com>',
-      subject: 'SMS relay comparison: Twilio vs Google Voice',
-      time: 'Yesterday',
-      unread: false,
-      urgent: false,
-      body: 'For Mac-free 24/7 texting on a Wi-Fi device, Twilio provides a direct cloud REST API for SMS webhooks. Google Voice works well as an email-forwarded bridge without needing a powered-on Mac.',
-      replies: []
-    }
-  ],
-  hermesQueue: [
-    {
-      id: 'hq-101',
-      title: '[HUC-01] Verify cloud queue health check',
-      profile: 'ops-health',
-      priority: 'urgent',
-      status: 'QUEUED',
-      time: '12:20 PM'
-    },
-    {
-      id: 'hq-102',
-      title: '[HUC-11] Snapshot latest worker status',
-      profile: 'default',
-      priority: 'normal',
-      status: 'DONE',
-      time: '11:00 AM'
-    },
-    {
-      id: 'hq-103',
-      title: 'Archive weekly plain-text summary log',
-      profile: 'local-files',
-      priority: 'normal',
-      status: 'QUEUED',
-      time: '09:45 AM'
-    },
-    {
-      id: 'hq-104',
-      title: 'Check Mac disk utilization on next wake',
-      profile: 'ops-health',
-      priority: 'normal',
-      status: 'QUEUED',
-      time: '08:30 AM'
-    }
-  ],
-  imsgLog: [
-    {
-      id: 'im-1',
-      to: 'Primary Contact (Sample)',
-      body: 'Got it — checking email on Kindle Wi-Fi hub.',
-      channel: 'SMS DRAFT',
-      time: '11:50 AM'
-    },
-    {
-      id: 'im-2',
-      to: 'Home Group (Sample)',
-      body: 'On my way in 15 minutes.',
-      channel: 'RELAY WAIT (MAC OFF)',
-      time: 'Yesterday'
-    }
-  ],
-  agenda: [
-    { id: 'ag-1', time: '01:00 PM', title: 'Review /kindle deployment config', note: 'Before live DNS change', urgent: true },
-    { id: 'ag-2', time: '03:00 PM', title: 'Gmail OAuth backend planning', note: '24/7 Mac-free access', urgent: false },
-    { id: 'ag-3', time: '05:30 PM', title: 'Dinner / family check-in', note: 'Home', urgent: false },
-    { id: 'ag-4', time: '08:00 PM', title: 'Test Twilio vs Google Voice SMS', note: 'Optional evaluation', urgent: false }
-  ],
-  notes: [
-    { id: 'nt-1', type: 'TASK', text: 'Replace the test PIN with server OAuth before live Gmail', done: false, time: '12:00 PM' },
-    { id: 'nt-2', type: 'TASK', text: 'Decide on Twilio vs Google Voice for Mac-free SMS', done: false, time: '11:15 AM' },
-    { id: 'nt-3', type: 'NOTE', text: 'Kindle 10th gen handles ES5 + table layout cleanly', done: false, time: '10:00 AM' },
-    { id: 'nt-4', type: 'TASK', text: 'Verify Cloud Run /kindle route before updating portal', done: true, time: 'Yesterday' }
-  ],
-  contacts: [
-    { id: 'ct-1', name: 'Primary Contact (Edit)', role: 'Speed Dial 1', channel: 'SMS / Email' },
-    { id: 'ct-2', name: 'Home / Family (Edit)', role: 'Speed Dial 2', channel: 'SMS / Relay' },
-    { id: 'ct-3', name: 'Work / Office (Edit)', role: 'Speed Dial 3', channel: 'Email' },
-    { id: 'ct-4', name: 'Cloud Ops Alert (Edit)', role: 'Emergency', channel: 'Email (Urgent)' }
-  ],
-  readerClips: [
-    {
-      id: 'rd-1',
-      title: 'Why 10th-Gen Kindle Needs ES5 & Static Borders',
-      url: 'schafferai.com/kindle',
-      time: 'Today',
-      body: 'The 2020 Kindle Paperwhite (10th gen) uses an older WebKit experimental browser. Heavy JavaScript frameworks, ES6+ syntax (let, const, arrow functions, fetch), CSS shadows, and animations cause slow rendering or E-Ink ghosting.\n\nBy keeping the hub pure black-and-white with 2px crisp borders, manual refresh, and 3-item pagination, every tap feels fast and readable even outdoors.'
-    },
-    {
-      id: 'rd-2',
-      title: 'Cloud vs Mac Execution Summary',
-      url: 'local://architecture',
-      time: 'Today',
-      body: 'CLOUD 24/7 (Mac OFF):\n- Static Kindle UI at schafferai.com/kindle\n- Gemini Agent via Cloud Run\n- Gmail via server-side OAuth API\n- Calendar, Notes, Read-Later\n- SMS/VoIP via Twilio or Google Voice\n\nMAC-REQUIRED (Chris Mac AWAKE):\n- Hermes local execution (queues in cloud when asleep)\n- Live iMessage relay (BlueBubbles / Beeper / local daemon)'
-    }
-  ]
-};
-
-function byId(id) {
-  return document.getElementById(id);
-}
-
-function escapeHtml(str) {
-  if (str === null || str === undefined) { return ''; }
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function getClockText() {
-  var d = new Date();
-  var h = d.getHours();
-  var m = d.getMinutes();
-  var ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12;
-  if (h === 0) { h = 12; }
-  var mm = m < 10 ? '0' + m : '' + m;
-  return h + ':' + mm + ' ' + ampm;
-}
-
-function saveStateSafe() {
-  try {
-    if (window.localStorage) {
-      window.localStorage.setItem('schafferai_kindle_demo_v1', JSON.stringify({
-        darkMode: state.darkMode,
-        urgentOnly: state.urgentOnly,
-        emails: state.emails,
-        hermesQueue: state.hermesQueue,
-        imsgLog: state.imsgLog,
-        agenda: state.agenda,
-        notes: state.notes,
-        readerClips: state.readerClips
-      }));
-    }
-  } catch (e) {
-    /* Ignore storage errors in restricted contexts */
   }
-}
 
-function loadStateSafe() {
-  try {
-    if (window.localStorage) {
-      var raw = window.localStorage.getItem('schafferai_kindle_demo_v1');
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          if (typeof parsed.darkMode === 'boolean') { state.darkMode = parsed.darkMode; }
-          if (typeof parsed.urgentOnly === 'boolean') { state.urgentOnly = parsed.urgentOnly; }
-          if (parsed.emails && parsed.emails.length) { state.emails = parsed.emails; }
-          if (parsed.hermesQueue && parsed.hermesQueue.length) { state.hermesQueue = parsed.hermesQueue; }
-          if (parsed.imsgLog) { state.imsgLog = parsed.imsgLog; }
-          if (parsed.agenda) { state.agenda = parsed.agenda; }
-          if (parsed.notes) { state.notes = parsed.notes; }
-          if (parsed.readerClips) { state.readerClips = parsed.readerClips; }
-        }
+  var state = {
+    mode: isWorkersHost() ? 'live' : 'mock',
+    dark: false,
+    alertsOnly: false,
+    tab: 'home',
+    extra: 'agenda',
+    authLevel: 'none',
+    pinBuffer: '',
+    pendingRetry: null,
+    statusData: null,
+    hermes: [],
+    email: [],
+    messages: [],
+    agenda: [],
+    notes: [],
+    errors: {
+      hermes: '',
+      email: '',
+      messages: '',
+      agenda: '',
+      notes: ''
+    },
+    pages: {
+      hermes: 0,
+      email: 0,
+      messages: 0,
+      agenda: 0,
+      notes: 0
+    },
+    geminiHistory: ['Ready. Tap a quick action above or enter a prompt.'],
+    geminiIdx: 0,
+    replyId: ''
+  };
+
+  var MOCK_DATA = {
+    status: {
+      cloud: 'DEMO',
+      mac: 'STANDBY',
+      auth: 'MOCK',
+      detail: 'Offline preview mode. Switch to LIVE at https://schafferai-kindle-hub.schafferai.workers.dev/kindle.'
+    },
+    hermes: [
+      { id: 'mock-1', title: 'HUC-01 Health Check', status: 'SAMPLE', priority: 'normal', detail: 'Sample snapshot while in MOCK mode.' },
+      { id: 'mock-2', title: 'HUC-11 Queue Check', status: 'SAMPLE', priority: 'urgent', detail: 'Sample urgent item for filter test.' }
+    ],
+    email: [
+      { id: 'em-1', from: 'Demo Sender', subject: 'Welcome to MOCK Inbox', priority: 'normal', body: 'Sample message shown only in MOCK mode.' }
+    ],
+    messages: [
+      { id: 'ms-1', can_reply: true, to: 'Demo Contact', direction: 'OUT', priority: 'normal', text: 'Sample Google Voice message (MOCK).' }
+    ],
+    agenda: [
+      { id: 'ag-1', time: '1:30 PM', title: 'Kindle Hub Check-In (MOCK)', priority: 'urgent' }
+    ],
+    notes: [
+      { id: 'nt-1', kind: 'note', text: 'Sample note (MOCK mode only).', priority: 'normal' }
+    ]
+  };
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function setText(id, txt) {
+    var node = el(id);
+    if (!node) return;
+    if (typeof node.textContent !== 'undefined') {
+      node.textContent = txt;
+    } else {
+      node.innerText = txt;
+    }
+  }
+
+  function show(id, isVisible) {
+    var node = el(id);
+    if (!node) return;
+    var cls = node.className || '';
+    cls = cls.replace(/\bhidden\b/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (!isVisible) {
+      node.className = cls ? (cls + ' hidden') : 'hidden';
+    } else {
+      node.className = cls;
+    }
+  }
+
+  function setActive(id, isActive) {
+    var node = el(id);
+    if (!node) return;
+    var cls = node.className || '';
+    cls = cls.replace(/\bactive\b/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (isActive) {
+      node.className = cls ? (cls + ' active') : 'active';
+    } else {
+      node.className = cls;
+    }
+  }
+
+  function clearEl(node) {
+    while (node && node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  }
+
+  function pad2(n) {
+    return n < 10 ? ('0' + n) : String(n);
+  }
+
+  function nowClock() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function setBannerErr(msg) {
+    if (msg) {
+      setText('global-err', msg);
+      show('global-err', true);
+    } else {
+      setText('global-err', '');
+      show('global-err', false);
+    }
+  }
+
+  function setBannerMsg(msg) {
+    if (msg) {
+      setText('global-msg', msg);
+      show('global-msg', true);
+    } else {
+      setText('global-msg', '');
+      show('global-msg', false);
+    }
+  }
+
+  function setGateErr(msg) {
+    if (msg) {
+      setText('gate-err', msg);
+      show('gate-err', true);
+    } else {
+      setText('gate-err', '');
+      show('gate-err', false);
+    }
+  }
+
+  function updateStatusLine() {
+    var modeLabel = state.mode === 'live' ? 'LIVE' : 'MOCK';
+    setText('status-line', 'MODE: ' + modeLabel + ' | SYNC: MANUAL | LAST: ' + nowClock());
+    setText('btn-mode', 'MODE: ' + modeLabel);
+    setText('gate-mode-btn', 'MODE: ' + modeLabel);
+    setText('btn-alerts', state.alertsOnly ? 'ALERTS: URGENT' : 'ALERTS: ALL');
+    setText('btn-dark', state.dark ? 'LIGHT' : 'DARK');
+
+    if (state.mode === 'live') {
+      setText('mode-banner', 'LIVE mode uses /api/kindle at https://schafferai-kindle-hub.schafferai.workers.dev/kindle (not schafferai.com/kindle).');
+      show('gate-mock-box', false);
+    } else {
+      setText('mode-banner', 'MOCK mode: Offline sample data only. Switch to LIVE at https://schafferai-kindle-hub.schafferai.workers.dev/kindle.');
+      show('gate-mock-box', true);
+    }
+  }
+
+  function safeParseJson(txt) {
+    if (!txt) return null;
+    try {
+      return JSON.parse(txt);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function extractErrorCode(parsed, rawText) {
+    if (parsed) {
+      if (parsed.error && typeof parsed.error === 'object' && parsed.error.code) {
+        return String(parsed.error.code);
+      }
+      if (parsed.code) {
+        return String(parsed.code);
       }
     }
-  } catch (e) {
-    /* Ignore storage errors */
-  }
-}
-
-function showToast(msg) {
-  var bar = byId('toastBar');
-  if (!bar) { return; }
-  bar.innerHTML = escapeHtml(msg) + ' &nbsp; <button type="button" style="min-height:36px; padding:2px 8px; font-size:13px;" onclick="hideToast()">OK</button>';
-  bar.className = 'inv-banner';
-}
-
-function hideToast() {
-  var bar = byId('toastBar');
-  if (bar) { bar.className = 'inv-banner hidden'; }
-}
-
-function applyPolarity() {
-  var btn = byId('polarityBtn');
-  if (state.darkMode) {
-    document.body.className = 'dark-mode';
-    if (btn) { btn.innerHTML = 'LIGHT'; }
-  } else {
-    document.body.className = '';
-    if (btn) { btn.innerHTML = 'DARK'; }
-  }
-}
-
-function togglePolarity() {
-  state.darkMode = !state.darkMode;
-  applyPolarity();
-  saveStateSafe();
-}
-
-function toggleUrgentOnly() {
-  state.urgentOnly = !state.urgentOnly;
-  state.pages.email = 0;
-  state.pages.hermes = 0;
-  state.pages.agenda = 0;
-  renderHeader();
-  renderCurrentView();
-  saveStateSafe();
-  showToast(state.urgentOnly ? 'FILTER ON: Showing URGENT items only.' : 'FILTER OFF: Showing ALL items.');
-}
-
-function pullLiveLists() {
-  var done = function () { saveStateSafe(); renderCurrentView(); };
-  apiRequest('GET', '/email?per=10', null, function (r) { if (r.items) { state.emails = r.items; done(); } });
-  apiRequest('GET', '/hermes?per=10', null, function (r) { if (r.queue) { state.hermesQueue = r.queue; done(); } });
-  apiRequest('GET', '/agenda?per=10', null, function (r) { if (r.items) { state.agenda = r.items; done(); } });
-  apiRequest('GET', '/notes?per=10', null, function (r) { if (r.items) { state.notes = r.items; done(); } });
-  apiRequest('GET', '/messages', null, function (r) { if (r.items) { state.imsgLog = r.items; done(); } });
-}
-
-function manualRefresh() {
-  state.lastSync = getClockText();
-  if (state.apiMode === 'LIVE') {
-    apiRequest('GET', '/status', null, function (res) {
-      pullLiveLists();
-      renderHeader();
-      renderCurrentView();
-      showToast('LIVE refresh OK at ' + state.lastSync + (res.updatedAt ? ' (' + res.updatedAt + ')' : ''));
-    }, function (errMsg) {
-      renderHeader();
-      showToast('LIVE refresh failed: ' + errMsg + '. Staying on cached view.');
-    });
-    return;
-  }
-  renderHeader();
-  renderCurrentView();
-  showToast('Manual refresh complete at ' + state.lastSync + ' (MOCK data).');
-}
-
-/* ---------- PIN GATE ---------- */
-function renderPinDisplay() {
-  var disp = byId('pinDisplay');
-  var out = [];
-  for (var i = 0; i < 4; i++) {
-    out.push(i < state.pinBuffer.length ? '*' : '_');
-  }
-  disp.innerHTML = out.join(' ');
-}
-
-function pinAppend(digit) {
-  if (state.pinBuffer.length < 4) {
-    state.pinBuffer += digit;
-    renderPinDisplay();
-    byId('pinError').className = 'inv-banner hidden';
-  }
-}
-
-function pinClear() {
-  state.pinBuffer = '';
-  byId('pinTextInput').value = '';
-  renderPinDisplay();
-  byId('pinError').className = 'inv-banner hidden';
-}
-
-function serverUnlock(pin) {
-  byId('pinError').innerHTML = 'CHECKING...';
-  byId('pinError').className = 'inv-banner';
-  var authPath = (API_BASE.charAt(0) === '/') ? '/login' : '/auth';
-  apiRequest('POST', authPath, { pin: pin }, function (res) {
-    authToken = res.token || (res.data && res.data.token) || null;
-    try { if (authToken) { window.sessionStorage.setItem('schafferai_kindle_token', authToken); } } catch (e1) {}
-    byId('pinError').className = 'inv-banner hidden';
-    state.apiMode = 'LIVE';
-    unlockApp();
-    manualRefresh();
-  }, function (errMsg) {
-    state.pinBuffer = '';
-    byId('pinTextInput').value = '';
-    renderPinDisplay();
-    byId('pinError').innerHTML = escapeHtml(errMsg);
-    byId('pinError').className = 'inv-banner';
-  });
-}
-
-function pinSubmit() {
-  serverUnlock(state.pinBuffer);
-}
-
-function pinSubmitFromInput() {
-  var val = byId('pinTextInput').value || '';
-  val = val.replace(/\s+/g, '');
-  serverUnlock(val);
-}
-
-function unlockApp() {
-  state.unlocked = true;
-  state.pinBuffer = '';
-  byId('pinTextInput').value = '';
-  state.lastSync = getClockText();
-  byId('pinGate').className = 'pin-wrap hidden';
-  byId('mainApp').className = '';
-  hideToast();
-  renderHeader();
-  switchView('home');
-}
-
-function lockApp() {
-  authToken = null;
-  try { window.sessionStorage.removeItem('schafferai_kindle_token'); } catch (e2) {}
-  state.unlocked = false;
-  state.pinBuffer = '';
-  renderPinDisplay();
-  byId('pinError').className = 'inv-banner hidden';
-  byId('mainApp').className = 'hidden';
-  byId('pinGate').className = 'pin-wrap';
-}
-
-/* ---------- HEADER & NAVIGATION ---------- */
-function apiRequest(method, subPath, payload, onOk, onErr) {
-  var url = API_BASE + subPath;
-  var xhr;
-  try {
-    xhr = new XMLHttpRequest();
-    xhr.open(method, url, true);
-    xhr.setRequestHeader('Accept', 'application/json');
-    if (authToken) { xhr.setRequestHeader('X-Kindle-Token', authToken); }
-    if (payload !== null && payload !== undefined) {
-      xhr.setRequestHeader('Content-Type', 'application/json');
+    if (rawText && rawText.indexOf('OWNER_REQUIRED') !== -1) {
+      return 'OWNER_REQUIRED';
     }
+    if (rawText && rawText.indexOf('NOT_CONNECTED') !== -1) {
+      return 'NOT_CONNECTED';
+    }
+    return '';
+  }
+
+  function extractErrorMessage(xhr, parsed) {
+    if (parsed) {
+      if (parsed.error && typeof parsed.error === 'object') {
+        if (parsed.error.message) {
+          return (parsed.error.code ? (parsed.error.code + ': ') : '') + String(parsed.error.message);
+        }
+        if (parsed.error.code) {
+          return String(parsed.error.code);
+        }
+      }
+      if (typeof parsed.error === 'string' && parsed.error) {
+        return parsed.error;
+      }
+      if (parsed.message) {
+        return String(parsed.message);
+      }
+    }
+    var statusText = xhr.statusText ? (' ' + xhr.statusText) : '';
+    return 'HTTP ' + xhr.status + statusText;
+  }
+
+  function apiRequest(method, path, bodyObj, cb, quiet) {
+    var xhr = new XMLHttpRequest();
+    try {
+      xhr.open(method, API_BASE + path, true);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader('Accept', 'application/json');
+      if (bodyObj !== null && typeof bodyObj !== 'undefined') {
+        xhr.setRequestHeader('Content-Type', 'application/json');
+      }
+    } catch (openErr) {
+      cb({ ok: false, status: 0, code: 'XHR_OPEN_ERROR', message: String(openErr) });
+      return;
+    }
+
     xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) { return; }
+      if (xhr.readyState !== 4) return;
+      var raw = xhr.responseText || '';
+      var parsed = safeParseJson(raw);
+
       if (xhr.status >= 200 && xhr.status < 300) {
-        var parsed = {};
-        try {
-          parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {};
-        } catch (parseErr) {
-          if (onErr) { onErr('Invalid JSON from ' + url); }
-          return;
-        }
-        if (onOk) { onOk(parsed); }
-      } else {
-        var em = 'HTTP ' + xhr.status;
-        var ecode = '';
-        try { var ej = JSON.parse(xhr.responseText); if (ej && ej.error) { em = ej.error.message || em; ecode = ej.error.code || ''; } } catch (e3) {}
-        if (ecode === 'auth_required' && state.unlocked) { lockApp(); showToast('Session ended. Enter the PIN again.'); return; }
-        if (onErr) { onErr(em); }
+        cb({ ok: true, status: xhr.status, data: parsed, raw: raw });
+        return;
       }
-    };
-    xhr.send(payload ? JSON.stringify(payload) : null);
-  } catch (e) {
-    if (onErr) { onErr('Network error calling ' + url); }
-  }
-}
 
-function toggleApiMode() {
-  state.apiMode = (state.apiMode === 'MOCK') ? 'LIVE' : 'MOCK';
-  renderHeader();
-  if (state.apiMode === 'LIVE') {
-    showToast('LIVE mode ON (' + API_BASE + '). Server auth required before real data.');
-  } else {
-    showToast('MOCK mode ON (offline sample data).');
-  }
-}
+      var code = extractErrorCode(parsed, raw);
+      var msg = extractErrorMessage(xhr, parsed);
 
-function renderHeader() {
-  byId('statusMeta').innerHTML = 'MODE: ' + state.apiMode + ' | API: ' + API_BASE + ' | SYNC: MANUAL | LAST: ' + escapeHtml(state.lastSync);
-  var modeBtn = byId('modeToggleBtn');
-  if (modeBtn) {
-    modeBtn.innerHTML = 'MODE: ' + state.apiMode;
-    modeBtn.className = (state.apiMode === 'LIVE') ? 'active-tab' : '';
-  }
-  var filterBtn = byId('alertFilterBtn');
-  if (state.urgentOnly) {
-    filterBtn.innerHTML = 'ALERTS: URGENT';
-    filterBtn.className = 'active-tab';
-  } else {
-    filterBtn.innerHTML = 'ALERTS: ALL';
-    filterBtn.className = '';
-  }
-  var navIds = ['home', 'gemini', 'hermes', 'email', 'imsg', 'extras'];
-  for (var i = 0; i < navIds.length; i++) {
-    var el = byId('nav-' + navIds[i]);
-    if (el) {
-      el.className = (state.currentView === navIds[i]) ? 'active-tab' : '';
-    }
-  }
-}
+      if (xhr.status === 403 && code === 'OWNER_REQUIRED' && !quiet) {
+        state.pendingRetry = function () {
+          apiRequest(method, path, bodyObj, cb);
+        };
+        showOwnerModal(msg || 'OWNER_REQUIRED: Enter owner password to continue.');
+      }
 
-function switchView(name) {
-  state.currentView = name;
-  var views = ['home', 'gemini', 'hermes', 'email', 'imsg', 'extras'];
-  for (var i = 0; i < views.length; i++) {
-    var el = byId('view-' + views[i]);
-    if (el) {
-      el.className = (views[i] === name) ? '' : 'hidden';
-    }
-  }
-  if (name === 'email') {
-    state.selectedEmailId = null;
-    byId('emailListPane').className = '';
-    byId('emailReaderPane').className = 'hidden';
-  }
-  if (name === 'extras') {
-    switchExtras(state.extrasTab);
-  }
-  renderHeader();
-  renderCurrentView();
-}
+      if (xhr.status === 401 && path !== '/login') {
+        showGate('Session expired or sign-in required. ' + msg);
+      }
 
-function renderCurrentView() {
-  if (state.currentView === 'home') { renderHome(); }
-  else if (state.currentView === 'gemini') { renderGemini(); }
-  else if (state.currentView === 'hermes') { renderHermes(); }
-  else if (state.currentView === 'email') { renderEmail(); }
-  else if (state.currentView === 'imsg') { renderImsg(); }
-  else if (state.currentView === 'extras') { renderExtras(); }
-}
-
-function getFilteredEmails() {
-  var list = [];
-  for (var i = 0; i < state.emails.length; i++) {
-    if (!state.urgentOnly || state.emails[i].urgent) {
-      list.push(state.emails[i]);
-    }
-  }
-  return list;
-}
-
-function getFilteredHermes() {
-  var list = [];
-  for (var i = 0; i < state.hermesQueue.length; i++) {
-    if (!state.urgentOnly || state.hermesQueue[i].priority === 'urgent') {
-      list.push(state.hermesQueue[i]);
-    }
-  }
-  return list;
-}
-
-function getFilteredAgenda() {
-  var list = [];
-  for (var i = 0; i < state.agenda.length; i++) {
-    if (!state.urgentOnly || state.agenda[i].urgent) {
-      list.push(state.agenda[i]);
-    }
-  }
-  return list;
-}
-
-function clampPage(page, totalItems) {
-  var totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  if (page < 0) { page = 0; }
-  if (page >= totalPages) { page = totalPages - 1; }
-  return { page: page, totalPages: totalPages };
-}
-
-/* ---------- HOME ---------- */
-function renderHome() {
-  var unreadEmail = 0;
-  var urgentCount = 0;
-  for (var i = 0; i < state.emails.length; i++) {
-    if (state.emails[i].unread) { unreadEmail++; }
-    if (state.emails[i].unread && state.emails[i].urgent) { urgentCount++; }
-  }
-  var queuedHermes = 0;
-  for (var j = 0; j < state.hermesQueue.length; j++) {
-    if (state.hermesQueue[j].status === 'QUEUED') { queuedHermes++; }
-    if (state.hermesQueue[j].status === 'QUEUED' && state.hermesQueue[j].priority === 'urgent') { urgentCount++; }
-  }
-  var openTasks = 0;
-  for (var k = 0; k < state.notes.length; k++) {
-    if (state.notes[k].type === 'TASK' && !state.notes[k].done) { openTasks++; }
-  }
-
-  byId('btnUnreadEmail').innerHTML = '' + unreadEmail;
-  byId('btnHermesCount').innerHTML = '' + queuedHermes;
-
-  byId('homeCounts').innerHTML =
-    '<div class="stat-cell"><span class="stat-num">' + unreadEmail + '</span><span class="stat-lbl">Unread</span></div>' +
-    '<div class="stat-cell"><span class="stat-num">' + urgentCount + '</span><span class="stat-lbl">Urgent</span></div>' +
-    '<div class="stat-cell"><span class="stat-num">' + queuedHermes + '</span><span class="stat-lbl">Hermes</span></div>' +
-    '<div class="stat-cell"><span class="stat-num">' + openTasks + '</span><span class="stat-lbl">Tasks</span></div>';
-}
-
-function sendQuickReply(text) {
-  var target = byId('quickTarget').value;
-  var now = getClockText();
-  if (target === 'notes') {
-    state.notes.unshift({ id: 'nt-' + Date.now(), type: 'NOTE', text: 'Quick reply: ' + text, done: false, time: now });
-    showToast('Saved "' + text + '" to Quick Notes.');
-  } else if (target === 'imsg') {
-    state.imsgLog.unshift({ id: 'im-' + Date.now(), to: 'Quick Target', body: text, channel: 'SMS DRAFT', time: now });
-    showToast('Queued "' + text + '" in iMSG/SMS Relay log.');
-  } else {
-    state.emails[0].replies.push({ time: now, text: text });
-    showToast('Drafted "' + text + '" on latest email thread.');
-  }
-  saveStateSafe();
-  renderHome();
-}
-
-/* ---------- GEMINI AGENT ---------- */
-function runGeminiQuick(kind) {
-  var prompt = '';
-  var reply = '';
-  if (kind === 'brief') {
-    prompt = 'Daily Brief';
-    var unread = 0;
-    for (var i = 0; i < state.emails.length; i++) { if (state.emails[i].unread) { unread++; } }
-    reply = 'DAILY BRIEF (Prototype)\n' +
-      '- Unread emails: ' + unread + '\n' +
-      '- Today\'s events: ' + state.agenda.length + ' (' + (state.agenda[0] ? state.agenda[0].time + ' ' + state.agenda[0].title : 'None') + ')\n' +
-      '- Hermes queued: ' + countHermesStatus('QUEUED') + ' (runs when Chris Mac wakes)\n' +
-      '- Note: Connect POST /api/kindle/gemini for live workspace data.';
-  } else if (kind === 'draft') {
-    prompt = 'Draft Reply';
-    reply = 'DRAFT REPLY (Plain Text)\n' +
-      'Hi — got your note on my Kindle hub. I am reviewing it now and will follow up shortly once I am back at my desk.';
-  } else {
-    prompt = 'Summarize Inbox';
-    var lines = ['INBOX SUMMARY (Prototype)'];
-    for (var j = 0; j < Math.min(3, state.emails.length); j++) {
-      var em = state.emails[j];
-      lines.push((j + 1) + '. ' + (em.urgent ? '[URGENT] ' : '') + em.subject + ' (' + em.time + ')');
-    }
-    reply = lines.join('\n');
-  }
-  state.geminiHistory.unshift({ prompt: prompt, time: getClockText(), text: reply });
-  state.pages.gemini = 0;
-  renderGemini();
-  showToast('Gemini quick action complete: ' + prompt);
-}
-
-function sendGeminiPrompt() {
-  var txt = byId('geminiPrompt').value || '';
-  txt = txt.replace(/^\s+|\s+$/g, '');
-  if (!txt) {
-    showToast('Enter a prompt first or tap a quick action.');
-    return;
-  }
-  if (state.apiMode === 'LIVE') {
-    apiRequest('POST', '/gemini', { prompt: txt, action: 'prompt' }, function (res) {
-      state.geminiHistory.unshift({
-        prompt: res.prompt || txt,
-        time: res.time || getClockText(),
-        text: res.reply || '(empty reply)'
+      cb({
+        ok: false,
+        status: xhr.status,
+        code: code,
+        message: msg,
+        data: parsed,
+        raw: raw
       });
-      state.pages.gemini = 0;
-      byId('geminiPrompt').value = '';
-      renderGemini();
-      showToast('LIVE Gemini reply received.');
-    }, function (errMsg) {
-      showToast('LIVE Gemini error: ' + errMsg);
-    });
-    return;
+    };
+
+    try {
+      if (bodyObj !== null && typeof bodyObj !== 'undefined') {
+        xhr.send(JSON.stringify(bodyObj));
+      } else {
+        xhr.send(null);
+      }
+    } catch (sendErr) {
+      cb({ ok: false, status: 0, code: 'NETWORK_ERROR', message: String(sendErr) });
+    }
   }
-  var reply = 'PROTOTYPE RESPONSE (MOCK)\n' +
-    'Received prompt: "' + txt + '"\n\n' +
-    'Switch to LIVE mode once backend is wired at:\n' +
-    'POST ' + API_BASE + '/gemini\n' +
-    'Target: Cloud Run gemini-orchestrator / portal (alert-maker-509913-m7).';
-  state.geminiHistory.unshift({ prompt: txt, time: getClockText(), text: reply });
-  state.pages.gemini = 0;
-  byId('geminiPrompt').value = '';
-  renderGemini();
-  showToast('Response logged (MOCK mode).');
-}
 
-function clearGeminiPrompt() {
-  byId('geminiPrompt').value = '';
-}
+  function showGate(msg) {
+    show('app-view', false);
+    show('gate-view', true);
+    if (msg) setGateErr(msg);
+  }
 
-function geminiPageMove(delta) {
-  var next = state.pages.gemini + delta;
-  if (next >= 0 && next < state.geminiHistory.length) {
-    state.pages.gemini = next;
+  function showApp() {
+    show('gate-view', false);
+    show('app-view', true);
+    updateStatusLine();
+  }
+
+  window.setGateTab = function (which) {
+    setActive('gate-tab-pin', which === 'pin');
+    setActive('gate-tab-owner', which === 'owner');
+    show('gate-pin-panel', which === 'pin');
+    show('gate-owner-panel', which === 'owner');
+    setGateErr('');
+  };
+
+  function updatePinDisplay() {
+    var masked = '';
+    var i;
+    for (i = 0; i < state.pinBuffer.length; i++) {
+      masked += '*';
+    }
+    setText('pin-display', masked || '\u00a0');
+  }
+
+  window.pinKey = function (d) {
+    if (state.pinBuffer.length < 12) {
+      state.pinBuffer += d;
+      updatePinDisplay();
+    }
+  };
+
+  window.pinClear = function () {
+    state.pinBuffer = '';
+    var inp = el('pin-input');
+    if (inp) inp.value = '';
+    updatePinDisplay();
+  };
+
+  window.submitPinLogin = function () {
+    var inp = el('pin-input');
+    var typed = inp ? String(inp.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var pinVal = typed || state.pinBuffer;
+
+    if (inp) inp.value = '';
+    state.pinBuffer = '';
+    updatePinDisplay();
+
+    if (state.mode === 'mock') {
+      enterMockMode();
+      return;
+    }
+
+    if (!pinVal) {
+      setGateErr('Enter your PIN first.');
+      return;
+    }
+
+    setGateErr('Signing in...');
+    apiRequest('POST', '/login', { pin: pinVal }, function (res) {
+      if (!res.ok) {
+        setGateErr(res.message);
+        return;
+      }
+      state.authLevel = (res.data && res.data.level) ? String(res.data.level) : 'pin';
+      setGateErr('');
+      showApp();
+      refreshAll();
+    });
+  };
+
+  window.submitOwnerLogin = function () {
+    var inp = el('owner-input');
+    var pwVal = inp ? String(inp.value || '') : '';
+    if (inp) inp.value = '';
+
+    if (state.mode === 'mock') {
+      enterMockMode();
+      return;
+    }
+
+    if (!pwVal) {
+      setGateErr('Enter the owner password.');
+      return;
+    }
+
+    setGateErr('Verifying owner password...');
+    apiRequest('POST', '/login', { password: pwVal }, function (res) {
+      pwVal = '';
+      if (!res.ok) {
+        setGateErr(res.message);
+        return;
+      }
+      state.authLevel = 'owner';
+      setGateErr('');
+      showApp();
+      refreshAll();
+    });
+  };
+
+  function showOwnerModal(msg) {
+    setText('owner-modal-msg', msg || 'This action requires owner password authentication.');
+    setText('owner-modal-err', '');
+    show('owner-modal-err', false);
+    var inp = el('owner-modal-pw');
+    if (inp) inp.value = '';
+    show('owner-modal', true);
+  }
+
+  window.hideOwnerModal = function () {
+    var inp = el('owner-modal-pw');
+    if (inp) inp.value = '';
+    show('owner-modal', false);
+    state.pendingRetry = null;
+  };
+
+  window.submitOwnerModal = function () {
+    var inp = el('owner-modal-pw');
+    var pwVal = inp ? String(inp.value || '') : '';
+    if (inp) inp.value = '';
+
+    if (!pwVal) {
+      setText('owner-modal-err', 'Enter owner password.');
+      show('owner-modal-err', true);
+      return;
+    }
+
+    setText('owner-modal-err', 'Signing in...');
+    show('owner-modal-err', true);
+    apiRequest('POST', '/login', { password: pwVal }, function (res) {
+      pwVal = '';
+      if (!res.ok) {
+        setText('owner-modal-err', res.message);
+        show('owner-modal-err', true);
+        return;
+      }
+      state.authLevel = 'owner';
+      setText('stat-auth', 'OWNER');
+      show('owner-modal', false);
+      setBannerErr('');
+      setBannerMsg('Owner authentication succeeded.');
+      var retry = state.pendingRetry;
+      state.pendingRetry = null;
+      refreshAll();
+      if (retry) retry();
+    });
+  };
+
+  window.enterMockMode = function () {
+    state.mode = 'mock';
+    state.authLevel = 'mock';
+    setGateErr('');
+    showApp();
+    loadMockData();
+  };
+
+  window.lockApp = function () {
+    state.authLevel = 'none';
+    state.pendingRetry = null;
+    hideOwnerModal();
+    if (state.mode === 'live') {
+      apiRequest('POST', '/logout', {}, function () {});
+    }
+    showGate('Locked.');
+  };
+
+  window.toggleDark = function () {
+    state.dark = !state.dark;
+    document.body.className = state.dark ? 'dark' : '';
+    updateStatusLine();
+  };
+
+  window.toggleAlerts = function () {
+    state.alertsOnly = !state.alertsOnly;
+    updateStatusLine();
+    renderAllLists();
+  };
+
+  window.toggleMode = function () {
+    state.mode = (state.mode === 'live') ? 'mock' : 'live';
+    updateStatusLine();
+    setBannerErr('');
+    setBannerMsg('');
+    var appVisible = (el('app-view').className || '').indexOf('hidden') === -1;
+    if (appVisible) {
+      if (state.mode === 'mock') {
+        loadMockData();
+      } else {
+        clearLiveLists();
+        refreshAll();
+      }
+    }
+  };
+
+  window.showTab = function (name) {
+    var tabs = ['home', 'gemini', 'hermes', 'email', 'messages', 'extras'];
+    var i;
+    state.tab = name;
+    for (i = 0; i < tabs.length; i++) {
+      show('view-' + tabs[i], tabs[i] === name);
+      setActive('tab-' + tabs[i], tabs[i] === name);
+    }
+    setBannerMsg('');
+    if (name === 'messages' && state.mode === 'live' && state.authLevel !== 'owner') {
+      showOwnerModal('Google Voice texts need the owner password.');
+    }
+  };
+
+  window.showExtra = function (which) {
+    state.extra = which;
+    show('ex-agenda', which === 'agenda');
+    show('ex-notes', which === 'notes');
+    setActive('ex-tab-agenda', which === 'agenda');
+    setActive('ex-tab-notes', which === 'notes');
+  };
+
+  function clearLiveLists() {
+    state.hermes = [];
+    state.email = [];
+    state.messages = [];
+    state.agenda = [];
+    state.notes = [];
+    state.errors = { hermes: '', email: '', messages: '', agenda: '', notes: '' };
+    state.pages = { hermes: 0, email: 0, messages: 0, agenda: 0, notes: 0 };
+  }
+
+  function loadMockData() {
+    state.statusData = MOCK_DATA.status;
+    state.hermes = MOCK_DATA.hermes.slice(0);
+    state.email = MOCK_DATA.email.slice(0);
+    state.messages = MOCK_DATA.messages.slice(0);
+    state.agenda = MOCK_DATA.agenda.slice(0);
+    state.notes = MOCK_DATA.notes.slice(0);
+    state.errors = { hermes: '', email: '', messages: '', agenda: '', notes: '' };
+    state.pages = { hermes: 0, email: 0, messages: 0, agenda: 0, notes: 0 };
+    renderStatus();
+    renderAllLists();
+  }
+
+  function extractArray(data, keys) {
+    if (!data) return [];
+    if (Object.prototype.toString.call(data) === '[object Array]') return data;
+    var i;
+    for (i = 0; i < keys.length; i++) {
+      var val = data[keys[i]];
+      if (Object.prototype.toString.call(val) === '[object Array]') {
+        return val;
+      }
+    }
+    return [];
+  }
+
+  function fetchStatus() {
+    apiRequest('GET', '/status', null, function (res) {
+      if (!res.ok) {
+        setText('stat-cloud', 'ERR');
+        setText('status-detail', 'Status error: ' + res.message);
+        return;
+      }
+      state.statusData = res.data || {};
+      if (state.statusData.role || state.statusData.authLevel || state.statusData.auth) {
+        state.authLevel = String(state.statusData.role || state.statusData.authLevel || state.statusData.auth);
+      }
+      renderStatus();
+    });
+  }
+
+  function fetchList(name, path, arrayKeys) {
+    apiRequest('GET', path, null, function (res) {
+      if (!res.ok) {
+        state[name] = [];
+        state.errors[name] = res.message;
+        renderList(name);
+        updateCounts();
+        return;
+      }
+      state.errors[name] = '';
+      state[name] = extractArray(res.data, arrayKeys);
+      renderList(name);
+      updateCounts();
+    }, true);
+  }
+
+  window.refreshAll = function () {
+    setBannerErr('');
+    setBannerMsg('');
+    updateStatusLine();
+    if (state.mode === 'mock') {
+      loadMockData();
+      return;
+    }
+    fetchStatus();
+    fetchList('hermes', '/hermes', ['tasks', 'items', 'queue', 'data']);
+    fetchList('email', '/email', ['messages', 'emails', 'items', 'data']);
+    fetchList('messages', '/messages', ['messages', 'items', 'log', 'data']);
+    fetchList('agenda', '/agenda', ['events', 'items', 'agenda', 'data']);
+    fetchList('notes', '/notes', ['notes', 'items', 'data']);
+  };
+
+  function renderStatus() {
+    var d = state.statusData || {};
+    var cloudVal = d.cloud || (d.ok ? 'ONLINE' : (d.status || 'LIVE'));
+    var macVal = d.mac || d.macStatus || (d.worker_online ? 'ONLINE' : (d.worker_online === false ? 'OFFLINE' : 'UNKNOWN'));
+    var authVal = String(state.authLevel || d.role || d.auth || 'NONE').toUpperCase();
+    setText('stat-cloud', String(cloudVal).toUpperCase());
+    setText('stat-mac', String(macVal).toUpperCase());
+    setText('stat-auth', authVal);
+
+    var detail = '';
+    if (typeof d.detail === 'string' && d.detail) {
+      detail = d.detail;
+    } else if (typeof d.summary === 'string' && d.summary) {
+      detail = d.summary;
+    } else {
+      detail = 'Updated ' + (d.updatedAt || nowClock()) + '. Hermes tasks are saved in the cloud; nothing sends them to the Mac yet.';
+    }
+    setText('status-detail', detail);
+  }
+
+  function filterItems(arr) {
+    if (!state.alertsOnly) return arr;
+    var out = [];
+    var i;
+    for (i = 0; i < arr.length; i++) {
+      var it = arr[i] || {};
+      var p = String(it.priority || it.level || '').toLowerCase();
+      var s = String(it.status || '').toLowerCase();
+      if (p === 'urgent' || p === 'high' || it.urgent === true || s === 'urgent') {
+        out.push(it);
+      }
+    }
+    return out;
+  }
+
+  function updateCounts() {
+    setText('cnt-hermes', String(state.hermes.length));
+    setText('cnt-email', String(state.email.length));
+    setText('cnt-messages', String(state.messages.length));
+  }
+
+  function setSectionError(name, msg) {
+    var errEl = el(name + '-err');
+    if (!errEl) return;
+    if (msg) {
+      setText(name + '-err', msg);
+      show(name + '-err', true);
+    } else {
+      setText(name + '-err', '');
+      show(name + '-err', false);
+    }
+  }
+
+  function buildItemCard(title, meta, body) {
+    var div = document.createElement('div');
+    div.className = 'item';
+    if (title) {
+      var t = document.createElement('p');
+      t.className = 'item-title';
+      t.appendChild(document.createTextNode(title));
+      div.appendChild(t);
+    }
+    if (meta) {
+      var m = document.createElement('p');
+      m.className = 'item-meta';
+      m.appendChild(document.createTextNode(meta));
+      div.appendChild(m);
+    }
+    if (body) {
+      var b = document.createElement('p');
+      b.className = 'item-body';
+      b.appendChild(document.createTextNode(body));
+      div.appendChild(b);
+    }
+    return div;
+  }
+
+  function setReplyTarget(id, who) {
+    state.replyId = id;
+    el('msg-to').value = who;
+    el('quick-to').value = who;
+  }
+
+  function replyButton(id, who) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.appendChild(document.createTextNode('REPLY'));
+    btn.onclick = function () {
+      setReplyTarget(id, who);
+      setBannerErr('');
+      setBannerMsg('Replying to ' + who + '.');
+      window.scrollTo(0, 0);
+    };
+    return btn;
+  }
+
+  function renderList(name) {
+    var container = el(name + '-list');
+    if (!container) return;
+    clearEl(container);
+
+    var errMsg = state.errors[name] || '';
+    if (errMsg && state.mode === 'live') {
+      setSectionError(name, errMsg);
+      setText(name + '-pager', 'Page 0/0');
+      return;
+    }
+    setSectionError(name, '');
+
+    var filtered = filterItems(state[name] || []);
+    var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (state.pages[name] >= totalPages) state.pages[name] = totalPages - 1;
+    if (state.pages[name] < 0) state.pages[name] = 0;
+
+    if (filtered.length === 0) {
+      container.appendChild(buildItemCard('No items', state.mode === 'live' ? 'LIVE' : 'MOCK', 'Nothing to display.'));
+      setText(name + '-pager', 'Page 1/1');
+      return;
+    }
+
+    var start = state.pages[name] * PAGE_SIZE;
+    var end = Math.min(filtered.length, start + PAGE_SIZE);
+    var i;
+    for (i = start; i < end; i++) {
+      var it = filtered[i] || {};
+      var title = '';
+      var meta = '';
+      var body = '';
+
+      if (name === 'hermes') {
+        title = it.title || it.task || it.goal || it.id || 'Task';
+        meta = (it.status || it.state || 'QUEUED') + (it.priority ? (' | ' + it.priority) : '') + (it.profile ? (' | ' + it.profile) : '') + (it.time ? (' | ' + it.time) : '');
+        body = it.detail || it.result || it.summary || '';
+      } else if (name === 'email') {
+        title = it.subject || '(No subject)';
+        meta = (it.from || 'Unknown sender') + (it.date ? (' | ' + it.date) : '');
+        body = it.snippet || it.body || '';
+      } else if (name === 'messages') {
+        title = it.to || it.from || it.contact || 'Message';
+        meta = (it.direction || it.channel || 'GV') + (it.time || it.timestamp || it.date ? (' | ' + (it.time || it.timestamp || it.date)) : '');
+        body = it.text || it.body || it.message || '';
+      } else if (name === 'agenda') {
+        title = it.title || it.summary || 'Event';
+        meta = it.time || it.start || '';
+        body = it.detail || it.location || '';
+      } else if (name === 'notes') {
+        title = (it.kind || 'NOTE').toUpperCase();
+        meta = it.date || it.updated || '';
+        body = it.text || it.body || it.content || '';
+      }
+
+      var card = buildItemCard(title, meta, body);
+      if (name === 'messages' && it.can_reply && it.id) {
+        card.appendChild(replyButton(String(it.id), title));
+      }
+      container.appendChild(card);
+    }
+
+    setText(name + '-pager', 'Page ' + (state.pages[name] + 1) + '/' + totalPages);
+  }
+
+  function renderAllLists() {
+    renderList('hermes');
+    renderList('email');
+    renderList('messages');
+    renderList('agenda');
+    renderList('notes');
+    updateCounts();
+  }
+
+  window.changePage = function (name, delta) {
+    var filtered = filterItems(state[name] || []);
+    var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    var next = state.pages[name] + delta;
+    if (next < 0) next = 0;
+    if (next >= totalPages) next = totalPages - 1;
+    state.pages[name] = next;
+    renderList(name);
+  };
+
+  function pushGeminiResp(text) {
+    state.geminiHistory.unshift(text);
+    if (state.geminiHistory.length > 20) {
+      state.geminiHistory.pop();
+    }
+    state.geminiIdx = 0;
     renderGemini();
   }
-}
 
-function renderGemini() {
-  var total = state.geminiHistory.length;
-  var idx = state.pages.gemini;
-  if (idx >= total) { idx = total - 1; }
-  if (idx < 0) { idx = 0; }
-  state.pages.gemini = idx;
-  var item = state.geminiHistory[idx];
-  byId('geminiPageLabel').innerHTML = (idx + 1) + ' / ' + total;
-  byId('geminiHistoryCount').innerHTML = (idx + 1) + '/' + total;
-  byId('geminiOutput').innerHTML =
-    '<div class="item-meta">PROMPT: ' + escapeHtml(item.prompt) + ' &bull; ' + escapeHtml(item.time) + '</div>' +
-    '<pre class="pre-plain">' + escapeHtml(item.text) + '</pre>';
-  byId('geminiPrevBtn').disabled = (idx <= 0);
-  byId('geminiNextBtn').disabled = (idx >= total - 1);
-}
-
-/* ---------- HERMES HUB ---------- */
-function countHermesStatus(status) {
-  var c = 0;
-  for (var i = 0; i < state.hermesQueue.length; i++) {
-    if (state.hermesQueue[i].status === status) { c++; }
+  function renderGemini() {
+    var total = state.geminiHistory.length;
+    var idx = state.geminiIdx;
+    setText('gemini-resp-hdr', 'Response (' + (idx + 1) + ' / ' + total + ')');
+    setText('gemini-pager', (idx + 1) + ' / ' + total);
+    setText('gemini-resp', state.geminiHistory[idx] || '');
   }
-  return c;
-}
 
-function queueHermesTask() {
-  var title = byId('hermesTaskInput').value || '';
-  title = title.replace(/^\s+|\s+$/g, '');
-  if (!title) {
-    showToast('Enter a task description to queue.');
-    return;
+  window.geminiPage = function (delta) {
+    var next = state.geminiIdx + delta;
+    if (next < 0) next = 0;
+    if (next >= state.geminiHistory.length) next = state.geminiHistory.length - 1;
+    state.geminiIdx = next;
+    renderGemini();
+  };
+
+  window.clearGeminiPrompt = function () {
+    var p = el('gemini-prompt');
+    if (p) p.value = '';
+  };
+
+  window.runGeminiQuick = function (actionName, defaultPrompt) {
+    var p = el('gemini-prompt');
+    var promptText = (p && p.value) ? String(p.value).replace(/^\s+|\s+$/g, '') : '';
+    if (!promptText) promptText = defaultPrompt;
+    sendGemini(promptText, actionName);
+  };
+
+  window.sendGeminiPrompt = function () {
+    var p = el('gemini-prompt');
+    var promptText = p ? String(p.value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!promptText) {
+      setBannerErr('Enter a prompt for Gemini.');
+      return;
+    }
+    sendGemini(promptText, 'prompt');
+  };
+
+  function sendGemini(promptText, actionName) {
+    setBannerErr('');
+    if (state.mode === 'mock') {
+      pushGeminiResp('[MOCK ' + actionName.toUpperCase() + ']\nPrompt: ' + promptText + '\n\nSwitch to LIVE mode at workers.dev for real Gemini responses.');
+      return;
+    }
+    if (busy) { setBannerErr('Still working on the last request.'); return; }
+    pushGeminiResp('Asking Gemini. This can take over a minute...');
+    if (busy) return;
+    busy = true;
+    var isBrief = actionName === 'daily_brief';
+    apiRequest(isBrief ? 'GET' : 'POST', '/gemini', isBrief ? null : { prompt: promptText, action: actionName }, function (res) {
+      busy = false;
+      if (!res.ok) {
+        setBannerErr(res.message);
+        pushGeminiResp('ERROR: ' + res.message);
+        return;
+      }
+      var d = res.data || {};
+      var reply = d.reply || d.response || d.text || d.output || d.answer || '';
+      if (!reply) {
+        try { reply = JSON.stringify(d, null, 2); } catch (e) { reply = 'OK'; }
+      }
+      pushGeminiResp(String(reply));
+    });
   }
-  var profile = byId('hermesProfile').value;
-  var priority = byId('hermesPriority').value;
-  if (state.apiMode === 'LIVE') {
-    apiRequest('POST', '/hermes', { title: title, profile: profile, priority: priority }, function (res) {
-      var item = res.item || { id: 'hq-' + Date.now(), title: title, profile: profile, priority: priority, status: 'QUEUED', time: getClockText() };
-      state.hermesQueue.unshift(item);
-      byId('hermesTaskInput').value = '';
+
+  window.submitHermesTask = function () {
+    var tEl = el('hermes-task');
+    var taskText = tEl ? String(tEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var prof = el('hermes-profile') ? el('hermes-profile').value : 'default';
+    var prio = el('hermes-priority') ? el('hermes-priority').value : 'normal';
+    if (!taskText) {
+      setBannerErr('Enter a task description for Hermes.');
+      return;
+    }
+    setBannerErr('');
+    if (state.mode === 'mock') {
+      state.hermes.unshift({ id: 'mock-' + (state.hermes.length + 1), title: taskText, status: 'QUEUED (MOCK)', priority: prio, profile: prof });
+      if (tEl) tEl.value = '';
       state.pages.hermes = 0;
-      saveStateSafe();
-      renderHermes();
-      showToast('LIVE task queued on Hermes backend.');
-    }, function (errMsg) {
-      showToast('LIVE Hermes error: ' + errMsg);
+      renderList('hermes');
+      updateCounts();
+      setBannerMsg('Added sample task in MOCK mode.');
+      return;
+    }
+    if (busy) return;
+    busy = true;
+    apiRequest('POST', '/hermes', { title: taskText, profile: prof, priority: prio }, function (res) {
+      busy = false;
+      if (!res.ok) {
+        setBannerErr(res.message);
+        return;
+      }
+      if (tEl) tEl.value = '';
+      setBannerMsg('Task saved in the cloud queue. Nothing sends it to the Mac yet.');
+      fetchList('hermes', '/hermes', ['tasks', 'items', 'queue', 'data']);
     });
-    return;
-  }
-  state.hermesQueue.unshift({
-    id: 'hq-' + Date.now(),
-    title: title,
-    profile: profile,
-    priority: priority,
-    status: 'QUEUED',
-    time: getClockText()
-  });
-  byId('hermesTaskInput').value = '';
-  state.pages.hermes = 0;
-  saveStateSafe();
-  renderHermes();
-  showToast('Task queued for Chris Mac (runs when awake).');
-}
+  };
 
-function removeHermesTask(id) {
-  var next = [];
-  for (var i = 0; i < state.hermesQueue.length; i++) {
-    if (state.hermesQueue[i].id !== id) {
-      next.push(state.hermesQueue[i]);
+  window.fillMsg = function (txt) {
+    var b = el('msg-body');
+    if (b) b.value = txt;
+  };
+
+  window.sendCanned = function (txt) {
+    var toEl = el('quick-to');
+    var recipient = toEl ? String(toEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!recipient) {
+      setBannerErr('Open MESSAGES and tap REPLY on a text first.');
+      return;
     }
-  }
-  state.hermesQueue = next;
-  saveStateSafe();
-  renderHermes();
-  showToast('Task removed from prototype queue.');
-}
+    sendMessageRequest(recipient, txt, false);
+  };
 
-function hermesPageMove(delta) {
-  state.pages.hermes += delta;
-  renderHermes();
-}
-
-function renderHermes() {
-  var running = countHermesStatus('RUNNING');
-  var queued = countHermesStatus('QUEUED');
-  var done = countHermesStatus('DONE');
-  byId('hermesStats').innerHTML =
-    '<div class="stat-cell"><span class="stat-num">' + running + '</span><span class="stat-lbl">Running</span></div>' +
-    '<div class="stat-cell"><span class="stat-num">' + queued + '</span><span class="stat-lbl">Queued</span></div>' +
-    '<div class="stat-cell"><span class="stat-num">' + done + '</span><span class="stat-lbl">Done</span></div>';
-
-  var items = getFilteredHermes();
-  var p = clampPage(state.pages.hermes, items.length);
-  state.pages.hermes = p.page;
-
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  if (items.length === 0) {
-    html = '<div class="box-thin">No matching Hermes tasks.</div>';
-  } else {
-    for (var i = start; i < end; i++) {
-      var t = items[i];
-      var urgTag = (t.priority === 'urgent') ? '<span class="tag tag-inv">URGENT</span>' : '';
-      html += '<div class="box-thin">' +
-        '<div class="item-title">' + urgTag + '<span class="tag">' + escapeHtml(t.status) + '</span>' + escapeHtml(t.title) + '</div>' +
-        '<div class="item-meta">PROFILE: ' + escapeHtml(t.profile) + ' &bull; ' + escapeHtml(t.time) + '</div>' +
-        (t.status === 'QUEUED' ? '<button type="button" style="min-height:40px; padding:4px 10px; font-size:13px;" onclick="removeHermesTask(\'' + t.id + '\')">CANCEL</button>' : '') +
-        '</div>';
+  window.submitMessage = function () {
+    var toEl = el('msg-to');
+    var bEl = el('msg-body');
+    var recipient = toEl ? String(toEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    var body = bEl ? String(bEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!recipient || !body) {
+      setBannerErr('Tap REPLY on a text below, then type your reply.');
+      return;
     }
-  }
-  byId('hermesList').innerHTML = html;
-  byId('hermesPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('hermesPrevBtn').disabled = (p.page <= 0);
-  byId('hermesNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
+    sendMessageRequest(recipient, body, true);
+  };
 
-/* ---------- EMAIL (GMAIL) ---------- */
-function emailPageMove(delta) {
-  state.pages.email += delta;
-  renderEmail();
-}
-
-function findEmail(id) {
-  for (var i = 0; i < state.emails.length; i++) {
-    if (state.emails[i].id === id) { return state.emails[i]; }
-  }
-  return null;
-}
-
-function openEmailReader(id) {
-  var em = findEmail(id);
-  if (!em) { return; }
-  state.selectedEmailId = id;
-  em.unread = false;
-  saveStateSafe();
-  renderEmailReader(em);
-  byId('emailListPane').className = 'hidden';
-  byId('emailReaderPane').className = '';
-}
-
-function closeEmailReader() {
-  state.selectedEmailId = null;
-  byId('emailListPane').className = '';
-  byId('emailReaderPane').className = 'hidden';
-  renderEmail();
-}
-
-function renderEmailReader(em) {
-  byId('emailToggleReadBtn').innerHTML = em.unread ? 'MARK READ' : 'MARK UNREAD';
-  byId('emailToggleUrgentBtn').innerHTML = em.urgent ? 'UNFLAG' : 'URGENT';
-  var repliesHtml = '';
-  if (em.replies && em.replies.length > 0) {
-    repliesHtml += '<div style="border-top:2px solid #000; margin-top:10px; padding-top:8px;"><strong>Sent / Drafted Replies:</strong>';
-    for (var i = 0; i < em.replies.length; i++) {
-      repliesHtml += '<div class="box-thin" style="margin-top:6px;">' +
-        '<div class="item-meta">YOU &bull; ' + escapeHtml(em.replies[i].time) + ' (DEMO)</div>' +
-        '<div>' + escapeHtml(em.replies[i].text) + '</div></div>';
+  function sendMessageRequest(recipient, body, clearForm) {
+    setBannerErr('');
+    if (state.mode === 'mock') {
+      state.messages.unshift({ id: 'ms-' + (state.messages.length + 1), to: recipient, direction: 'OUT (MOCK)', priority: 'normal', text: body });
+      if (clearForm && el('msg-body')) el('msg-body').value = '';
+      state.pages.messages = 0;
+      renderList('messages');
+      updateCounts();
+      setBannerMsg('Draft logged in MOCK mode.');
+      return;
     }
-    repliesHtml += '</div>';
-  }
-  byId('emailReaderBody').innerHTML =
-    '<div class="item-title">' + (em.urgent ? '<span class="tag tag-inv">URGENT</span>' : '') + escapeHtml(em.subject) + '</div>' +
-    '<div class="item-meta">FROM: ' + escapeHtml(em.from) + '</div>' +
-    '<div class="item-meta">TIME: ' + escapeHtml(em.time) + '</div>' +
-    '<div style="border-top:1px solid #000; margin-top:8px; padding-top:8px;">' +
-    '<pre class="pre-plain">' + escapeHtml(em.body) + '</pre></div>' + repliesHtml;
-}
-
-function toggleEmailRead() {
-  var em = findEmail(state.selectedEmailId);
-  if (!em) { return; }
-  em.unread = !em.unread;
-  saveStateSafe();
-  renderEmailReader(em);
-}
-
-function toggleEmailUrgent() {
-  var em = findEmail(state.selectedEmailId);
-  if (!em) { return; }
-  em.urgent = !em.urgent;
-  saveStateSafe();
-  renderEmailReader(em);
-}
-
-function fillEmailReply(txt) {
-  byId('emailReplyText').value = txt;
-}
-
-function sendEmailReply() {
-  var em = findEmail(state.selectedEmailId);
-  if (!em) { return; }
-  var txt = byId('emailReplyText').value || '';
-  txt = txt.replace(/^\s+|\s+$/g, '');
-  if (!txt) {
-    showToast('Enter reply text or tap a canned response.');
-    return;
-  }
-  if (state.apiMode === 'LIVE') {
-    apiRequest('POST', '/email', { threadId: em.id, text: txt }, function (res) {
-      em.replies.push({ time: res.time || getClockText(), text: res.text || txt });
-      byId('emailReplyText').value = '';
-      saveStateSafe();
-      renderEmailReader(em);
-      showToast('LIVE reply sent via ' + API_BASE + '/email.');
-    }, function (errMsg) {
-      showToast('LIVE email error: ' + errMsg);
+    if (busy) return;
+    if (!state.replyId) {
+      setBannerErr('Open MESSAGES and tap REPLY on a text first.');
+      return;
+    }
+    busy = true;
+    apiRequest('POST', '/messages', { id: state.replyId, to: recipient, body: body }, function (res) {
+      busy = false;
+      if (!res.ok) {
+        setBannerErr(res.message);
+        return;
+      }
+      if (clearForm && el('msg-body')) el('msg-body').value = '';
+      setReplyTarget('', '');
+      setBannerMsg('Reply sent by Google Voice.');
+      fetchList('messages', '/messages', ['messages', 'items', 'log', 'data']);
     });
-    return;
   }
-  em.replies.push({ time: getClockText(), text: txt });
-  byId('emailReplyText').value = '';
-  saveStateSafe();
-  renderEmailReader(em);
-  showToast('Reply saved in thread (demo outbox).');
-}
 
-function renderEmail() {
-  byId('emailFilterTag').innerHTML = state.urgentOnly ? 'URGENT ONLY' : 'ALL';
-  var items = getFilteredEmails();
-  var p = clampPage(state.pages.email, items.length);
-  state.pages.email = p.page;
-
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  if (items.length === 0) {
-    html = '<div class="box-thin">No matching emails.</div>';
-  } else {
-    for (var i = start; i < end; i++) {
-      var em = items[i];
-      var tags = '';
-      if (em.urgent) { tags += '<span class="tag tag-inv">URGENT</span>'; }
-      if (em.unread) { tags += '<span class="tag">UNREAD</span>'; }
-      html += '<button type="button" class="list-item" onclick="openEmailReader(\'' + em.id + '\')">' +
-        '<span class="item-title">' + tags + escapeHtml(em.subject) + '</span>' +
-        '<span class="item-meta">' + escapeHtml(em.from) + ' &bull; ' + escapeHtml(em.time) + '</span>' +
-        '<span class="item-snippet">' + escapeHtml(em.body.substring(0, 88)) + '...</span>' +
-        '</button>';
+  window.submitAgenda = function () {
+    var tm = el('ev-time') ? String(el('ev-time').value || '').replace(/^\s+|\s+$/g, '') : '';
+    var tt = el('ev-title') ? String(el('ev-title').value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!tt) {
+      setBannerErr('Enter an event title.');
+      return;
     }
-  }
-  byId('emailList').innerHTML = html;
-  byId('emailPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('emailPrevBtn').disabled = (p.page <= 0);
-  byId('emailNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
-
-/* ---------- iMESSAGE / SMS RELAY ---------- */
-function fillImsg(txt) {
-  byId('imsgBody').value = txt;
-}
-
-function queueImsgDraft() {
-  var to = byId('imsgTo').value || 'Unspecified Contact';
-  var body = byId('imsgBody').value || '';
-  body = body.replace(/^\s+|\s+$/g, '');
-  if (!body) {
-    showToast('Enter a message or tap a canned reply.');
-    return;
-  }
-  if (state.apiMode === 'LIVE') {
-    apiRequest('POST', '/messages', { to: to, body: body }, function (res) {
-      var item = res.item || { id: 'im-' + Date.now(), to: to, body: body, channel: 'LIVE RELAY', time: getClockText() };
-      state.imsgLog.unshift(item);
-      byId('imsgBody').value = '';
-      state.pages.imsg = 0;
-      saveStateSafe();
-      renderImsg();
-      showToast('LIVE message sent to ' + API_BASE + '/messages.');
-    }, function (errMsg) {
-      showToast('LIVE message error: ' + errMsg);
+    setBannerErr('');
+    if (state.mode === 'mock') {
+      state.agenda.unshift({ id: 'ag-' + (state.agenda.length + 1), time: tm || 'TBD', title: tt, priority: 'normal' });
+      if (el('ev-time')) el('ev-time').value = '';
+      if (el('ev-title')) el('ev-title').value = '';
+      renderList('agenda');
+      setBannerMsg('Event added in MOCK mode.');
+      return;
+    }
+    apiRequest('POST', '/agenda', { time: tm, title: tt }, function (res) {
+      if (!res.ok) {
+        setBannerErr(res.message);
+        return;
+      }
+      if (el('ev-time')) el('ev-time').value = '';
+      if (el('ev-title')) el('ev-title').value = '';
+      setBannerMsg('Event saved.');
+      fetchList('agenda', '/agenda', ['events', 'items', 'agenda', 'data']);
     });
-    return;
-  }
-  state.imsgLog.unshift({
-    id: 'im-' + Date.now(),
-    to: to,
-    body: body,
-    channel: 'RELAY WAIT (DEMO)',
-    time: getClockText()
-  });
-  byId('imsgBody').value = '';
-  state.pages.imsg = 0;
-  saveStateSafe();
-  renderImsg();
-  showToast('Draft queued in relay log (Mac relay / Twilio not wired).');
-}
+  };
 
-function imsgPageMove(delta) {
-  state.pages.imsg += delta;
-  renderImsg();
-}
-
-function renderImsg() {
-  var items = state.imsgLog;
-  var p = clampPage(state.pages.imsg, items.length);
-  state.pages.imsg = p.page;
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  if (items.length === 0) {
-    html = '<div class="box-thin">No relay drafts yet.</div>';
-  } else {
-    for (var i = start; i < end; i++) {
-      var m = items[i];
-      html += '<div class="box-thin">' +
-        '<div class="item-title"><span class="tag">' + escapeHtml(m.channel) + '</span>' + escapeHtml(m.to) + '</div>' +
-        '<div class="item-meta">' + escapeHtml(m.time) + '</div>' +
-        '<div class="item-snippet">' + escapeHtml(m.body) + '</div></div>';
+  window.submitNote = function (kind) {
+    var nEl = el('note-text');
+    var txt = nEl ? String(nEl.value || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!txt) {
+      setBannerErr('Enter note text.');
+      return;
     }
-  }
-  byId('imsgList').innerHTML = html;
-  byId('imsgPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('imsgPrevBtn').disabled = (p.page <= 0);
-  byId('imsgNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
-
-/* ---------- EXTRAS ---------- */
-function switchExtras(sub) {
-  state.extrasTab = sub;
-  var subs = ['agenda', 'notes', 'contacts', 'reader'];
-  for (var i = 0; i < subs.length; i++) {
-    byId('extras-' + subs[i]).className = (subs[i] === sub) ? '' : 'hidden';
-    byId('sub-' + subs[i]).className = (subs[i] === sub) ? 'active-tab' : '';
-  }
-  if (sub === 'reader') {
-    byId('readerListPane').className = '';
-    byId('readerArticlePane').className = 'hidden';
-  }
-  renderExtras();
-}
-
-function renderExtras() {
-  if (state.extrasTab === 'agenda') { renderAgenda(); }
-  else if (state.extrasTab === 'notes') { renderNotes(); }
-  else if (state.extrasTab === 'contacts') { renderContacts(); }
-  else if (state.extrasTab === 'reader') { renderReader(); }
-}
-
-function addAgendaEvent() {
-  var time = (byId('agendaTime').value || '').replace(/^\s+|\s+$/g, '');
-  var title = (byId('agendaTitle').value || '').replace(/^\s+|\s+$/g, '');
-  if (!time || !title) {
-    showToast('Enter both a time and event title.');
-    return;
-  }
-  if (state.apiMode === 'LIVE') {
-    apiRequest('POST', '/agenda', { time: time, title: title, note: 'Added from Kindle', urgent: false }, function (res) {
-      var item = res.item || { id: 'ag-' + Date.now(), time: time, title: title, note: 'Synced', urgent: false };
-      state.agenda.push(item);
-      byId('agendaTime').value = '';
-      byId('agendaTitle').value = '';
-      saveStateSafe();
-      renderAgenda();
-      showToast('LIVE event saved to ' + API_BASE + '/agenda.');
-    }, function (errMsg) {
-      showToast('LIVE agenda error: ' + errMsg);
+    setBannerErr('');
+    if (state.mode === 'mock') {
+      state.notes.unshift({ id: 'nt-' + (state.notes.length + 1), kind: kind, text: txt, priority: 'normal' });
+      if (nEl) nEl.value = '';
+      renderList('notes');
+      setBannerMsg('Note saved in MOCK mode.');
+      return;
+    }
+    apiRequest('POST', '/notes', { kind: kind, text: txt }, function (res) {
+      if (!res.ok) {
+        setBannerErr(res.message);
+        return;
+      }
+      if (nEl) nEl.value = '';
+      setBannerMsg('Note saved.');
+      fetchList('notes', '/notes', ['notes', 'items', 'data']);
     });
-    return;
+  };
+
+  updateStatusLine();
+  updatePinDisplay();
+  if (state.mode === 'live') {
+    apiRequest('GET', '/session', null, function (res) {
+      if (res.ok && res.data && res.data.level) {
+        state.authLevel = String(res.data.level);
+        showApp();
+        refreshAll();
+      }
+    }, true);
   }
-  state.agenda.push({ id: 'ag-' + Date.now(), time: time, title: title, note: 'Added locally', urgent: false });
-  byId('agendaTime').value = '';
-  byId('agendaTitle').value = '';
-  saveStateSafe();
-  renderAgenda();
-  showToast('Event added to today\'s agenda.');
-}
-
-function agendaPageMove(delta) { state.pages.agenda += delta; renderAgenda(); }
-
-function renderAgenda() {
-  var items = getFilteredAgenda();
-  var p = clampPage(state.pages.agenda, items.length);
-  state.pages.agenda = p.page;
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  if (items.length === 0) {
-    html = '<div class="box-thin">No matching agenda events.</div>';
-  } else {
-    for (var i = start; i < end; i++) {
-      var ev = items[i];
-      html += '<div class="box-thin">' +
-        '<div class="item-title">' + (ev.urgent ? '<span class="tag tag-inv">URGENT</span>' : '') + escapeHtml(ev.time) + ' &mdash; ' + escapeHtml(ev.title) + '</div>' +
-        '<div class="item-meta">' + escapeHtml(ev.note) + '</div></div>';
-    }
-  }
-  byId('agendaList').innerHTML = html;
-  byId('agendaPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('agendaPrevBtn').disabled = (p.page <= 0);
-  byId('agendaNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
-
-function addNoteItem() {
-  var txt = (byId('noteInput').value || '').replace(/^\s+|\s+$/g, '');
-  if (!txt) { showToast('Enter a note or task first.'); return; }
-  var noteType = byId('noteType').value;
-  if (state.apiMode === 'LIVE') {
-    apiRequest('POST', '/notes', { action: 'add', type: noteType, text: txt }, function (res) {
-      var item = res.item || { id: 'nt-' + Date.now(), type: noteType, text: txt, done: false, time: getClockText() };
-      state.notes.unshift(item);
-      byId('noteInput').value = '';
-      state.pages.notes = 0;
-      saveStateSafe();
-      renderNotes();
-      showToast('LIVE note/task saved.');
-    }, function (errMsg) {
-      showToast('LIVE notes error: ' + errMsg);
-    });
-    return;
-  }
-  state.notes.unshift({ id: 'nt-' + Date.now(), type: noteType, text: txt, done: false, time: getClockText() });
-  byId('noteInput').value = '';
-  state.pages.notes = 0;
-  saveStateSafe();
-  renderNotes();
-  showToast('Saved.');
-}
-
-function toggleNoteDone(id) {
-  for (var i = 0; i < state.notes.length; i++) {
-    if (state.notes[i].id === id) {
-      state.notes[i].done = !state.notes[i].done;
-      break;
-    }
-  }
-  saveStateSafe();
-  renderNotes();
-}
-
-function deleteNoteItem(id) {
-  var next = [];
-  for (var i = 0; i < state.notes.length; i++) {
-    if (state.notes[i].id !== id) { next.push(state.notes[i]); }
-  }
-  state.notes = next;
-  saveStateSafe();
-  renderNotes();
-}
-
-function notesPageMove(delta) { state.pages.notes += delta; renderNotes(); }
-
-function renderNotes() {
-  var items = state.notes;
-  var p = clampPage(state.pages.notes, items.length);
-  state.pages.notes = p.page;
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  if (items.length === 0) {
-    html = '<div class="box-thin">No saved notes or tasks.</div>';
-  } else {
-    for (var i = start; i < end; i++) {
-      var n = items[i];
-      var strike = n.done ? ' style="text-decoration:line-through;"' : '';
-      html += '<div class="box-thin">' +
-        '<div class="item-title"' + strike + '><span class="tag">' + escapeHtml(n.type) + '</span>' + escapeHtml(n.text) + '</div>' +
-        '<div class="item-meta">' + escapeHtml(n.time) + '</div>' +
-        '<div class="row-table" style="margin-bottom:0;">' +
-        '<div class="row-cell"><button type="button" class="full-btn" style="min-height:40px; margin-bottom:0; font-size:13px;" onclick="toggleNoteDone(\'' + n.id + '\')">' + (n.done ? 'REOPEN' : 'DONE') + '</button></div>' +
-        '<div class="row-cell-last"><button type="button" class="full-btn" style="min-height:40px; margin-bottom:0; font-size:13px;" onclick="deleteNoteItem(\'' + n.id + '\')">DELETE</button></div>' +
-        '</div></div>';
-    }
-  }
-  byId('notesList').innerHTML = html;
-  byId('notesPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('notesPrevBtn').disabled = (p.page <= 0);
-  byId('notesNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
-
-function quickMessageContact(name) {
-  switchView('imsg');
-  byId('imsgTo').value = name;
-  showToast('Target set to: ' + name);
-}
-
-function contactsPageMove(delta) { state.pages.contacts += delta; renderContacts(); }
-
-function renderContacts() {
-  var items = state.contacts;
-  var p = clampPage(state.pages.contacts, items.length);
-  state.pages.contacts = p.page;
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  for (var i = start; i < end; i++) {
-    var c = items[i];
-    html += '<div class="box-thin">' +
-      '<div class="item-title">' + escapeHtml(c.name) + '</div>' +
-      '<div class="item-meta">' + escapeHtml(c.role) + ' &bull; ' + escapeHtml(c.channel) + '</div>' +
-      '<button type="button" class="full-btn" style="min-height:44px; margin-bottom:0;" onclick="quickMessageContact(\'' + escapeHtml(c.name).replace(/'/g, '') + '\')">QUICK MSG</button></div>';
-  }
-  byId('contactsList').innerHTML = html;
-  byId('contactsPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('contactsPrevBtn').disabled = (p.page <= 0);
-  byId('contactsNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
-
-function addClipArticle() {
-  var title = (byId('clipTitle').value || '').replace(/^\s+|\s+$/g, '');
-  var url = (byId('clipUrl').value || 'local://clip').replace(/^\s+|\s+$/g, '');
-  var body = (byId('clipBody').value || '').replace(/^\s+|\s+$/g, '');
-  if (!title || !body) { showToast('Enter a title and text body.'); return; }
-  state.readerClips.unshift({ id: 'rd-' + Date.now(), title: title, url: url, time: getClockText(), body: body });
-  byId('clipTitle').value = '';
-  byId('clipUrl').value = '';
-  byId('clipBody').value = '';
-  state.pages.reader = 0;
-  saveStateSafe();
-  renderReader();
-  showToast('Article clipped for E-Ink reading.');
-}
-
-function openReaderArticle(id) {
-  var art = null;
-  for (var i = 0; i < state.readerClips.length; i++) {
-    if (state.readerClips[i].id === id) { art = state.readerClips[i]; break; }
-  }
-  if (!art) { return; }
-  byId('readerListPane').className = 'hidden';
-  byId('readerArticlePane').className = '';
-  byId('readerArticleBody').innerHTML =
-    '<div class="item-title" style="font-size:20px;">' + escapeHtml(art.title) + '</div>' +
-    '<div class="item-meta">' + escapeHtml(art.url) + ' &bull; ' + escapeHtml(art.time) + '</div>' +
-    '<div style="border-top:2px solid #000; margin-top:8px; padding-top:8px;">' +
-    '<pre class="pre-plain" style="font-family:Georgia,serif; font-size:17px;">' + escapeHtml(art.body) + '</pre></div>';
-}
-
-function closeReaderArticle() {
-  byId('readerListPane').className = '';
-  byId('readerArticlePane').className = 'hidden';
-}
-
-function readerPageMove(delta) { state.pages.reader += delta; renderReader(); }
-
-function renderReader() {
-  var items = state.readerClips;
-  var p = clampPage(state.pages.reader, items.length);
-  state.pages.reader = p.page;
-  var start = p.page * PAGE_SIZE;
-  var end = Math.min(items.length, start + PAGE_SIZE);
-  var html = '';
-  if (items.length === 0) {
-    html = '<div class="box-thin">No saved clips yet.</div>';
-  } else {
-    for (var i = start; i < end; i++) {
-      var a = items[i];
-      html += '<button type="button" class="list-item" onclick="openReaderArticle(\'' + a.id + '\')">' +
-        '<span class="item-title">' + escapeHtml(a.title) + '</span>' +
-        '<span class="item-meta">' + escapeHtml(a.url) + ' &bull; ' + escapeHtml(a.time) + '</span>' +
-        '<span class="item-snippet">' + escapeHtml(a.body.substring(0, 88)) + '...</span></button>';
-    }
-  }
-  byId('readerList').innerHTML = html;
-  byId('readerPageInfo').innerHTML = 'Page ' + (p.page + 1) + '/' + p.totalPages;
-  byId('readerPrevBtn').disabled = (p.page <= 0);
-  byId('readerNextBtn').disabled = (p.page >= p.totalPages - 1);
-}
-
-/* ---------- INIT ---------- */
-loadStateSafe();
-applyPolarity();
-renderPinDisplay();
+})();
 </script>
 </body>
 </html>
