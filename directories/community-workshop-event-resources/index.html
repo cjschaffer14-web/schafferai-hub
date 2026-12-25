@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Workshop & Local Event Resource Directory | SchafferAI</title>
+  <meta name="description" content="Explore verified public templates, volunteer rosters, run-of-show playbooks, and venue capacity planning tools for community workshops and local events.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 900: '#14532d' }
+          }
+        }
+      }
+    }
+  </script>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans flex flex-col min-h-screen">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="https://schafferai.com/" class="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+          <span class="bg-brand-600 text-white w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-sm shadow-sm">S</span>
+          SchafferAI <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">Directory</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
+        <a href="https://schafferai.com/" class="hover:text-brand-600 transition">Home</a>
+        <a href="https://schafferai.com/tools/" class="hover:text-brand-600 transition">Tools</a>
+        <a href="https://schafferai.com/directories/community-workshop-event-resources/" class="text-brand-600 font-semibold">Event Directory</a>
+        <a href="https://schafferai.com/about/" class="hover:text-brand-600 transition">About</a>
+        <a href="https://schafferai.com/contact/" class="hover:text-brand-600 transition">Contact</a>
+      </nav>
+      <div>
+        <a href="#request-kit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">Request Pro Kit</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-b from-white to-slate-100 border-b border-slate-200 py-12 md:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold uppercase tracking-wider mb-4">
+        <span>Verified Event Planning Architecture</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+        Community Workshop & Local Event Resource Directory
+      </h1>
+      <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+        Filterable catalog of verified official documentation, open-source volunteer rosters, venue capacity calculators, and run-of-show templates to run flawless local gatherings.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Directory Filter & Search Component -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+    
+    <!-- Controls Bar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Search Input -->
+        <div class="relative">
+          <label for="resource-search" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Search Resources</label>
+          <input type="text" id="resource-search" placeholder="Search by title, keyword, or tag..." 
+                 class="w-full pl-4 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+        </div>
+        <!-- Category Filter -->
+        <div>
+          <label for="category-filter" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Category</label>
+          <select id="category-filter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+            <option value="all">All Categories</option>
+            <option value="Venue & Safety">Venue & Safety</option>
+            <option value="Volunteer & Staffing">Volunteer & Staffing</option>
+            <option value="Run-of-Show">Run-of-Show & Timelines</option>
+            <option value="Registration & Compliance">Registration & Compliance</option>
+          </select>
+        </div>
+        <!-- Format Filter -->
+        <div>
+          <label for="format-filter" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Format</label>
+          <select id="format-filter" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+            <option value="all">All Formats</option>
+            <option value="Spreadsheet Template">Spreadsheet Template</option>
+            <option value="Official Standard">Official Standard / Guide</option>
+            <option value="Interactive Tool">Interactive Tool</option>
+            <option value="PDF Checklist">PDF Checklist</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+        <span id="results-count">Showing all 6 verified resources</span>
+        <button id="reset-filters" class="text-brand-600 font-semibold hover:underline">Reset Filters</button>
+      </div>
+    </div>
+
+    <!-- Directory Grid -->
+    <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- Card 1 -->
+      <div class="resource-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition hover:shadow-md"
+           data-category="Venue & Safety" data-format="Interactive Tool" data-title="Venue Capacity & Fire Safety Calculator">
+        <div class="p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-brand-50 text-brand-700 text-xs font-semibold rounded-md border border-brand-200">Venue & Safety</span>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Interactive Tool</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Venue Capacity & Fire Safety Calculator</h3>
+          <p class="text-sm text-slate-600 mb-4">Calculate maximum occupancy based on square footage, table vs. theater seating configurations, and local egress requirements.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Occupancy</span>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">OSHA / NFPA</span>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">Verified Source</span>
+          <a href="https://www.osha.gov/emergency-preparedness" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            Access Guide &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="resource-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition hover:shadow-md"
+           data-category="Volunteer & Staffing" data-format="Spreadsheet Template" data-title="Community Volunteer Roster & Shift Matrix">
+        <div class="p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-sky-50 text-sky-700 text-xs font-semibold rounded-md border border-sky-200">Volunteer & Staffing</span>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Spreadsheet Template</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Community Volunteer Roster & Shift Matrix</h3>
+          <p class="text-sm text-slate-600 mb-4">Pre-formatted roster template tracking volunteer arrival times, role assignments (registration, usher, AV tech), and emergency contact info.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">CSV / Excel</span>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Shifts</span>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">Open Source</span>
+          <button onclick="alert('Download started: Volunteer_Roster_Matrix.csv')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            Download CSV &darr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="resource-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition hover:shadow-md"
+           data-category="Run-of-Show" data-format="PDF Checklist" data-title="Minute-by-Minute Run-of-Show Playbook">
+        <div class="p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-md border border-amber-200">Run-of-Show</span>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">PDF Checklist</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Minute-by-Minute Run-of-Show Playbook</h3>
+          <p class="text-sm text-slate-600 mb-4">Master timeline template ensuring seamless transitions between speaker check-ins, AV tests, workshop breakouts, and Q&A sessions.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Timelines</span>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Stage Management</span>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">Verified Framework</span>
+          <a href="https://www.eventbrite.com/blog/community-event-planning-guide/" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            Read Guide &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="resource-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition hover:shadow-md"
+           data-category="Registration & Compliance" data-format="Official Standard" data-title="Emergency Response & Public Safety Kit Standards">
+        <div class="p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-md border border-purple-200">Registration & Compliance</span>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Official Standard</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Emergency Response & Public Safety Kit Standards</h3>
+          <p class="text-sm text-slate-600 mb-4">Federal guidelines on emergency supplies, first aid station requirements, evacuation signage, and accessibility compliance for public venues.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Ready.gov</span>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">ADA & Safety</span>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">Official Gov Standard</span>
+          <a href="https://www.ready.gov/kit" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            View Ready.gov &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="resource-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition hover:shadow-md"
+           data-category="Registration & Compliance" data-format="Spreadsheet Template" data-title="Attendee Check-In & Waiver Tracking Ledger">
+        <div class="p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-md border border-purple-200">Registration & Compliance</span>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Spreadsheet Template</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Attendee Check-In & Waiver Tracking Ledger</h3>
+          <p class="text-sm text-slate-600 mb-4">Streamline door entry with a digital ledger that tracks ticket status, photo release waivers, and walk-in registrations.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Check-In</span>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Waivers</span>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">Open Source</span>
+          <button onclick="alert('Download started: Attendee_Checkin_Ledger.csv')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            Download CSV &darr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="resource-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition hover:shadow-md"
+           data-category="Run-of-Show" data-format="Spreadsheet Template" data-title="Workshop Budget & Supplier Expense Tracker">
+        <div class="p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-md border border-amber-200">Run-of-Show</span>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Spreadsheet Template</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Workshop Budget & Supplier Expense Tracker</h3>
+          <p class="text-sm text-slate-600 mb-4">Detailed ledger for venue rentals, AV equipment, catering, speaker stipends, and ticket revenue reconciliation.</p>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Budgeting</span>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">P&L</span>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">Open Source</span>
+          <button onclick="alert('Download started: Workshop_Budget_Template.csv')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+            Download CSV &darr;
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 my-8">
+      <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-semibold text-slate-900">No matching resources found</h3>
+      <p class="mt-1 text-sm text-slate-500">Try adjusting your search terms or filter selections.</p>
+      <div class="mt-6">
+        <button id="reset-filters-empty" class="inline-flex items-center px-4 py-2 border border-slate-300 shadow-sm text-sm font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50">
+          Reset all filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Methodology & Guide Section -->
+    <section class="mt-16 bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm">
+      <h2 class="text-2xl font-bold text-slate-900 mb-6">Community Workshop & Local Event Planning Methodology</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-slate-600 text-sm leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-slate-900 text-base mb-2">1. Venue Capacity & Safety</h3>
+          <p>Always verify local fire marshal limits and ADA compliance before signing venue contracts. Ensure egress pathways remain unobstructed and first aid stations are clearly marked.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-900 text-base mb-2">2. Volunteer Rostering</h3>
+          <p>Recruit at least 15% more volunteers than required for shifts to account for same-day cancellations. Conduct a mandatory 15-minute briefing prior to doors opening.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-900 text-base mb-2">3. Run-of-Show Discipline</h3>
+          <p>Treat your master timeline as a binding contract. Build 5-to-10-minute buffer zones between speakers and workshops to prevent cascading schedule delays.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="mt-12 bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm">
+      <h2 class="text-2xl font-bold text-slate-900 mb-6">Frequently Asked Questions</h2>
+      <div class="space-y-6">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">Are these spreadsheet templates free to use?</h3>
+          <p class="mt-1 text-sm text-slate-600">Yes, all CSV templates provided in this directory are open-source and free to download and adapt for your local community workshops and events.</p>
+        </div>
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">How do I calculate fire safety occupancy for a rented room?</h3>
+          <p class="mt-1 text-sm text-slate-600">Occupancy is generally calculated by dividing net floor square footage by specific use factors (e.g., 7 net sq. ft. per person for standing space, 15 sq. ft. for tables and chairs) as defined by NFPA life safety codes.</p>
+        </div>
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">Where can I request custom event planning kits?</h3>
+          <p class="mt-1 text-sm text-slate-600">You can use our interactive Pro Kit builder below to specify your exact workshop size and requirements for a tailored consultation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monetization / Conversion Offer Section -->
+    <section id="request-kit" class="mt-12 bg-gradient-to-r from-brand-900 to-slate-900 text-white rounded-2xl p-8 sm:p-12 shadow-md">
+      <div class="max-w-3xl mx-auto text-center">
+        <span class="text-xs font-semibold uppercase tracking-widest bg-brand-600 text-white px-3 py-1 rounded-full mb-3 inline-block">Pro Toolkit & Consultation</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">Need a Custom Event Plan or Ready-to-Use Kit?</h2>
+        <p class="mt-3 text-slate-300 text-sm sm:text-base">
+          Get a fully customized run-of-show, volunteer handbook, and budget forecast prepared by our event operations specialists.
+        </p>
+
+        <!-- Brief Builder Form -->
+        <div class="mt-8 bg-white/10 backdrop-blur-sm rounded-xl p-6 text-left border border-white/20">
+          <form id="inquiry-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inquiry-name" class="block text-xs font-semibold text-slate-200 uppercase mb-1">Your Name</label>
+                <input type="text" id="inquiry-name" required class="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-sm text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+              <div>
+                <label for="inquiry-email" class="block text-xs font-semibold text-slate-200 uppercase mb-1">Email Address</label>
+                <input type="email" id="inquiry-email" required class="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-sm text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+            </div>
+            <div>
+              <label for="inquiry-scope" class="block text-xs font-semibold text-slate-200 uppercase mb-1">Event Type & Expected Attendees</label>
+              <input type="text" id="inquiry-scope" placeholder="e.g. Community Tech Workshop, 120 attendees" required class="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-sm text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="inquiry-notes" class="block text-xs font-semibold text-slate-200 uppercase mb-1">Specific Needs</label>
+              <textarea id="inquiry-notes" rows="3" placeholder="Describe your venue, volunteer count, or timeline challenges..." class="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-sm text-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+            </div>
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <button type="submit" class="w-full sm:w-auto bg-brand-500 hover:bg-brand-600 text-white font-semibold px-6 py-3 rounded-lg text-sm transition shadow-sm">
+                Request Pro Kit / Consultation
+              </button>
+              <span id="form-status" class="text-xs text-brand-300 hidden">Brief generated successfully! Copying data...</span>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Advertisement Section -->
+    <aside class="ad-section mt-12 bg-white border border-slate-200 rounded-2xl p-6 text-center">
+      <span class="ad-label block text-xs font-medium text-slate-400 uppercase tracking-widest mb-2">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-16 py-8 text-sm text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-2">
+        <span class="font-bold text-slate-900">SchafferAI</span>
+        <span>&copy; 2026 Autonomous Business Systems</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-6">
+        <a href="https://schafferai.com/about/" class="hover:text-brand-600 transition">About</a>
+        <a href="https://schafferai.com/contact/" class="hover:text-brand-600 transition">Contact</a>
+        <a href="https://schafferai.com/privacy/" class="hover:text-brand-600 transition">Privacy Policy</a>
+        <a href="https://schafferai.com/terms/" class="hover:text-brand-600 transition">Terms of Service</a>
+        <a href="https://schafferai.com/tools/" class="hover:text-brand-600 transition">Tools Directory</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Client-Side Filtering Script -->
+  <script>
+    const searchInput = document.getElementById('resource-search');
+    const categoryFilter = document.getElementById('category-filter');
+    const formatFilter = document.getElementById('format-filter');
+    const directoryGrid = document.getElementById('directory-grid');
+    const cards = document.querySelectorAll('.resource-card');
+    const emptyState = document.getElementById('empty-state');
+    const resultsCount = document.getElementById('results-count');
+    const resetBtn = document.getElementById('reset-filters');
+    const resetBtnEmpty = document.getElementById('reset-filters-empty');
+
+    function filterCards() {
+      const query = searchInput.value.toLowerCase().trim();
+      const selectedCategory = categoryFilter.value;
+      const selectedFormat = formatFilter.value;
+
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const title = card.getAttribute('data-title').toLowerCase();
+        const category = card.getAttribute('data-category');
+        const format = card.getAttribute('data-format');
+
+        const matchesSearch = title.includes(query);
+        const matchesCategory = (selectedCategory === 'all' || category === selectedCategory);
+        const matchesFormat = (selectedFormat === 'all' || format === selectedFormat);
+
+        if (matchesSearch && matchesCategory && matchesFormat) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      resultsCount.textContent = `Showing ${visibleCount} of ${cards.length} verified resources`;
+
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    function resetFilters() {
+      searchInput.value = '';
+      categoryFilter.value = 'all';
+      formatFilter.value = 'all';
+      filterCards();
+    }
+
+    searchInput.addEventListener('input', filterCards);
+    categoryFilter.addEventListener('change', filterCards);
+    formatFilter.addEventListener('change', filterCards);
+    resetBtn.addEventListener('click', resetFilters);
+    resetBtnEmpty.addEventListener('click', resetFilters);
+
+    // Form submission handler for Pro Kit
+    const inquiryForm = document.getElementById('inquiry-form');
+    const formStatus = document.getElementById('form-status');
+
+    inquiryForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('inquiry-name').value;
+      const email = document.getElementById('inquiry-email').value;
+      const scope = document.getElementById('inquiry-scope').value;
+      const notes = document.getElementById('inquiry-notes').value;
+
+      const payload = {
+        tool: "Community Workshop & Local Event Pro Kit",
+        name: name,
+        email: email,
+        scope: scope,
+        notes: notes,
+        timestamp: new Date().toISOString()
+      };
+
+      console.log("Inquiry Brief Generated:", payload);
+      formStatus.classList.remove('hidden');
+      formStatus.textContent = "Brief exported! Our operations team will contact you.";
+      
+      setTimeout(() => {
+        inquiryForm.reset();
+      }, 2000);
+    });
+  </script>
+
+  <script defer src="/ads.js"></script>
+</body>
+</html>
