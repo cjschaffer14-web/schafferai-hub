@@ -32,3 +32,10 @@ test('gemini page contract',async()=>{
 });
 test('lockout',async()=>{const e={...env,KINDLE_KV:kv()};let r;for(let i=0;i<5;i++)r=await call('/auth',{method:'POST',body:'{"pin":"0000"}',headers:{'CF-Connecting-IP':'2.2.2.2'}},e);
  r=await call('/auth',{method:'POST',body:'{"pin":"2327"}',headers:{'CF-Connecting-IP':'2.2.2.2'}},e);assert.equal(r.s,429);});
+test('workers ai fallback with cap',async()=>{
+ let calls=0;const e={...env,KINDLE_KV:kv(),AI:{run:async(m,i)=>{calls++;assert.equal(i.chat_template_kwargs.enable_thinking,false);return {choices:[{message:{content:'Focus on one thing.'}}]}}}};
+ const a=await call('/auth',{method:'POST',body:'{"pin":"2327"}'},e);const t=a.j.data.token;
+ const g=await call('/gemini',P({prompt:'hi'},t),e);assert.equal(g.j.live,true);assert.equal(g.j.reply,'Focus on one thing.');assert.match(g.j.model,/gemma/);
+ const b=await call('/gemini?mode=brief',{headers:{'X-Kindle-Token':t}},e);assert.equal(b.j.live,true);assert.equal(calls,2);
+ const s=await call('/status',{},e);assert.equal(s.j.gemini,'workers_ai_gemma');
+});
