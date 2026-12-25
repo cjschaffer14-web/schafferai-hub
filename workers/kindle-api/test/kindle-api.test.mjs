@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+function kv(){const m=new Map();return{get:async k=>m.has(k)?m.get(k):null,put:async(k,v)=>{m.set(k,v)}}}
+const env={KINDLE_PIN:'2327',SESSION_SECRET:'test-secret-xyz',KINDLE_KV:kv()};
+const B='https://x.test/api/kindle';
+const call=async(p,o={},e=env)=>{const r=await worker.fetch(new Request(B+p,o),e);return {s:r.status,j:await r.json(),h:r.headers}};
+const P=(b,t)=>({method:'POST',body:JSON.stringify(b),headers:{'Content-Type':'application/json','X-Kindle-Token':t}});
+test('health and status open, cors',async()=>{const r=await call('/health');assert.equal(r.s,200);assert.equal(r.h.get('access-control-allow-origin'),'*');
+ const s=await call('/status');assert.equal(s.j.cloud,'ONLINE');assert.ok(s.j.updatedAt);});
+test('locked without token',async()=>{for(const p of ['/email','/gemini','/hermes','/messages','/agenda','/notes']){const r=await call(p);assert.equal(r.s,401,p);}});
+test('gemini page contract',async()=>{
+ const bad=await call('/auth',{method:'POST',body:'{"pin":"1111"}',headers:{'CF-Connecting-IP':'1.1.1.1'}});assert.equal(bad.s,401);assert.equal(bad.j.error.attempts_left,4);
+ const a=await call('/auth',{method:'POST',body:'{"pin":"2327"}',headers:{'Content-Type':'text/plain'}});assert.equal(a.s,200);const t=a.j.data.token;
+ const g=await call('/gemini',P({prompt:'hi',action:'prompt'},t));assert.equal(g.s,200);assert.ok(g.j.reply);assert.equal(g.j.prompt,'hi');assert.ok(g.j.time);
+ const gb=await call('/gemini?mode=brief',{headers:{'X-Kindle-Token':t}});assert.ok(gb.j.reply);
+ const el=await call('/email?per=2',{headers:{'X-Kindle-Token':t}});assert.equal(el.j.items.length,2);assert.ok(Array.isArray(el.j.items[0].replies));assert.equal(el.j.pages,2);
+ const th=await call('/email?action=thread&id=demo-1&t='+encodeURIComponent(t));assert.equal(th.j.messages.length,1);
+ const er=await call('/email',P({threadId:'demo-1',text:'hi'},t));assert.equal(er.s,403);assert.equal(er.j.error.code,'sending_disabled');
+ const hs=await call('/hermes',P({title:'do x',profile:'ops',priority:'HIGH'},t));assert.equal(hs.j.item.status,'QUEUED_CLOUD');assert.equal(hs.j.item.title,'do x');
+ const hl=await call('/hermes',{headers:{'X-Kindle-Token':t}});assert.equal(hl.j.queue.length,1);assert.ok(hl.j.snapshots.length);
+ const hst=await call('/hermes?action=status&id='+hs.j.item.id+'&t='+encodeURIComponent(t));assert.equal(hst.j.item.title,'do x');
+ const ml=await call('/messages',{headers:{'X-Kindle-Token':t}});assert.equal(ml.j.relayStatus,'NOT CONNECTED');
+ const ms=await call('/messages',P({to:'x',body:'y'},t));assert.equal(ms.s,403);
+ const ag=await call('/agenda',P({time:'3 PM',title:'Call',note:'n',urgent:false},t));assert.equal(ag.j.item.title,'Call');
+ const agl=await call('/agenda',{headers:{'X-Kindle-Token':t}});assert.equal(agl.j.items.length,1);
+ const n=await call('/notes',P({action:'add',type:'TASK',text:'buy milk'},t));assert.equal(n.j.ok,true);
+ const nt=await call('/notes',P({action:'toggle',id:n.j.item.id},t));assert.equal(nt.j.item.done,true);
+ const nl=await call('/notes',{headers:{'X-Kindle-Token':t}});assert.equal(nl.j.items.length,1);
+ const nd=await call('/notes',P({action:'delete',id:n.j.item.id},t));assert.equal(nd.s,200);
+ const forged=await call('/email',{headers:{'X-Kindle-Token':t.slice(0,-2)+'xx'}});assert.equal(forged.s,401);
+});
+test('lockout',async()=>{const e={...env,KINDLE_KV:kv()};let r;for(let i=0;i<5;i++)r=await call('/auth',{method:'POST',body:'{"pin":"0000"}',headers:{'CF-Connecting-IP':'2.2.2.2'}},e);
+ r=await call('/auth',{method:'POST',body:'{"pin":"2327"}',headers:{'CF-Connecting-IP':'2.2.2.2'}},e);assert.equal(r.s,429);});

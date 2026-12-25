@@ -375,7 +375,7 @@
     <div class="meta-line" style="text-align:center;">Wi-Fi Phone Console &bull; schafferai.com/kindle</div>
 
     <div id="pinDisplay" class="pin-display" aria-label="PIN display">_ _ _ _</div>
-    <div id="pinError" class="inv-banner hidden">INVALID PIN. ENTER 2327 FOR PROTOTYPE.</div>
+    <div id="pinError" class="inv-banner hidden">INVALID PIN.</div>
 
     <div class="keypad-row">
       <div class="keypad-cell"><button type="button" onclick="pinAppend('1')">1</button></div>
@@ -407,7 +407,7 @@
     </div>
 
     <div class="notice" style="margin-top:10px; margin-bottom:0;">
-      <strong>SECURITY NOTE:</strong> 4-digit PIN <span class="mono">2327</span> is strictly for prototype / UI testing. Replace this gate with strong server-side auth (OAuth, HTTPS, HTTP-only session cookies, and rate limiting) before connecting live private Gmail, messages, or Hermes execution on the public internet.
+      <strong>SECURITY NOTE:</strong> The PIN is checked on the server (rate limited) and is for testing only. Replace this gate with strong server-side auth (OAuth, HTTPS, HTTP-only session cookies, and rate limiting) before connecting live private Gmail, messages, or Hermes execution on the public internet.
     </div>
   </div>
 
@@ -777,11 +777,14 @@
 /* ES5-only JavaScript for 2020 Kindle Paperwhite (10th gen) Experimental Browser compatibility.
    No let/const, no arrow functions, no template literals, no fetch/Promise, no external CDNs. */
 
-var PROTOTYPE_PIN = '2327';
 var PAGE_SIZE = 3;
 /* Single configurable API base path for Cloud Run backend handoff.
    Default is MOCK mode so the UI works offline/in preview with zero backend. */
-var API_BASE = '/api/kindle';
+/* Live backend (Claude, 2026-12-25): Cloudflare Worker schafferai-kindle-api.
+   The PIN is checked there (POST /auth -> token); the token goes in X-Kindle-Token. */
+var API_BASE = 'https://schafferai-kindle-api.schafferai.workers.dev/api/kindle';
+var authToken = null;
+try { authToken = window.sessionStorage.getItem('schafferai_kindle_token'); } catch (tokErr) { authToken = null; }
 
 /* API JSON CONTRACTS (ES5 XMLHttpRequest when state.apiMode === 'LIVE'):
    GET  /api/kindle/status   -> { cloud, mac, grid, updatedAt }
@@ -935,7 +938,7 @@ var state = {
     { id: 'ag-4', time: '08:00 PM', title: 'Test Twilio vs Google Voice SMS', note: 'Optional evaluation', urgent: false }
   ],
   notes: [
-    { id: 'nt-1', type: 'TASK', text: 'Replace PIN 2327 with server OAuth before live Gmail', done: false, time: '12:00 PM' },
+    { id: 'nt-1', type: 'TASK', text: 'Replace the test PIN with server OAuth before live Gmail', done: false, time: '12:00 PM' },
     { id: 'nt-2', type: 'TASK', text: 'Decide on Twilio vs Google Voice for Mac-free SMS', done: false, time: '11:15 AM' },
     { id: 'nt-3', type: 'NOTE', text: 'Kindle 10th gen handles ES5 + table layout cleanly', done: false, time: '10:00 AM' },
     { id: 'nt-4', type: 'TASK', text: 'Verify Cloud Run /kindle route before updating portal', done: true, time: 'Yesterday' }
@@ -1070,10 +1073,20 @@ function toggleUrgentOnly() {
   showToast(state.urgentOnly ? 'FILTER ON: Showing URGENT items only.' : 'FILTER OFF: Showing ALL items.');
 }
 
+function pullLiveLists() {
+  var done = function () { saveStateSafe(); renderCurrentView(); };
+  apiRequest('GET', '/email?per=10', null, function (r) { if (r.items) { state.emails = r.items; done(); } });
+  apiRequest('GET', '/hermes?per=10', null, function (r) { if (r.queue) { state.hermesQueue = r.queue; done(); } });
+  apiRequest('GET', '/agenda?per=10', null, function (r) { if (r.items) { state.agenda = r.items; done(); } });
+  apiRequest('GET', '/notes?per=10', null, function (r) { if (r.items) { state.notes = r.items; done(); } });
+  apiRequest('GET', '/messages', null, function (r) { if (r.items) { state.imsgLog = r.items; done(); } });
+}
+
 function manualRefresh() {
   state.lastSync = getClockText();
   if (state.apiMode === 'LIVE') {
     apiRequest('GET', '/status', null, function (res) {
+      pullLiveLists();
       renderHeader();
       renderCurrentView();
       showToast('LIVE refresh OK at ' + state.lastSync + (res.updatedAt ? ' (' + res.updatedAt + ')' : ''));
@@ -1113,27 +1126,33 @@ function pinClear() {
   byId('pinError').className = 'inv-banner hidden';
 }
 
-function pinSubmit() {
-  if (state.pinBuffer === PROTOTYPE_PIN) {
+function serverUnlock(pin) {
+  byId('pinError').innerHTML = 'CHECKING...';
+  byId('pinError').className = 'inv-banner';
+  apiRequest('POST', '/auth', { pin: pin }, function (res) {
+    authToken = res.token || (res.data && res.data.token) || null;
+    try { window.sessionStorage.setItem('schafferai_kindle_token', authToken); } catch (e1) {}
+    byId('pinError').className = 'inv-banner hidden';
+    state.apiMode = 'LIVE';
     unlockApp();
-  } else {
+    manualRefresh();
+  }, function (errMsg) {
     state.pinBuffer = '';
+    byId('pinTextInput').value = '';
     renderPinDisplay();
+    byId('pinError').innerHTML = escapeHtml(errMsg);
     byId('pinError').className = 'inv-banner';
-  }
+  });
+}
+
+function pinSubmit() {
+  serverUnlock(state.pinBuffer);
 }
 
 function pinSubmitFromInput() {
   var val = byId('pinTextInput').value || '';
   val = val.replace(/\s+/g, '');
-  if (val === PROTOTYPE_PIN) {
-    unlockApp();
-  } else {
-    byId('pinTextInput').value = '';
-    state.pinBuffer = '';
-    renderPinDisplay();
-    byId('pinError').className = 'inv-banner';
-  }
+  serverUnlock(val);
 }
 
 function unlockApp() {
@@ -1149,6 +1168,8 @@ function unlockApp() {
 }
 
 function lockApp() {
+  authToken = null;
+  try { window.sessionStorage.removeItem('schafferai_kindle_token'); } catch (e2) {}
   state.unlocked = false;
   state.pinBuffer = '';
   renderPinDisplay();
@@ -1165,6 +1186,7 @@ function apiRequest(method, subPath, payload, onOk, onErr) {
     xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
     xhr.setRequestHeader('Accept', 'application/json');
+    if (authToken) { xhr.setRequestHeader('X-Kindle-Token', authToken); }
     if (payload !== null && payload !== undefined) {
       xhr.setRequestHeader('Content-Type', 'application/json');
     }
@@ -1180,7 +1202,11 @@ function apiRequest(method, subPath, payload, onOk, onErr) {
         }
         if (onOk) { onOk(parsed); }
       } else {
-        if (onErr) { onErr('HTTP ' + xhr.status + ' at ' + url); }
+        var em = 'HTTP ' + xhr.status;
+        var ecode = '';
+        try { var ej = JSON.parse(xhr.responseText); if (ej && ej.error) { em = ej.error.message || em; ecode = ej.error.code || ''; } } catch (e3) {}
+        if (ecode === 'auth_required' && state.unlocked) { lockApp(); showToast('Session ended. Enter the PIN again.'); return; }
+        if (onErr) { onErr(em); }
       }
     };
     xhr.send(payload ? JSON.stringify(payload) : null);

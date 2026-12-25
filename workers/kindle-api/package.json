@@ -1,0 +1,6 @@
+{
+  "name": "schafferai-kindle-api",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/kindle-api.test.mjs" }
+}
