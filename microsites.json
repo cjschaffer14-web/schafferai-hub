@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-25T05:58:43.810Z",
+  "updated_at": "2026-12-26T05:58:29.926Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/resources/cohort-curriculum-planner-kit/",
+      "section": "resources",
+      "slug": "cohort-curriculum-planner-kit",
+      "title": "Cohort Curriculum Planner & Rubric Builder Kit | SchafferAI",
+      "summary": "Build professional cohort syllabi, milestone grading rubrics, and interactive student progress tracking frameworks instantly with our client-side template builder.",
+      "archetype": "template_kit",
+      "domain": "education-tutoring",
+      "experiment_id": "exp-20261226-6941",
+      "sources": [
+        "https://www.edsurge.com/",
+        "https://www.npr.org/sections/education/"
+      ],
+      "published_at": "2026-12-26T05:58:29.790Z",
+      "commit": "3c21d3fad02ba63efc7bd1442560dbbf212683e9"
+    },
     {
       "url": "https://schafferai.com/directories/community-workshop-event-resources/",
       "section": "directories",
