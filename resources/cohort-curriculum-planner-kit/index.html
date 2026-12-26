@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cohort Curriculum Planner & Rubric Builder Kit | SchafferAI</title>
+  <meta name="description" content="Free interactive cohort curriculum planner, grading rubric generator, and student progress tracker for independent educators and cohort leaders.">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    .ad-section { margin: 2rem 0; padding: 1.5rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 0.5rem; text-align: center; }
+    .ad-label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 0.5rem; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="https://schafferai.com/" class="flex items-center space-x-2">
+          <div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">S</div>
+          <span class="font-bold text-xl tracking-tight text-slate-900">SchafferAI <span class="text-indigo-600 text-xs uppercase px-2 py-0.5 bg-indigo-50 rounded-full ml-1">Template Kit</span></span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
+        <a href="https://schafferai.com/" class="hover:text-indigo-600 transition">Home</a>
+        <a href="https://schafferai.com/tools/" class="hover:text-indigo-600 transition">Tools</a>
+        <a href="/resources/cohort-curriculum-planner-kit/" class="text-indigo-600">Cohort Kit</a>
+        <a href="https://schafferai.com/about/" class="hover:text-indigo-600 transition">About</a>
+        <a href="https://schafferai.com/contact/" class="hover:text-indigo-600 transition">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="flex-grow">
+    <section class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 text-white py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto text-center">
+        <span class="inline-block bg-indigo-500/20 text-indigo-300 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-4 border border-indigo-500/30">Independent Tutors & Cohort Learning</span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-tight">Cohort Curriculum Planner & Rubric Builder Kit</h1>
+        <p class="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+          Design high-retention cohort syllabi, establish objective milestone grading rubrics, and generate client-ready progress tracking frameworks instantly. No backend storage required—everything runs locally in your browser.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a href="#builder" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-3 rounded-lg shadow-lg transition">Launch Interactive Builder</a>
+          <a href="#guide" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium px-6 py-3 rounded-lg border border-slate-700 transition">Read Methodology Guide</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ad Unit 1 -->
+    <div class="max-w-5xl mx-auto px-4">
+      <aside class="ad-section">
+        <span class="ad-label">Advertisement</span>
+        <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+    </div>
+
+    <!-- Interactive Builder Tool -->
+    <section id="builder" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+          <h2 class="text-lg font-semibold flex items-center space-x-2">
+            <span>Interactive Cohort & Syllabus Generator</span>
+          </h2>
+          <span class="text-xs bg-indigo-500/30 text-indigo-300 px-2.5 py-1 rounded">Client-Side Engine</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+          <!-- Configuration Form -->
+          <div class="p-6 lg:col-span-1 space-y-4 bg-slate-50">
+            <h3 class="font-bold text-slate-800 text-base mb-2">1. Cohort Parameters</h3>
+            
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Cohort Title</label>
+              <input type="text" id="cohortName" value="Advanced AI Workflow Mastery" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Duration (Weeks)</label>
+              <input type="number" id="cohortWeeks" value="6" min="1" max="52" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Primary Deliverable / Milestone</label>
+              <input type="text" id="cohortDeliverable" value="Fully Automated Client Acquisition Pipeline" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Target Audience / Level</label>
+              <select id="cohortLevel" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="Beginner / Foundational">Beginner / Foundational</option>
+                <option value="Intermediate Practitioners" selected>Intermediate Practitioners</option>
+                <option value="Advanced Executives & Consultants">Advanced Executives & Consultants</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Grading / Feedback Rubric Style</label>
+              <select id="rubricStyle" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="Standard (Exceeds, Meets, Needs Work)">Standard (Exceeds, Meets, Needs Work)</option>
+                <option value="Point-Based (0-100 Weighted)">Point-Based (0-100 Weighted)</option>
+                <option value="Mastery-Based (Pass / Resubmit)">Mastery-Based (Pass / Resubmit)</option>
+              </select>
+            </div>
+
+            <button onclick="generateKit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-lg shadow transition text-sm">
+              Generate Syllabus & Rubrics
+            </button>
+          </div>
+
+          <!-- Preview & Export Output -->
+          <div class="p-6 lg:col-span-2 space-y-6 bg-white flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base" id="outputTitle">Syllabus & Progress Framework</h3>
+                <div class="space-x-2">
+                  <button onclick="copyKit()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded transition border border-slate-300">Copy Markdown</button>
+                  <button onclick="window.print()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded transition border border-slate-300">Print / PDF</button>
+                </div>
+              </div>
+
+              <div id="outputContainer" class="prose prose-sm max-w-none text-slate-700 bg-slate-50 p-5 rounded-xl border border-slate-200 max-h-[500px] overflow-y-auto">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 text-xs text-slate-500 flex justify-between items-center">
+              <span>SchafferAI Client-Side Engine • Ready for Notion or Google Docs export</span>
+              <span id="timestampBadge" class="font-mono text-slate-400"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ad Unit 2 -->
+    <div class="max-w-5xl mx-auto px-4">
+      <aside class="ad-section">
+        <span class="ad-label">Advertisement</span>
+        <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+    </div>
+
+    <!-- Methodology & Guide Section -->
+    <section id="guide" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12 space-y-8">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest">Operational Blueprint</span>
+          <h2 class="text-3xl font-bold text-slate-900 mt-1 mb-4">Designing High-Engagement Cohorts & Rubrics</h2>
+          <p class="text-slate-600 leading-relaxed">
+            Independent tutors and boutique cohort leaders often struggle with curriculum consistency, transparent grading standards, and student dropout mitigation. By structuring your program around weekly milestone deliverables rather than passive video lectures, you dramatically improve completion rates and student satisfaction.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2 flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">1</span>
+              <span>The Milestone-Driven Syllabus</span>
+            </h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              Every week in a successful cohort must culminate in a tangible artifact. Instead of "learning about automation," students must "deploy their first webhook trigger and test receipt." This keeps engagement high and gives tutors clear assessment criteria.
+            </p>
+          </div>
+
+          <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2 flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">2</span>
+              <span>Objective Grading Rubrics</span>
+            </h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              Eliminate subjective friction by scoring assignments against explicit criteria: Technical execution, documentation clarity, and practical applicability. Rubrics protect tutors from subjective pushback and guide students precisely toward excellence.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Frequently Asked Questions</h3>
+          <div class="space-y-4">
+            <details class="bg-slate-50 p-4 rounded-xl border border-slate-200 group">
+              <summary class="font-semibold text-slate-800 cursor-pointer flex justify-between items-center">
+                <span>How do I export this syllabus to Google Docs or Notion?</span>
+                <span class="text-indigo-600 group-open:rotate-180 transition">▼</span>
+              </summary>
+              <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                Click the "Copy Markdown" button above, then paste directly into Notion (it will auto-format headers and lists) or paste into Google Docs. You can also print straight to PDF using your browser's print dialog.
+              </p>
+            </details>
+
+            <details class="bg-slate-50 p-4 rounded-xl border border-slate-200 group">
+              <summary class="font-semibold text-slate-800 cursor-pointer flex justify-between items-center">
+                <span>Are my student and cohort inputs stored on SchafferAI servers?</span>
+                <span class="text-indigo-600 group-open:rotate-180 transition">▼</span>
+              </summary>
+              <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                No. All generation happens entirely client-side inside your browser via JavaScript. We do not save, track, or retain any data you input into the generator.
+              </p>
+            </details>
+
+            <details class="bg-slate-50 p-4 rounded-xl border border-slate-200 group">
+              <summary class="font-semibold text-slate-800 cursor-pointer flex justify-between items-center">
+                <span>Can I use this for 1-on-1 tutoring as well as multi-student cohorts?</span>
+                <span class="text-indigo-600 group-open:rotate-180 transition">▼</span>
+              </summary>
+              <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                Yes. While optimized for group cohorts, the weekly milestone structure and rubric criteria translate perfectly into structured 1-on-1 coaching roadmaps and client milestones.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conversion Offer Section -->
+    <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div class="bg-gradient-to-r from-indigo-900 to-slate-900 rounded-2xl p-8 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="space-y-3">
+          <span class="bg-indigo-500/30 text-indigo-300 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-indigo-500/40">Professional Tier</span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Need a Custom Cohort Audit or Ready-to-Use Kit?</h2>
+          <p class="text-slate-300 text-sm max-w-xl">
+            Get our complete suite of 25+ tutor templates, automated progress dashboards, and live curriculum review with SchafferAI education specialists.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <a href="https://buy.stripe.com/" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-3 rounded-lg text-center shadow transition whitespace-nowrap">Get Pro Kit ($99)</a>
+          <button onclick="openInquiryModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium px-6 py-3 rounded-lg border border-slate-700 text-center transition whitespace-nowrap">Request Consultation</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Inquiry Modal (Client-side) -->
+  <div id="inquiryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-lg">Request Pro Kit & Consultation</h3>
+        <button onclick="closeInquiryModal()" class="text-slate-400 hover:text-slate-600 font-bold text-xl">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Your Name / Organization</label>
+          <input type="text" id="inqName" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Email Address</label>
+          <input type="email" id="inqEmail" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Cohort Details / Needs</label>
+          <textarea id="inqNotes" rows="3" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="Describe your student volume, course topic, etc."></textarea>
+        </div>
+        <button onclick="submitInquiry()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg shadow transition">Export & Submit Inquiry</button>
+        <p class="text-xs text-slate-400 text-center">Inquiries are compiled locally and sent directly to c@schafferai.com</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 text-slate-600 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">S</div>
+        <span class="font-bold text-slate-900">SchafferAI Research & Development</span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-6 text-sm">
+        <a href="https://schafferai.com/" class="hover:text-indigo-600 transition">Home</a>
+        <a href="https://schafferai.com/tools/" class="hover:text-indigo-600 transition">Tools</a>
+        <a href="https://schafferai.com/about/" class="hover:text-indigo-600 transition">About</a>
+        <a href="https://schafferai.com/contact/" class="hover:text-indigo-600 transition">Contact</a>
+        <a href="https://schafferai.com/privacy/" class="hover:text-indigo-600 transition">Privacy</a>
+        <a href="https://schafferai.com/terms/" class="hover:text-indigo-600 transition">Terms</a>
+      </div>
+      <p class="text-xs text-slate-400">&copy; 2026 SchafferAI. Autonomous Business Intelligence.</p>
+    </div>
+  </footer>
+
+  <!-- Script logic -->
+  <script>
+    function generateKit() {
+      const name = document.getElementById('cohortName').value || 'Unnamed Cohort';
+      const weeks = parseInt(document.getElementById('cohortWeeks').value) || 6;
+      const deliverable = document.getElementById('cohortDeliverable').value || 'Final Project';
+      const level = document.getElementById('cohortLevel').value;
+      const rubric = document.getElementById('rubricStyle').value;
+
+      let markdown = `# Cohort Syllabus & Framework: ${name}\n\n`;
+      markdown += `* **Target Level:** ${level}\n`;
+      markdown += `* **Duration:** ${weeks} Weeks\n`;
+      markdown += `* **Core Milestone Deliverable:** ${deliverable}\n`;
+      markdown += `* **Grading Framework:** ${rubric}\n\n`;
+      markdown += `## Weekly Curriculum Breakdown\n\n`;
+
+      for (let i = 1; i <= weeks; i++) {
+        let focusTopic = i === weeks ? `Final Presentation & Submission of ${deliverable}` : `Core Module & Practical Lab ${i}`;
+        markdown += `### Week ${i}: ${focusTopic}\n`;
+        markdown += `- **Objective:** Master concept ${i} and apply directly to weekly deliverable.\n`;
+        markdown += `- **Live Workshop:** 90-minute interactive review & Q&A.\n`;
+        markdown += `- **Assignment:** Complete milestone step ${i} checkpoint.\n\n`;
+      }
+
+      markdown += `## Student Progress & Rubric Assessment Criteria\n\n`;
+      if (rubric.includes('Standard')) {
+        markdown += `| Criterion | Exceeds Standard | Meets Standard | Needs Improvement |\n`;
+        markdown += `|---|---|---|---|\n`;
+        markdown += `| **Technical Execution** | Flawless implementation | Minor bugs/omissions | Major logic errors |\n`;
+        markdown += `| **Documentation** | Production-ready guides | Clear notes | Incomplete or missing |\n`;
+        markdown += `| **Practical Application** | Exceeds client expectations | Fulfills core prompt | Fails core requirements |\n`;
+      } else if (rubric.includes('Point-Based')) {
+        markdown += `| Assessment Category | Max Points | Weight |\n`;
+        markdown += `|---|---|---|\n`;
+        markdown += `| Weekly Checkpoints | 40 pts | 40% |\n`;
+        markdown += `| Peer Code Review | 20 pts | 20% |\n`;
+        markdown += `| Final Deliverable | 40 pts | 40% |\n`;
+      } else {
+        markdown += `* **Pass:** All weekly deliverables submitted and verified against functional checklist.\n`;
+        markdown += `* **Resubmit:** Outstanding revisions required with tutor feedback notes.\n`;
+      }
+
+      // Render Markdown as formatted HTML preview
+      const container = document.getElementById('outputContainer');
+      container.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed">${escapeHtml(markdown)}</pre>`;
+      window.lastMarkdown = markdown;
+      
+      document.getElementById('timestampBadge').innerText = new Date().toLocaleTimeString();
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function copyKit() {
+      if (!window.lastMarkdown) generateKit();
+      navigator.clipboard.writeText(window.lastMarkdown).then(() => {
+        alert('Cohort syllabus and rubric copied to clipboard in Markdown format!');
+      });
+    }
+
+    function openInquiryModal() {
+      document.getElementById('inquiryModal').classList.remove('hidden');
+    }
+
+    function closeInquiryModal() {
+      document.getElementById('inquiryModal').classList.add('hidden');
+    }
+
+    function submitInquiry() {
+      const name = document.getElementById('inqName').value;
+      const email = document.getElementById('inqEmail').value;
+      const notes = document.getElementById('inqNotes').value;
+      
+      if (!name || !email) {
+        alert('Please provide your name and email address.');
+        return;
+      }
+
+      const payload = {
+        tool: 'cohort-curriculum-planner-kit',
+        name: name,
+        email: email,
+        notes: notes,
+        cohortName: document.getElementById('cohortName').value,
+        timestamp: new Date().toISOString()
+      };
+
+      console.log('Inquiry Brief:', payload);
+      alert('Thank you! Your inquiry brief has been generated. To complete your request, please email c@schafferai.com with your details.');
+      closeInquiryModal();
+    }
+
+    // Initialize on load
+    window.onload = function() {
+      generateKit();
+    };
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
