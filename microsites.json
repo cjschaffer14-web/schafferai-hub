@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-26T05:58:29.926Z",
+  "updated_at": "2026-12-27T05:58:24.685Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/calculators/wellness-studio-occupancy-roi/",
+      "section": "calculators",
+      "slug": "wellness-studio-occupancy-roi",
+      "title": "Boutique Fitness Studio Occupancy & Unit Economics Calculator",
+      "summary": "Interactive financial model and break-even calculator for boutique fitness and wellness studios to evaluate class occupancy, instructor pay, and member retention ROI.",
+      "archetype": "calculator",
+      "domain": "wellness-studios",
+      "experiment_id": "exp-20261227-8168",
+      "sources": [
+        "https://www.ideafit.com/",
+        "https://www.ihrsa.org/"
+      ],
+      "published_at": "2026-12-27T05:58:24.457Z",
+      "commit": "a63d7238e085925585128edeb0957a27397dc534"
+    },
     {
       "url": "https://schafferai.com/resources/cohort-curriculum-planner-kit/",
       "section": "resources",
