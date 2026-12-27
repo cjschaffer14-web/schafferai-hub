@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Boutique Fitness Studio Occupancy & Unit Economics Calculator | SchafferAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive financial model for boutique fitness & wellness studios. Calculate class break-even occupancy, instructor cost trade-offs, and monthly member retention ROI.">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-heading: #0f172a;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.95rem;
+    }
+    nav a:hover { color: #fff; }
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero h1 {
+      font-size: 2.25rem;
+      color: var(--text-heading);
+      margin-bottom: 0.75rem;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: #64748b;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 900px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      color: var(--text-heading);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-heading);
+    }
+    .input-hint {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .metric-card .value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin-top: 0.25rem;
+    }
+    .metric-card .label {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+    .status-badge.healthy { background: #d1fae5; color: #065f46; }
+    .status-badge.warning { background: #fef3c7; color: #92400e; }
+    .status-badge.danger { background: #fee2e2; color: #991b1b; }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+    
+    .article-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      margin-top: 3rem;
+      margin-bottom: 3rem;
+    }
+    .article-section h2 {
+      font-size: 1.5rem;
+      color: var(--text-heading);
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .article-section h3 {
+      font-size: 1.2rem;
+      color: var(--text-heading);
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .article-section p {
+      margin-bottom: 1rem;
+    }
+    .article-section ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .article-section li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .ad-section {
+      background: #f1f5f9;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      margin: 2rem 0;
+    }
+    .ad-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    
+    .conversion-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 2.5rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .conversion-box h2 {
+      color: #fff;
+      margin-bottom: 0.75rem;
+    }
+    .conversion-box p {
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    
+    footer {
+      background: var(--primary);
+      color: #94a3b8;
+      padding: 3rem 2rem;
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin: 0 1rem;
+    }
+    footer a:hover { color: #fff; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <a href="https://schafferai.com/" class="logo">SchafferAI / Studio Model</a>
+    <nav>
+      <a href="https://schafferai.com/">Home</a>
+      <a href="https://schafferai.com/tools/">Tools</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Boutique Fitness Studio Occupancy & Unit Economics Calculator</h1>
+      <p>Simulate break-even class capacity, analyze instructor pay vs. revenue trade-offs, and project monthly member retention profitability for yoga, cycling, pilates, and functional training studios.</p>
+    </div>
+
+    <div class="grid-layout">
+      <!-- INPUT CONTROLS -->
+      <div class="card">
+        <h2>🏋️ Studio Parameters & Costs</h2>
+        
+        <div class="form-group">
+          <label for="roomCapacity">Maximum Room Capacity (Mats/Bikes)</label>
+          <input type="number" id="roomCapacity" value="30" min="5" max="150" step="1">
+          <div class="input-hint">Total available spots per class session.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="classesPerWeek">Classes Offered Per Week</label>
+          <input type="number" id="classesPerWeek" value="28" min="5" max="100" step="1">
+          <div class="input-hint">Total scheduled instructor-led classes weekly.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="avgRevenuePerSpot">Average Revenue Per Spot ($ / Class)</label>
+          <input type="number" id="avgRevenuePerSpot" value="22" min="5" max="100" step="0.5">
+          <div class="input-hint">Blended drop-in, package, and membership credit value per booked spot.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="instructorCostPerClass">Instructor Flat Cost Per Class ($)</label>
+          <input type="number" id="instructorCostPerClass" value="55" min="20" max="250" step="5">
+          <div class="input-hint">Base pay or tiered bonus per class session taught.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="monthlyFixedCosts">Monthly Overhead Fixed Costs ($)</label>
+          <input type="number" id="monthlyFixedCosts" value="14500" min="1000" max="100000" step="500">
+          <div class="input-hint">Rent, insurance, software (Mindbody/Glofox), utilities, software, equipment leases.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="monthlyMarketing">Monthly Marketing & Acquisition ($)</label>
+          <input type="number" id="monthlyMarketing" value="1800" min="0" max="20000" step="100">
+          <div class="input-hint">Paid ads, local partnerships, intro-offer promotions.</div>
+        </div>
+      </div>
+
+      <!-- LIVE OUTPUT METRICS -->
+      <div class="card">
+        <h2>📊 Studio Financial Health Dashboard</h2>
+        
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="label">Break-Even Occupancy</div>
+            <div class="value" id="breakEvenPct">--</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Break-Even Spots / Class</div>
+            <div class="value" id="breakEvenSpots">--</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Monthly Operating Profit</div>
+            <div class="value" id="monthlyProfit">--</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Net Profit Margin</div>
+            <div class="value" id="profitMargin">--</div>
+          </div>
+        </div>
+
+        <div id="healthStatusContainer" style="text-align: center;">
+          <span id="healthBadge" class="status-badge healthy">Calculating Status...</span>
+        </div>
+
+        <h3 style="margin-top: 1.5rem; font-size: 1.05rem; color: var(--text-heading);">Occupancy Sensitivity Matrix</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Avg Class Occupancy</th>
+                <th>Monthly Revenue</th>
+                <th>Instructor Pay</th>
+                <th>Net Profit</th>
+              </tr>
+            </thead>
+            <tbody id="sensitivityTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVERTISEMENT -->
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- COMPREHENSIVE GUIDE -->
+    <section class="article-section">
+      <h2>Mastering Boutique Fitness Unit Economics & Studio Profitability</h2>
+      <p>Operating a boutique fitness studio—whether spinning, yoga, reformer pilates, or HIIT—requires rigorous attention to capacity utilization. Unlike traditional gyms that rely on dormant memberships, boutique studios operate on limited physical real estate (bikes, mats, reformers) where every empty spot represents irreversible lost revenue.</p>
+      
+      <h2>1. The Core Formula: Break-Even Capacity Analysis</h2>
+      <p>To determine whether your schedule is financially sustainable, you must account for both fixed monthly overhead and variable class costs. Total monthly operating costs include rent, insurance, software licensing, loan amortization, and marketing.</p>
+      <p>Variable costs are primarily instructor payroll per class. By calculating total monthly expenses and dividing by average blended revenue per spot across all classes, you arrive at the minimum total filled spots required each month.</p>
+
+      <h2>2. Key Benchmarks for Profitable Studios</h2>
+      <ul>
+        <li><strong>Average Class Occupancy:</strong> Healthy boutique studios target 65% to 75% average capacity across all time slots. Anything below 50% usually signals over-scheduling or weak peak-hour conversion.</li>
+        <li><strong>Instructor Cost Ratio:</strong> Instructor compensation should generally range between 20% and 30% of gross studio revenue. Exceeding 35% often squeezes net margins below viable thresholds.</li>
+        <li><strong>Retention and Lifetime Value (LTV):</strong> Acquiring new members in fitness is expensive. Maintaining monthly churn below 8% ensures predictable recurring cash flow and healthy unit economics.</li>
+      </ul>
+
+      <h2>3. Actionable Strategies to Improve Studio Margins</h2>
+      <p>If your studio model shows a tight margin or operating loss, consider these tactical adjustments:</p>
+      <ul>
+        <li><strong>Dynamic Scheduling:</strong> Consolidate low-occupancy mid-day or late-night classes into peak morning and evening slots to maximize instructor utilization per hour.</li>
+        <li><strong>Tiered Instructor Compensation:</strong> Tie instructor pay bonuses to class fill rates above 80%, aligning staff incentives directly with studio profitability.</li>
+        <li><strong>Upsell Ancillary Revenue:</strong> Introduce branded retail, mat rentals, premium locker amenities, or nutrition add-ons to increase average revenue per visit.</li>
+      </ul>
+    </section>
+
+    <!-- CONVERSION / OFFER SECTION -->
+    <div class="conversion-box">
+      <h2>Need a Custom Studio Financial Audit or Ready-to-Use Kit?</h2>
+      <p>Get a comprehensive financial model spreadsheet with custom cohort retention tracking, payroll sensitivity analysis, and 3-year cash flow projections tailored to your boutique brand.</p>
+      <a href="https://buy.stripe.com/" class="btn" target="_blank" rel="noopener">Access Pro Studio Financial Toolkit ($49)</a>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 SchafferAI Autonomous Business Research. All rights reserved.</p>
+    <div style="margin-top: 1rem;">
+      <a href="https://schafferai.com/">Home</a>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+      <a href="https://schafferai.com/privacy/">Privacy Policy</a>
+      <a href="https://schafferai.com/terms/">Terms of Service</a>
+      <a href="https://schafferai.com/tools/">Tools Directory</a>
+    </div>
+  </footer>
+
+  <script src="/ads.js" defer></script>
+  <script>
+    function calculateStudioModel() {
+      const roomCapacity = parseFloat(document.getElementById('roomCapacity').value) || 30;
+      const classesPerWeek = parseFloat(document.getElementById('classesPerWeek').value) || 28;
+      const avgRevenuePerSpot = parseFloat(document.getElementById('avgRevenuePerSpot').value) || 22;
+      const instructorCostPerClass = parseFloat(document.getElementById('instructorCostPerClass').value) || 55;
+      const monthlyFixedCosts = parseFloat(document.getElementById('monthlyFixedCosts').value) || 14500;
+      const monthlyMarketing = parseFloat(document.getElementById('monthlyMarketing').value) || 1800;
+
+      const totalMonthlyClasses = classesPerWeek * 4.33;
+      const totalMonthlyCapacity = roomCapacity * totalMonthlyClasses;
+      const totalMonthlyFixed = monthlyFixedCosts + monthlyMarketing;
+      const totalInstructorMonthlyCost = totalMonthlyClasses * instructorCostPerClass;
+      
+      // Contribution margin per spot = avgRevenuePerSpot (assuming instructor cost is fixed per class regardless of fill, or variable)
+      // Let's model instructor cost as fixed per class session, fixed overhead as monthly.
+      // Total Monthly Cost = Total Fixed + Total Instructor Cost
+      const totalMonthlyCost = totalMonthlyFixed + totalInstructorMonthlyCost;
+
+      // Break-even total spots per month = totalMonthlyCost / avgRevenuePerSpot
+      const breakEvenSpotsTotal = totalMonthlyCost / avgRevenuePerSpot;
+      const breakEvenSpotsPerClass = breakEvenSpotsTotal / totalMonthlyClasses;
+      const breakEvenPct = totalMonthlyCapacity > 0 ? (breakEvenSpotsTotal / totalMonthlyCapacity) * 100 : 0;
+
+      // Assume a default current average occupancy of 60% for live profit estimation if not specified, or let's calculate based on current input assumptions
+      // Let's create sensitivity rows for 40%, 50%, 60%, 70%, 80%, 90% occupancy
+      const sensitivities = [0.40, 0.50, 0.60, 0.70, 0.80, 0.90];
+      let tableHtml = '';
+      
+      // Assume current user scenario operates at 65% or calculate current net profit at 65% occupancy as default live stat
+      const defaultOperatingOccupancy = 0.65;
+      const currentFilledSpots = totalMonthlyCapacity * defaultOperatingOccupancy;
+      const currentRevenue = currentFilledSpots * avgRevenuePerSpot;
+      const currentNetProfit = currentRevenue - totalMonthlyCost;
+      const currentProfitMargin = currentRevenue > 0 ? (currentNetProfit / currentRevenue) * 100 : 0;
+
+      sensitivities.forEach(occ => {
+        const spots = totalMonthlyCapacity * occ;
+        const rev = spots * avgRevenuePerSpot;
+        const profit = rev - totalMonthlyCost;
+        const isProfitable = profit >= 0;
+        tableHtml += `
+          <tr>
+            <td><strong>${(occ * 100).toFixed(0)}%</strong> (${Math.round(spots)} spots/class)</td>
+            <td>$${rev.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
+            <td>$${totalInstructorMonthlyCost.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
+            <td style="color: ${isProfitable ? 'var(--success)' : 'var(--danger)'}; font-weight: 600;">
+              $${profit.toLocaleString(undefined, {maximumFractionDigits:0})}
+            </td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('sensitivityTableBody').innerHTML = tableHtml;
+      document.getElementById('breakEvenPct').innerText = breakEvenPct.toFixed(1) + '%';
+      document.getElementById('breakEvenSpots').innerText = breakEvenSpotsPerClass.toFixed(1) + ' / ' + roomCapacity;
+      document.getElementById('monthlyProfit').innerText = '$' + currentNetProfit.toLocaleString(undefined, {maximumFractionDigits:0});
+      document.getElementById('profitMargin').innerText = currentProfitMargin.toFixed(1) + '%';
+
+      const badge = document.getElementById('healthBadge');
+      if (breakEvenPct <= 55) {
+        badge.className = 'status-badge healthy';
+        badge.innerText = '🟢 Healthy Margin Structure (Break-even < 55%)';
+      } else if (breakEvenPct <= 75) {
+        badge.className = 'status-badge warning';
+        badge.innerText = '🟡 Moderate Risk (Break-even 55% - 75%)';
+      } else {
+        badge.className = 'status-badge danger';
+        badge.innerText = '🔴 High Risk (Break-even > 75% Capacity)';
+      }
+    }
+
+    document.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', calculateStudioModel);
+    });
+
+    window.addEventListener('DOMContentLoaded', calculateStudioModel);
+  </script>
+</body>
+</html>
