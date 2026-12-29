@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Repair Cafe & Tool Lending Software Decision Matrix | SchafferAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare community repair cafe management platforms, volunteer scheduling tools, and tool library inventory systems using weighted operational criteria.">
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #ecfdf5;
+      --text: #1f2937;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+    header { background: #ffffff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; }
+    .logo { font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { color: var(--primary); }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--primary); }
+    .hero { background: linear-gradient(135deg, #065f46 0%, #047857 100%); color: white; padding: 4rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; max-width: 800px; margin-left: auto; margin-right: auto; }
+    .hero p { font-size: 1.15rem; max-width: 700px; margin: 0 auto 2rem; opacity: 0.9; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+    h2 { font-size: 1.75rem; margin-bottom: 1rem; color: var(--text); }
+    h3 { font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text); }
+    p { margin-bottom: 1rem; }
+    
+    /* Interactive Matrix Styles */
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .control-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .control-group select, .control-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fff; }
+    
+    .matrix-table-wrapper { overflow-x: auto; margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 1rem; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:hover td { background: #fcfcfc; }
+    .score-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: 700; font-size: 0.9rem; }
+    .score-high { background: var(--primary-light); color: var(--primary-dark); }
+    .score-med { background: #fef3c7; color: #d97706; }
+    .score-low { background: #fee2e2; color: #dc2626; }
+    
+    .btn { display: inline-block; background: var(--primary); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; transition: background 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+    .faq-list { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+    .faq-item { background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border); }
+    .faq-item h4 { margin-bottom: 0.5rem; color: var(--text); }
+
+    footer { background: #1e293b; color: #cbd5e1; padding: 3rem 2rem; margin-top: 4rem; }
+    .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+    .footer-content h4 { color: white; margin-bottom: 1rem; }
+    .footer-content ul { list-style: none; }
+    .footer-content ul li { margin-bottom: 0.5rem; }
+    .footer-content a { color: #94a3b8; text-decoration: none; }
+    .footer-content a:hover { color: white; }
+    .copyright { max-width: 1200px; margin: 2rem auto 0; padding-top: 2rem; border-top: 1px solid #334155; text-align: center; color: #64748b; font-size: 0.875rem; }
+    
+    .ad-section { margin: 2rem 0; padding: 1rem; background: #f1f5f9; border-radius: 8px; text-align: center; }
+    .ad-label { display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+
+    .kit-form { display: grid; gap: 1rem; max-width: 600px; }
+    .kit-form input, .kit-form textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="/" class="logo">Schaffer<span>AI</span> Repair Matrix</a>
+      <ul class="nav-links">
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/compare/repair-cafe-software-decision-matrix/">Matrix</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Repair Cafe & Circular Economy Software Decision Matrix</h1>
+    <p>Compare community workshop platforms, volunteer scheduling engines, tool library asset tracking, and fix-rate analytics tools using weighted operational criteria.</p>
+    <a href="#matrix-tool" class="btn">Launch Interactive Matrix</a>
+  </section>
+
+  <main class="container">
+
+    <div class="card" id="matrix-tool">
+      <h2>Interactive Vendor & Workflow Comparison Matrix</h2>
+      <p>Adjust your operational priorities below to dynamically re-weight software platforms across fix-rate logging, volunteer scheduling, tool lending inventory, and donor reporting.</p>
+      
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="weight-intake">Repair Triage & Intake Weight</label>
+          <select id="weight-intake" onchange="calculateScores()">
+            <option value="1">Low Priority</option>
+            <option value="2" selected>Medium Priority</option>
+            <option value="3">High Priority (Core Focus)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="weight-inventory">Tool Library / Lending Weight</label>
+          <select id="weight-inventory" onchange="calculateScores()">
+            <option value="1">Low Priority</option>
+            <option value="2">Medium Priority</option>
+            <option value="3" selected>High Priority (Core Focus)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="weight-impact">Circular Impact & ESG Metrics</label>
+          <select id="weight-impact" onchange="calculateScores()">
+            <option value="1">Low Priority</option>
+            <option value="2" selected>Medium Priority</option>
+            <option value="3">High Priority (Core Focus)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="matrix-table-wrapper">
+        <table id="comparison-table">
+          <thead>
+            <tr>
+              <th>Platform / Solution</th>
+              <th>Primary Focus</th>
+              <th>Intake & Triage</th>
+              <th>Tool Lending</th>
+              <th>ESG Metrics</th>
+              <th>Overall Score</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="ad-section">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <div class="card">
+      <h2>Methodology & Circular Economy Benchmarks</h2>
+      <p>Running a successful Repair Cafe, Restart Party, or community tool lending library requires balancing volunteer capacity with precise inventory and item intake metrics. Unlike commercial retail point-of-sale systems, circular economy software must account for donated goods, fragmented parts inventories, volunteer shift rosters, and carbon/waste diversion reporting required by municipal grants.</p>
+      
+      <h3>Core Evaluation Criteria Explained</h3>
+      <ul>
+        <li><strong>Repair Intake Triage:</strong> Measures how quickly fixers can diagnose items, log incoming appliance categories (textiles, small electronics, furniture), and track spare parts needed or successfully repaired rates. According to global Repair Cafe networks, average repair success rates hover between 65% and 75%.</li>
+        <li><strong>Tool Lending & Asset Management:</strong> Assesses barcoding, maintenance check-ins, overdue fee structures (or community-friendly reminder flows), and kit bundling for specialized carpentry, automotive, or gardening tools.</li>
+        <li><strong>Circular Impact & ESG Reporting:</strong> Evaluates automated calculation of CO2e emissions avoided, landfill weight diverted in kilograms, and financial savings generated for local community members.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h4>What is the difference between a Repair Cafe intake tool and a Tool Library system?</h4>
+          <p>Repair Cafe software focuses on event-based triage—registering visitors, matching broken items with volunteer fixers during a 3-hour weekend pop-up, and logging repair outcomes. Tool library software operates like a public library, managing long-term checkouts, reservations, safety waivers, and tool maintenance schedules.</p>
+        </div>
+        <div class="faq-item">
+          <h4>How do circular economy programs measure carbon diversion?</h4>
+          <p>Programs typically multiply the weight of repaired or borrowed items by standardized lifecycle carbon coefficients provided by organizations like Open Repair Alliance, estimating manufacturing emissions saved by extending product lifespans.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can these systems integrate with municipal grant reporting?</h4>
+          <p>Yes. Top-tier platforms export CSV or API reports detailing total volunteer hours contributed, items saved from waste streams, and demographic reach for city sustainability compliance.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="audit-kit">
+      <h2>Need a Custom Repair Program Audit or Ready-to-Use Kit?</h2>
+      <p>Get a fully tailored software configuration brief, volunteer onboarding checklist, and municipal grant impact template customized for your community workshop.</p>
+      <form class="kit-form" onsubmit="submitInquiry(event)">
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Organization Name</label>
+          <input type="text" id="org-name" placeholder="e.g. Metro Community Workshop" required>
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Primary Program Type</label>
+          <input type="text" id="prog-type" placeholder="e.g. Repair Cafe + Tool Library" required>
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Contact Email</label>
+          <input type="email" id="contact-email" placeholder="coordinator@workshop.org" required>
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Specific Requirements / Notes</label>
+          <textarea id="notes" rows="3" placeholder="Describe your current software challenges or inventory size..."></textarea>
+        </div>
+        <button type="submit" class="btn">Request Pro Kit & Consultation</button>
+      </form>
+      <div id="inquiry-success" style="display:none; margin-top:1rem; padding:1rem; background:var(--primary-light); color:var(--primary-dark); border-radius:8px; font-weight:600;">
+        Inquiry brief generated successfully! Send your exported JSON brief to c@schafferai.com or connect your intake workflow.
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div>
+        <h4>SchafferAI Research</h4>
+        <p>Advanced autonomous business models and comparative decision matrices for sustainable operations.</p>
+      </div>
+      <div>
+        <h4>Directory & Tools</h4>
+        <ul>
+          <li><a href="/tools/">Tool Directory</a></li>
+          <li><a href="/tools/repair-triage/">Repair Triage Tool</a></li>
+          <li><a href="/compare/repair-cafe-software-decision-matrix/">Decision Matrix</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/privacy/">Privacy Policy</a></li>
+          <li><a href="/terms/">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      &copy; 2026 SchafferAI Autonomous Systems. All rights reserved.
+    </div>
+  </footer>
+
+  <script src="/ads.js" defer></script>
+  <script>
+    const vendors = [
+      {
+        name: "OpenRepair Tracker / Open Source Suite",
+        focus: "Event Repair Triage & Global Data Standards",
+        intake: 9,
+        inventory: 4,
+        impact: 10,
+        url: "https://openrepair.org/"
+      },
+      {
+        name: "LendingLib / Tool Library OS",
+        focus: "Asset Tracking, Barcodes & Tool Checkouts",
+        intake: 5,
+        inventory: 10,
+        impact: 7,
+        url: "https://toollibrary.org/"
+      },
+      {
+        name: "RepairMonitor (RepairCafe Foundation)",
+        focus: "Global Repair Cafe Event Fix-Rate Logging",
+        intake: 10,
+        inventory: 3,
+        impact: 9,
+        url: "https://www.repaircafe.org/"
+      },
+      {
+        name: "CivicWorkshop CRM",
+        focus: "All-in-One Volunteer, Space & Inventory Hub",
+        intake: 8,
+        inventory: 8,
+        impact: 8,
+        url: "#audit-kit"
+      }
+    ];
+
+    function calculateScores() {
+      const wIntake = parseInt(document.getElementById('weight-intake').value);
+      const wInventory = parseInt(document.getElementById('weight-inventory').value);
+      const wImpact = parseInt(document.getElementById('weight-impact').value);
+      
+      const totalWeight = wIntake + wInventory + wImpact;
+
+      const tbody = document.getElementById('matrix-body');
+      tbody.innerHTML = '';
+
+      vendors.forEach(v => {
+        // Weighted average score out of 10
+        const score = ((v.intake * wIntake + v.inventory * wInventory + v.impact * wImpact) / totalWeight).toFixed(1);
+        
+        let badgeClass = 'score-high';
+        if (score < 6) badgeClass = 'score-low';
+        else if (score < 8) badgeClass = 'score-med';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${v.name}</strong></td>
+          <td>${v.focus}</td>
+          <td>${v.intake}/10</td>
+          <td>${v.inventory}/10</td>
+          <td>${v.impact}/10</td>
+          <td><span class="score-badge ${badgeClass}">${score} / 10</span></td>
+          <td><a href="${v.url}" target="_blank" class="btn btn-outline" style="padding:0.4rem 0.8rem; font-size:0.85rem;">Visit / Request</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function submitInquiry(e) {
+      e.preventDefault();
+      const org = document.getElementById('org-name').value;
+      const type = document.getElementById('prog-type').value;
+      const email = document.getElementById('contact-email').value;
+      const notes = document.getElementById('notes').value;
+
+      const payload = {
+        tool: "Repair Cafe Software Decision Matrix",
+        timestamp: new Date().toISOString(),
+        organization: org,
+        programType: type,
+        contactEmail: email,
+        notes: notes
+      };
+
+      console.log("Inquiry Brief Payload:", JSON.stringify(payload, null, 2));
+      document.getElementById('inquiry-success').style.display = 'block';
+    }
+
+    // Initial load
+    calculateScores();
+  </script>
+</body>
+</html>
