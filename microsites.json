@@ -1,7 +1,24 @@
 {
-  "updated_at": "2026-12-27T05:58:24.685Z",
+  "updated_at": "2026-12-29T05:58:30.398Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/compare/repair-cafe-software-decision-matrix/",
+      "section": "compare",
+      "slug": "repair-cafe-software-decision-matrix",
+      "title": "Repair Cafe & Tool Lending Software Decision Matrix",
+      "summary": "Compare community repair cafe management platforms, volunteer scheduling tools, and tool library inventory systems using weighted operational criteria.",
+      "archetype": "decision_matrix",
+      "domain": "sustainability-repair",
+      "experiment_id": "exp-20261229-2679",
+      "sources": [
+        "https://www.repaircafe.org/",
+        "https://openrepair.org/",
+        "https://toollibrary.org/"
+      ],
+      "published_at": "2026-12-29T05:58:30.240Z",
+      "commit": "eb6f6c98e052048ad3a8c0877d6c85351bfbb632"
+    },
     {
       "url": "https://schafferai.com/calculators/wellness-studio-occupancy-roi/",
       "section": "calculators",
