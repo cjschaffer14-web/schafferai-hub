@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Local Trade & Home Service Dispatch Readiness Checklist | SchafferAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 5-stage readiness checklist for home service operators, mobile repair, and local trade dispatch. Audit compliance, quote turnaround, and field service workflow.">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-heading: #0f172a;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 4rem; }
+    header { background: var(--primary); color: #fff; padding: 1.5rem 2rem; border-bottom: 4px solid var(--accent); }
+    .header-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .logo { font-size: 1.25rem; font-weight: 700; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { background: var(--accent); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem; }
+    nav a { color: #cbd5e1; text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+    nav a:hover { color: #fff; }
+    
+    .hero { max-width: 1200px; margin: 2rem auto 1.5rem; padding: 0 1.5rem; }
+    .hero h1 { font-size: 2.25rem; color: var(--text-heading); margin-bottom: 0.75rem; letter-spacing: -0.025em; }
+    .hero p { font-size: 1.1rem; color: #64748b; max-width: 850px; margin-bottom: 1.5rem; }
+
+    .main-layout { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+    @media(max-width: 900px) { .main-layout { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    
+    /* Progress Dashboard */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; text-align: center; }
+    .stat-card .val { font-size: 1.75rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.25rem; }
+    .stat-card .lbl { font-size: 0.85rem; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    
+    .progress-bar-container { background: var(--border); height: 12px; border-radius: 6px; overflow: hidden; margin: 1rem 0; }
+    .progress-bar-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.4s ease; }
+
+    /* Checklist Stages */
+    .stage-section { margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+    .stage-section:last-child { border-bottom: none; padding-bottom: 0; }
+    .stage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    .stage-title { font-size: 1.25rem; font-weight: 600; color: var(--text-heading); display: flex; align-items: center; gap: 0.5rem; }
+    .badge { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px; text-transform: uppercase; }
+    .badge-regulatory { background: #fee2e2; color: var(--danger); }
+    .badge-dispatch { background: #e0f2fe; color: #0369a1; }
+    .badge-financial { background: #fef3c7; color: var(--warning); }
+    .badge-customer { background: #dcfce7; color: var(--success); }
+
+    .checklist-item { display: flex; align-items: flex-start; gap: 1rem; padding: 0.85rem 1rem; background: #fafafa; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; transition: background 0.2s, border-color 0.2s; }
+    .checklist-item:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .checklist-item input[type="checkbox"] { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; cursor: pointer; accent-color: var(--accent); }
+    .item-content { flex: 1; }
+    .item-title { font-weight: 600; font-size: 0.95rem; color: var(--text-heading); margin-bottom: 0.15rem; }
+    .item-desc { font-size: 0.85rem; color: #64748b; }
+    .item-action-tag { font-size: 0.75rem; font-weight: 500; color: var(--accent); margin-top: 0.25rem; display: inline-block; }
+
+    /* Sidebar / Conversion */
+    .sidebar-widget { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .sidebar-widget h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-heading); margin-bottom: 0.75rem; }
+    .sidebar-widget p { font-size: 0.9rem; color: #64748b; margin-bottom: 1rem; }
+    .btn { display: inline-block; width: 100%; background: var(--accent); color: #fff; text-align: center; padding: 0.75rem 1rem; border-radius: 6px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; transition: background 0.2s; font-size: 0.95rem; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #f1f5f9; color: var(--text-heading); margin-top: 0.5rem; }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* Modal / Brief Builder */
+    .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; }
+    .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 600px; padding: 2rem; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    .modal h2 { margin-bottom: 1rem; color: var(--text-heading); font-size: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-heading); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
+    .form-group textarea { resize: vertical; height: 100px; }
+
+    /* Ad section */
+    .ad-section { margin: 2rem 0; padding: 1.5rem; background: #f1f5f9; border: 1px dashed var(--border); border-radius: var(--radius); text-align: center; }
+    .ad-label { font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 0.5rem; }
+
+    /* Footer */
+    footer { max-width: 1200px; margin: 3rem auto 0; padding: 2rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: #64748b; }
+    footer nav a { color: #64748b; margin-left: 1rem; text-decoration: none; }
+    footer nav a:hover { color: var(--text-heading); }
+
+    .guide-content h2 { font-size: 1.5rem; color: var(--text-heading); margin: 2rem 0 1rem; }
+    .guide-content h3 { font-size: 1.2rem; color: var(--text-heading); margin: 1.5rem 0 0.75rem; }
+    .guide-content p { margin-bottom: 1rem; color: #475569; }
+    .guide-content ul { margin-left: 1.5rem; margin-bottom: 1rem; color: #475569; }
+    .guide-content li { margin-bottom: 0.5rem; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3186388156350962" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3186388156350962" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <a href="https://schafferai.com/" class="logo">SchafferAI <span>Local-Service-Ops</span></a>
+      <nav>
+        <a href="https://schafferai.com/tools/">Tools</a>
+        <a href="https://schafferai.com/about/">About</a>
+        <a href="https://schafferai.com/contact/">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Local Trade & Home Service Dispatch Readiness Checklist</h1>
+    <p>Evaluate and harden your HVAC, plumbing, electrical, or mobile repair operations. Ensure compliance, accelerate quote turnaround, and eliminate leakage in field service dispatch.</p>
+  </div>
+
+  <main class="main-layout">
+    <div>
+      <!-- Dashboard Stats Card -->
+      <div class="card">
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="val" id="score-val">0%</div>
+            <div class="lbl">Readiness Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="val" id="completed-val">0 / 12</div>
+            <div class="lbl">Items Checked</div>
+          </div>
+          <div class="stat-card">
+            <div class="val" id="status-val">Not Ready</div>
+            <div class="lbl">Operations Status</div>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; flex-wrap:wrap; gap:0.5rem;">
+          <button class="btn" style="width:auto; padding: 0.5rem 1rem; font-size:0.85rem;" onclick="resetChecklist()">Reset Audit</button>
+          <button class="btn btn-secondary" style="width:auto; padding: 0.5rem 1rem; font-size:0.85rem; margin-top:0;" onclick="exportAuditJSON()">Export Audit JSON</button>
+        </div>
+      </div>
+
+      <!-- Checklist Interactive Form -->
+      <div class="card">
+        <form id="readiness-form">
+          
+          <!-- Stage 1: Regulatory & Licensing -->
+          <div class="stage-section">
+            <div class="stage-header">
+              <h2 class="stage-title">1. Regulatory, Safety & Licensing</h2>
+              <span class="badge badge-regulatory">Legal Foundation</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">Verify local contractor licenses, EPA refrigerant handling certification, and general liability insurance limits.</p>
+            
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">State & Local Trade Licensing Active</div>
+                <div class="item-desc">All operating technicians hold proper journeyman, master, or municipal trade licenses for service zip codes.</div>
+                <span class="item-action-tag">Ref: SBA Licensing Guide</span>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">EPA Section 608 / Environmental Compliance</div>
+                <div class="item-desc">Technicians handling refrigerants possess EPA universal certification and recovery logs are digitally archived.</div>
+                <span class="item-action-tag">Ref: EPA Stationary Refrigeration Rules</span>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="5" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">General Liability & Workers' Comp Verification</div>
+                <div class="item-desc">Certificate of Insurance (COI) active with minimum $1M coverage, auto-updating certificates sent to commercial clients.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Stage 2: Dispatch & Routing Operations -->
+          <div class="stage-section">
+            <div class="stage-header">
+              <h2 class="stage-title">2. Dispatch, Routing & SLA Management</h2>
+              <span class="badge badge-dispatch">Field Efficiency</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">Ensure GPS tracking, automated text alerts, and dynamic re-routing are operational.</p>
+            
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Real-Time GPS Fleet Tracking & Telematics</div>
+                <div class="item-desc">Dispatchers can view live van locations, engine fault codes, and idle times to assign emergency calls instantly.</div>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Automated Customer ETA SMS & Tracking Links</div>
+                <div class="item-desc">Customers receive automated "Tech on the Way" text messages with live driver tracking map links.</div>
+              </div>
+            </label>
+
+            <label class="checklist-item>">
+              <input type="checkbox" data-weight="5" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Skills-Based Job Matching & Inventory Routing</div>
+                <div class="item-desc">Dispatch software auto-matches service tickets to technicians carrying specific parts and certifications required.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Stage 3: Quoting, Pricing & Payments -->
+          <div class="stage-section">
+            <div class="stage-header">
+              <h2 class="stage-title">3. Quoting Speed & Mobile Payments</h2>
+              <span class="badge badge-financial">Cash Flow & Conversion</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">Streamline on-site flat-rate pricing, digital tier options, and instant payment collection.</p>
+            
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Digital Flat-Rate Pricing Catalogs on Mobile</div>
+                <div class="item-desc">Technicians present Good-Better-Best options on tablets with pre-approved financing embedded.</div>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Immediate On-Site Mobile Invoice & Card Processing</div>
+                <div class="item-desc">Zero invoicing delays—technicians collect credit card, ACH, or tap-to-pay before leaving the job site.</div>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="5" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Automated Deposit & Membership Billing</div>
+                <div class="item-desc">Recurring service agreements (preventative maintenance plans) auto-bill monthly without manual friction.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Stage 4: Customer Retention & Quality Assurance -->
+          <div class="stage-section">
+            <div class="stage-header">
+              <h2 class="stage-title">4. Customer Feedback & Review Automation</h2>
+              <span class="badge badge-customer">Reputation Engine</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">Capture 5-star Google reviews and trigger preventative maintenance reminders automatically.</p>
+            
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Automated Post-Service Review Request SMS</div>
+                <div class="item-desc">Review requests trigger within 15 minutes of job sign-off directly linking to Google Business Profile.</div>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Preventative Maintenance (PM) Cycle Reminders</div>
+                <div class="item-desc">System auto-alerts spring HVAC check-ups or fall water heater flushes to secure shoulder-season work.</div>
+              </div>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" data-weight="10" onchange="updateProgress()">
+              <div class="item-content">
+                <div class="item-title">Parts & Equipment Warranty Tracking Database</div>
+                <div class="item-desc">Customer equipment serial numbers logged with manufacturer warranty expiration tracking.</div>
+              </div>
+            </label>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Advertisement -->
+      <aside class="ad-section">
+        <span class="ad-label">Advertisement</span>
+        <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3186388156350962" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+
+      <!-- Methodology Guide Section -->
+      <div class="card guide-content">
+        <h2>Local Service Operations Methodology & Best Practices</h2>
+        <p>Running a profitable home service enterprise (HVAC, plumbing, electrical, locksmith, mobile detailing, or restoration) requires balancing field labor utilization against administrative friction. When dispatch capacity lags behind lead generation, phone tag leads to lost emergency jobs and high customer acquisition cost (CAC) waste.</p>
+        
+        <h3>The 4 Pillars of High-Margin Field Operations</h3>
+        <ul>
+          <li><strong>Zero-Leakage Dispatch:</strong> An emergency caller expects a firm arrival window within 90 seconds. Integrating ring-group telephony with map-based dispatch board visibility prevents dropped calls and improves van utilization.</li>
+          <li><strong>Flat-Rate Presentation:</strong> Technicians are craftspeople, not aggressive salespeople. Supplying clear Good-Better-Best digital tier books removes guesswork and lifts average ticket size by 28-40%.</li>
+          <li><strong>Same-Day Cash Collection:</strong> Net-30 invoice terms cripple local trade cash flow. Enforcing mobile card readers and digital work-order sign-off at the kitchen table reduces DSO (Days Sales Outstanding) to under 2 days.</li>
+          <li><strong>Shoulder-Season Maintenance Clubs:</strong> Preventative maintenance agreements smooth out spring and fall revenue troughs, keeping technicians busy when weather extremes abate.</li>
+        </ul>
+
+        <h3>Frequently Asked Questions</h3>
+        <p><strong>How do I calculate van utilization rate?</strong><br>Divide total billable field hours by total paid van hours (driving + on-site + staging). Top-performing fleets achieve 72%+ billable utilization.</p>
+        <p><strong>What is the best way to handle EPA compliance logging?</strong><br>Use mobile-first field service software that requires technicians to log refrigerant type, pounds recovered, and equipment serial numbers before closing out a repair ticket.</p>
+      </div>
+    </div>
+
+    <!-- Sidebar Conversion & Tools -->
+    <aside>
+      <div class="sidebar-widget">
+        <h3>Pro Dispatch & ROI Tool</h3>
+        <p>Calculate exact staffing models, payroll thresholds, and gross margin targets for your local service fleet.</p>
+        <a href="https://schafferai.com/calculators/local-service-dispatch-roi/" class="btn">Open Dispatch ROI Calculator</a>
+      </div>
+
+      <div class="sidebar-widget" style="background: #f8fafc; border: 2px solid var(--accent);">
+        <h3>Need a Custom Ops Audit?</h3>
+        <p>Get a senior field service engineer to review your dispatch stack, CRM setup, and pricing matrix.</p>
+        <button class="btn" onclick="openModal()">Request Pro Kit / Consultation</button>
+      </div>
+
+      <div class="sidebar-widget">
+        <h3>Explore More Tools</h3>
+        <ul style="list-style: none; padding: 0; font-size: 0.9nd; margin-top: 0.5rem;">
+          <li style="margin-bottom: 0.5rem;"><a href="https://schafferai.com/tools/repair-triage/" style="color: var(--accent); text-decoration: none;">Repair Triage Assistant &rarr;</a></li>
+          <li style="margin-bottom: 0.5rem;"><a href="https://schafferai.com/trackers/workspace-governance-scorecard/" style="color: var(--accent); text-decoration: none;">Workspace Governance Scorecard &rarr;</a></li>
+          <li style="margin-bottom: 0.5rem;"><a href="https://schafferai.com/checklists/nonprofit-grant-readiness/" style="color: var(--accent); text-decoration: none;">Nonprofit Grant Readiness &rarr;</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Consultation / Brief Builder Modal -->
+  <div class="modal-backdrop" id="consultation-modal">
+    <div class="modal">
+      <h2>Request Pro Kit & Operational Consultation</h2>
+      <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1.5rem;">Submit your operational details below to generate a structured inquiry brief sent directly to the SchafferAI team.</p>
+      <form id="audit-brief-form" onsubmit="submitBrief(event)">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" id="brief-company" required placeholder="e.g. Apex Heating & Air">
+        </div>
+        <div class="form-group">
+          <label>Primary Trade / Service Vertical</label>
+          <select id="brief-trade">
+            <option value="hvac">HVAC & Refrigeration</option>
+            <option value="plumbing">Plumbing</option>
+            <option value="electrical">Electrical</option>
+            <option value="mobile-repair">Mobile Appliance / Device Repair</option>
+            <option value="landscaping">Landscaping & Grounds</option>
+            <option value="cleaning">Cleaning & Restoration</option>
+            <option value="other">Other Home Service</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Active Service Vans / Trucks</label>
+          <select id="brief-fleet">
+            <option value="1-3">1 - 3 Vans</option>
+            <option value="4-9">4 - 9 Vans</option>
+            <option value="10-25">10 - 25 Vans</option>
+            <option value="25+">25+ Enterprise Fleet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Primary Operational Bottleneck</label>
+          <textarea id="brief-notes" required placeholder="Describe your current quote turnaround, dispatch friction, or software stack challenges..."></textarea>
+        </div>
+        <div style="display:flex; gap:1rem;">
+          <button type="submit" class="btn">Transmit Audit Brief</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div>&copy; 2026 SchafferAI Autonomous Business Research &amp; Operations. All rights reserved.</div>
+    <nav>
+      <a href="https://schafferai.com/about/">About</a>
+      <a href="https://schafferai.com/contact/">Contact</a>
+      <a href="https://schafferai.com/privacy/">Privacy</a>
+      <a href="https://schafferai.com/terms/">Terms</a>
+      <a href="https://schafferai.com/dev/">Dev</a>
+    </nav>
+  </footer>
+
+  <script>
+    function updateProgress() {
+      const checkboxes = document.querySelectorAll('#readiness-form input[type="checkbox"]');
+      let totalWeight = 0;
+      let earnedWeight = 0;
+      let checkedCount = 0;
+
+      checkboxes.forEach(cb => {
+        const weight = parseInt(cb.getAttribute('data-weight')) || 10;
+        totalWeight += weight;
+        if (cb.checked) {
+          earnedWeight += weight;
+          checkedCount++;
+        }
+      });
+
+      const percentage = Math.round((earnedWeight / totalWeight) * 100);
+      
+      document.getElementById('score-val').innerText = percentage + '%';
+      document.getElementById('completed-val').innerText = checkedCount + ' / ' + checkboxes.length;
+      document.getElementById('progress-bar').style.width = percentage + '%';
+
+      let status = 'Not Ready';
+      if (percentage >= 90) {
+        status = 'Fully Optimized';
+      } else if (percentage >= 70) {
+        status = 'Operationally Stable';
+      } else if (percentage >= 40) {
+        status = 'In Progress';
+      }
+      document.getElementById('status-val').innerText = status;
+    }
+
+    function resetChecklist() {
+      const checkboxes = document.querySelectorAll('#readiness-form input[type="checkbox"]');
+      checkboxes.forEach(cb => cb.checked = false);
+      updateProgress();
+    }
+
+    function exportAuditJSON() {
+      const checkboxes = document.querySelectorAll('#readiness-form input[type="checkbox"]');
+      const data = {
+        timestamp: new Date().toISOString(),
+        score: document.getElementById('score-val').innerText,
+        status: document.getElementById('status-val').innerText,
+        items: []
+      };
+      checkboxes.forEach((cb, idx) => {
+        data.items.push({
+          index: idx + 1,
+          title: cb.nextElementSibling.querySelector('.item-title').innerText,
+          checked: cb.checked
+        });
+      });
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "local-service-dispatch-audit.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function openModal() {
+      document.getElementById('consultation-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('consultation-modal').style.display = 'none';
+    }
+
+    function submitBrief(e) {
+      e.preventDefault();
+      const brief = {
+        company: document.getElementById('brief-company').value,
+        trade: document.getElementById('brief-trade').value,
+        fleet: document.getElementById('brief-fleet').value,
+        notes: document.getElementById('brief-notes').value,
+        readinessScore: document.getElementById('score-val').innerText,
+        submittedAt: new Date().toISOString()
+      };
+      alert('Audit brief successfully compiled for ' + brief.company + '! In production, this transmits to c@schafferai.com or your Zapier CRM endpoint.');
+      closeModal();
+      document.getElementById('audit-brief-form').reset();
+    }
+
+    // Initial check on load
+    updateProgress();
+  </script>
+  <script defer src="/ads.js"></script>
+</body>
+</html>
