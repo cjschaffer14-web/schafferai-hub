@@ -1,7 +1,24 @@
 {
-  "updated_at": "2026-12-30T05:58:37.072Z",
+  "updated_at": "2027-01-01T05:58:19.554Z",
   "publisher": "ca-pub-3186388156350962",
   "microsites": [
+    {
+      "url": "https://schafferai.com/guides/nonprofit-grant-compliance-workflow-navigator/",
+      "section": "guides",
+      "slug": "nonprofit-grant-compliance-workflow-navigator",
+      "title": "Nonprofit Grant Compliance & Workflow Navigator",
+      "summary": "An interactive field guide and diagnostic helper for nonprofit leaders navigating grant lifecycle compliance, board governance, and volunteer shift readiness.",
+      "archetype": "interactive_guide",
+      "domain": "nonprofit-grants",
+      "experiment_id": "exp-20270101-8207",
+      "sources": [
+        "https://www.ecfr.gov/current/title-2/subtitle-A/chapter-II/part-200",
+        "https://www.irs.gov/charities-non-profits/form-990-resources-and-tools",
+        "https://www.councilofnonprofits.org/running-a-nonprofit/nonprofit-operations"
+      ],
+      "published_at": "2027-01-01T05:58:19.390Z",
+      "commit": "b796a3459433c75b05b34901a45c8b98a4d93296"
+    },
     {
       "url": "https://schafferai.com/checklists/local-service-dispatch-readiness/",
       "section": "checklists",
